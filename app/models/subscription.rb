@@ -24,16 +24,28 @@ class Subscription < ApplicationRecord
   # while Stripe retries a failed payment.
   scope :usable, -> { where(stripe_status: %i[active trialing past_due]) }
 
+  # Usable subscriptions whose redeemer has not yet chosen a tile
+  scope :awaiting_tile, -> { usable.where.not(redeemer_id: nil).where(tile_id: nil) }
+
   # Usable subscriptions that the user pays for or redeems: the single rule for who may view posts
   scope :viewable_by, ->(user) { usable.where(subscriber_id: user.id).or(usable.where(redeemer_id: user.id)) }
 
   # TODO: Migrate to prices table (subscription.price.amount_display)
   monetize :price_pence, as: :price, numericality: { greater_than: 0 }, allow_nil: true
 
+  before_save :sync_redeemed_at, if: :will_save_change_to_redeemer_id?
   before_destroy :wipe_latest_subscription
   after_save :reset_tile_latest_subscription
 
   EXTERNALLY_PAID_PREFIX = 'sub_externallypaid'
+
+  # redeemed_at records when the current redeemer took over, so it follows the redeemer: set when one is
+  # assigned, wiped when removed. An explicitly assigned value (e.g. a back-fill) is left alone.
+  def sync_redeemed_at
+    return if will_save_change_to_redeemed_at?
+
+    self.redeemed_at = redeemer_id.present? ? Time.current : nil
+  end
 
   def reset_tile_latest_subscription
     tile&.reset_latest_subscription!

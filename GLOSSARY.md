@@ -58,6 +58,10 @@ _Avoid_: Referral tile, referee tile
 The step where a redeemer picks an available tile for a usable subscription that has no tile yet.
 _Avoid_: Claim, link, assign, allocate
 
+**Tile reminder**:
+An email nudging a redeemer to choose a tile for a usable subscription that still has none, sent 3, 10 and 30 days after they became its redeemer. Its subject and message are written by an admin per project; a project with either left blank sends no reminders.
+_Avoid_: Nudge, chaser, follow-up
+
 **Gift**:
 A subscription whose subscriber and redeemer are different users. Whether a subscription is meant as a gift can be chosen at checkout.
 _Avoid_: Present, gift subscription

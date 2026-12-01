@@ -18,7 +18,18 @@ class Project < ApplicationRecord
                       placeholder: -> { PlaceholderImageService.url(width: 400, height: 400, text: 'Logo') }
 
   auto_strip_attributes :title, :hero_image_url, :logo_url, :website, squish: true
-  auto_strip_attributes :description, :welcome_text, :subscriber_benefits
+  auto_strip_attributes :description, :welcome_text, :subscriber_benefits, :tile_reminder_body
+  auto_strip_attributes :tile_reminder_subject, squish: true
+
+  DEFAULT_TILE_REMINDER_SUBJECT = "Don't forget to choose your tile"
+  DEFAULT_TILE_REMINDER_BODY = <<~TEXT.strip.freeze
+    You have a subscription that is ready to use, but you haven't chosen your tile yet.
+
+    Choosing a tile only takes a minute: find a square of land you like on the map and make it yours.
+  TEXT
+
+  # Tile reminders are sent only by projects whose admins have written both parts
+  scope :sending_tile_reminders, -> { where.not(tile_reminder_subject: [nil, '']).where.not(tile_reminder_body: [nil, '']) }
 
   def viewable_by?(user)
     tiles_viewable_by(user).any?

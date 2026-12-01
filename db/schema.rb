@@ -153,6 +153,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_230000) do
     t.string "logo_url"
     t.boolean "public", default: true, null: false
     t.text "subscriber_benefits"
+    t.text "tile_reminder_body"
+    t.string "tile_reminder_subject"
     t.string "title"
     t.datetime "updated_at", null: false
     t.string "website"
@@ -305,6 +307,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_230000) do
     t.integer "price_pence"
     t.bigint "project_id", null: false
     t.integer "recurring_interval"
+    t.datetime "redeemed_at"
     t.bigint "redeemer_id"
     t.string "stripe_id", null: false
     t.integer "stripe_status"
