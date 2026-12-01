@@ -1,0 +1,18 @@
+<h1><%= admin_title(EmailDelivery) %></h1>
+
+<p>
+  A record of the emails sent to users.
+</p>
+
+<%= render 'filters' %>
+
+<p>
+  <%= page_entries_info @email_deliveries %>
+  <% if filtered? %>
+    matching selected filters
+  <% end %>
+</p>
+
+<%= render 'table', email_deliveries: @email_deliveries %>
+
+<%= paginate @email_deliveries, theme: 'bootstrap-5' %>

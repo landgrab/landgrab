@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-RSpec.describe BulletinDeliveryJob do
+RSpec.describe EmailDeliveryJob do
   include ActiveSupport::Testing::TimeHelpers
 
   subject(:perform) { described_class.perform_now(delivery) }
 
   let(:user) { create(:user, email: 'freya@example.com') }
   let(:bulletin) { create(:bulletin) }
-  let(:delivery) { create(:bulletin_delivery, bulletin:, user:) }
+  let(:delivery) { create(:bulletin_delivery, deliverable: bulletin, user:) }
 
   before { ActionMailer::Base.deliveries.clear }
 
@@ -17,11 +17,11 @@ RSpec.describe BulletinDeliveryJob do
     expect(ActionMailer::Base.deliveries.map(&:to)).to eq [['freya@example.com']]
   end
 
-  it 'records when it was sent and where' do
+  it 'records when it was sent, where and with what subject' do
     freeze_time do
       perform
 
-      expect(delivery.reload).to have_attributes(sent_at: Time.zone.now, email: 'freya@example.com', failed_at: nil)
+      expect(delivery.reload).to have_attributes(sent_at: Time.zone.now, email: 'freya@example.com', subject: bulletin.subject, failed_at: nil)
     end
   end
 
@@ -64,6 +64,28 @@ RSpec.describe BulletinDeliveryJob do
       expect { perform }.not_to raise_error
 
       expect(delivery.reload).to have_attributes(sent_at: nil, error: 'Net::ReadTimeout: Net::ReadTimeout')
+      expect(delivery).to be_failed
+    end
+  end
+
+  context 'with a tile reminder' do
+    let(:project) { create(:project, tile_reminder_subject: 'Pick a tile', tile_reminder_body: 'Come and choose one') }
+    let(:subscription) { create(:subscription, project:, redeemer: user) }
+    let(:delivery) { create(:tile_reminder_delivery, deliverable: subscription, user:) }
+
+    it 'sends the reminder and records the subject' do
+      perform
+
+      expect(ActionMailer::Base.deliveries.map(&:subject)).to eq ['Pick a tile']
+      expect(delivery.reload).to have_attributes(email: 'freya@example.com', subject: 'Pick a tile', failed_at: nil)
+      expect(delivery.sent_at).to be_present
+    end
+
+    it 'does not send once a tile has been chosen, and says why' do
+      subscription.update!(tile: create(:tile))
+
+      expect { perform }.not_to(change { ActionMailer::Base.deliveries.count })
+      expect(delivery.reload).to have_attributes(error: 'A tile has already been chosen')
       expect(delivery).to be_failed
     end
   end

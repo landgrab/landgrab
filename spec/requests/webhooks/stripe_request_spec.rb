@@ -57,5 +57,20 @@ RSpec.describe 'StripeWebhook' do
         expect { run_hook }.not_to enqueue_job(StripeSubscriptionCreateOrRefreshJob)
       end
     end
+
+    Webhook::StripeController::EVENT_HANDLERS.each_key do |event_type|
+      next unless event_type.start_with?('customer.subscription.')
+
+      context "with #{event_type}" do
+        let(:webhook_params) do
+          { id: 'evt_sub', object: 'event', type: event_type,
+            data: { object: { id: 'sub_abc123', object: 'subscription' } } }
+        end
+
+        it 'refreshes that stripe subscription' do
+          expect { run_hook }.to have_enqueued_job(StripeSubscriptionCreateOrRefreshJob).with('sub_abc123')
+        end
+      end
+    end
   end
 end

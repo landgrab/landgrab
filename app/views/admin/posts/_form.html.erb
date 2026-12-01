@@ -27,6 +27,8 @@
         A short preview of the post (not shown on the post itself)
         <br>
         Do <strong>NOT</strong> include links as the whole preview will be clickable anyway.
+        <br>
+        YouTube links become thumbnail images in this section.
       </span>
     </div>
   </div>
@@ -64,7 +66,7 @@
       </div>
     </div>
 
-    <%= render 'admin/shared/media_library', record: post, fields: ['post_body'] %>
+    <%= render 'admin/shared/media_library', record: post, fields: ['post_body'], youtube_fields: ['post_preview'] %>
   <% else %>
     <p>Image uploads (hero or other images) are not available in this environment.</p>
   <% end %>

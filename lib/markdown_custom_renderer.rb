@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class MarkdownCustomRenderer < Redcarpet::Render::HTML
-  YOUTUBE_REGEX = %r{^(?:https?:)?(?://)?(?:youtu\.be/|(?:www\.|m\.)?youtube\.com/(?:watch|v|embed|shorts)(?:\.php)?(?:\?.*v=|/))([a-zA-Z0-9_-]{7,15})(?:[?&][a-zA-Z0-9_-]+=[a-zA-Z0-9_-]+)*$}
-
   def block_quote(quote)
     %(<blockquote class="blockquote">#{quote}</blockquote>)
   end
@@ -24,7 +22,7 @@ class MarkdownCustomRenderer < Redcarpet::Render::HTML
   end
 
   def url_link(link)
-    slug = link.scan(YOUTUBE_REGEX).last&.first
+    slug = YoutubeVideo.id_from(link)
     return youtube_embed(slug) if slug.present?
 
     normal_link(link)

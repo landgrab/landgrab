@@ -58,6 +58,14 @@ _Avoid_: Referral tile, referee tile
 The step where a redeemer picks an available tile for a usable subscription that has no tile yet.
 _Avoid_: Claim, link, assign, allocate
 
+**Tile reminder**:
+An email nudging a redeemer to choose a tile for a usable subscription that still has none, sent 3, 10 and 30 days after they became its redeemer, or up to 3 days late if a run was missed. Its subject and message are written by an admin per project; a project with either left blank sends no reminders. Each is recorded as a tile reminder delivery, so a redeemer is never sent the same reminder twice, nor an earlier one after a later one.
+_Avoid_: Nudge, chaser, follow-up
+
+**Tile reminder delivery**:
+The email delivery of one tile reminder to one user.
+_Avoid_: Recipient, send, email
+
 **Gift**:
 A subscription whose subscriber and redeemer are different users. Whether a subscription is meant as a gift can be chosen at checkout.
 _Avoid_: Present, gift subscription
@@ -112,8 +120,12 @@ _Avoid_: Campaign, newsletter, mailing, broadcast
 The users who receive a bulletin: the viewers of every post in it, which is the same set for each post.
 _Avoid_: Recipients, mailing list, subscribers
 
+**Email delivery**:
+The record of one email to one user, noting the address and subject it went out with and whether it has been sent. Every kind of email the site sends is recorded this way, for an admin to look back on.
+_Avoid_: Recipient, send, email log
+
 **Bulletin delivery**:
-The record of one bulletin's email to one user, noting the address it went to and whether it has been sent.
+The email delivery of one bulletin to one user.
 _Avoid_: Recipient, send, email
 
 ## Images
@@ -133,6 +145,10 @@ _Avoid_: Gallery, attachments, other images
 **Alt text**:
 The short description of an image for people who can't see it, stored once per image and reused wherever the image is inserted; it is what the admin typed when adding the image, or otherwise starts as a cleaned-up version of the image's file name.
 _Avoid_: Caption, title, description
+
+**Video thumbnail**:
+The still image YouTube provides for a video, stored in a post's media library and shown in the post's preview in place of the video itself. A video is only ever played from the post body.
+_Avoid_: Screenshot, poster, video preview
 
 ## People
 

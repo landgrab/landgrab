@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "postgis"
@@ -43,20 +43,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_120100) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "bulletin_deliveries", force: :cascade do |t|
-    t.bigint "bulletin_id", null: false
-    t.datetime "created_at", null: false
-    t.string "email"
-    t.text "error"
-    t.datetime "failed_at"
-    t.datetime "sent_at"
-    t.datetime "updated_at", null: false
-    t.bigint "user_id"
-    t.index ["bulletin_id", "user_id"], name: "index_bulletin_deliveries_on_bulletin_id_and_user_id", unique: true
-    t.index ["bulletin_id"], name: "index_bulletin_deliveries_on_bulletin_id"
-    t.index ["user_id"], name: "index_bulletin_deliveries_on_user_id"
-  end
-
   create_table "bulletin_posts", force: :cascade do |t|
     t.bigint "bulletin_id", null: false
     t.datetime "created_at", null: false
@@ -86,6 +72,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_120100) do
     t.bigint "user_id", null: false
     t.index ["post_id"], name: "index_comments_on_post_id"
     t.index ["user_id"], name: "index_comments_on_user_id"
+  end
+
+  create_table "email_deliveries", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "deliverable_id"
+    t.string "deliverable_type"
+    t.string "email"
+    t.text "error"
+    t.datetime "failed_at"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "sent_at"
+    t.string "subject"
+    t.string "type", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id"
+    t.index ["deliverable_type", "deliverable_id"], name: "index_email_deliveries_on_deliverable_type_and_deliverable_id"
+    t.index ["user_id"], name: "index_email_deliveries_on_user_id"
   end
 
   create_table "plots", force: :cascade do |t|
@@ -150,6 +153,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_120100) do
     t.string "logo_url"
     t.boolean "public", default: true, null: false
     t.text "subscriber_benefits"
+    t.text "tile_reminder_body"
+    t.string "tile_reminder_subject"
     t.string "title"
     t.datetime "updated_at", null: false
     t.string "website"
@@ -302,6 +307,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_120100) do
     t.integer "price_pence"
     t.bigint "project_id", null: false
     t.integer "recurring_interval"
+    t.datetime "redeemed_at"
     t.bigint "redeemer_id"
     t.string "stripe_id", null: false
     t.integer "stripe_status"
@@ -368,13 +374,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_120100) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
-  add_foreign_key "bulletin_deliveries", "bulletins"
-  add_foreign_key "bulletin_deliveries", "users"
   add_foreign_key "bulletin_posts", "bulletins"
   add_foreign_key "bulletin_posts", "posts"
   add_foreign_key "bulletins", "users", column: "author_id"
   add_foreign_key "comments", "posts"
   add_foreign_key "comments", "users"
+  add_foreign_key "email_deliveries", "users"
   add_foreign_key "plots", "projects"
   add_foreign_key "post_associations", "posts"
   add_foreign_key "post_views", "posts"
