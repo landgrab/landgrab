@@ -5,19 +5,28 @@ module Webhook
     skip_before_action :authenticate_user!
     skip_before_action :verify_authenticity_token
 
+    # Single source of truth for the events we act on (event type => handler method).
+    # StripeWebhookSetupService subscribes the Stripe endpoint to exactly these.
+    # See https://stripe.com/docs/api/events/types
+    EVENT_HANDLERS = {
+      'checkout.session.completed' => :checkout_session_completed,
+      'customer.subscription.created' => :refresh_subscription,
+      'customer.subscription.updated' => :refresh_subscription,
+      'customer.subscription.deleted' => :refresh_subscription,
+      'customer.subscription.paused' => :refresh_subscription,
+      'customer.subscription.resumed' => :refresh_subscription,
+      'customer.subscription.pending_update_applied' => :refresh_subscription,
+      'customer.subscription.pending_update_expired' => :refresh_subscription,
+      'customer.subscription.trial_will_end' => :refresh_subscription
+    }.freeze
+
     def webhook
       @event = parse_event
 
-      # See https://stripe.com/docs/api/events/types
-      case @event.type
-      when 'checkout.session.completed'
-        checkout_session_completed
-      when /\Acustomer\.subscription\./
-        refresh_subscription
-      when 'invoice.paid'
-        # TODO: invoice_paid
-      when 'invoice.payment_failed'
-        # TODO: invoice_payment_failed
+      handler = EVENT_HANDLERS[@event.type]
+
+      if handler
+        send(handler)
       else
         # Acknowledge events we don't act on: erroring makes Stripe retry and eventually disable the endpoint
         Rails.logger.info("Ignoring unhandled Stripe event type: #{@event.type}")
