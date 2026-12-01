@@ -13,6 +13,7 @@ class Subscription < ApplicationRecord
             format: { with: /\Asub_[0-9a-zA-Z]+\z/, message: 'must start with sub_' },
             uniqueness: true
   validates :stripe_status, presence: true
+  validate :tile_belongs_to_project, if: :will_save_change_to_tile_id?
 
   # https://stripe.com/docs/api/subscriptions/object#subscription_object-status
   enum :stripe_status,
@@ -56,6 +57,13 @@ class Subscription < ApplicationRecord
     return unless tile&.latest_subscription == self
 
     tile.update!(latest_subscription: nil)
+  end
+
+  # A subscription can only take a tile within its own project (an orphaned tile has no project to clash with)
+  def tile_belongs_to_project
+    return if tile.nil? || tile.project.nil? || tile.project == project
+
+    errors.add(:tile, 'must be in the same project as the subscription')
   end
 
   def redeemed?

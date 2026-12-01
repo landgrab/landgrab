@@ -9,6 +9,12 @@ RSpec.describe Plot do
     expect(plot).to be_valid
   end
 
+  it 'is invalid without a project' do
+    plot.project = nil
+
+    expect(plot).not_to be_valid
+  end
+
   it 'handles polygon centroid' do
     # See https://github.com/landgrab/landgrab/issues/1
     expect(plot.polygon.methods).to include :centroid

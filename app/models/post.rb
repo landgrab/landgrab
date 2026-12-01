@@ -28,6 +28,7 @@ class Post < ApplicationRecord
   validates :title, presence: true
   validates :body, presence: true
   validate :tile_w3w_list_addresses_known
+  validate :associated_with_a_single_project
 
   scope :published, ->(value = true) { value ? where('published_at IS NOT NULL AND published_at <= ?', Time.zone.now) : where('published_at IS NULL OR published_at > ?', Time.zone.now) }
   scope :title, ->(value) { where('posts.title ILIKE ?', "%#{value}%") }
@@ -94,6 +95,22 @@ class Post < ApplicationRecord
 
     post_associations.where(postable_type: 'Team', postable_id: user.team_id)
                      .any?
+  end
+
+  # Ids of the projects this post is attached to, directly or via its plots and tiles (teams are ignored)
+  def project_ids
+    return [] if new_record?
+
+    ids_for = ->(type) { post_associations.where(postable_type: type).pluck(:postable_id) }
+    (ids_for.call('Project') +
+      Plot.where(id: ids_for.call('Plot')).pluck(:project_id) +
+      Tile.joins(:plot).where(id: ids_for.call('Tile')).pluck('plots.project_id')).uniq
+  end
+
+  def associated_with_a_single_project
+    return if project_ids.size <= 1
+
+    errors.add(:base, 'A post can only be attached to land within a single project')
   end
 
   def tile_w3w_list_addresses_known

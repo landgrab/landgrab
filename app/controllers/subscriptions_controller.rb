@@ -120,6 +120,8 @@ class SubscriptionsController < ApplicationController
 
     return { danger: 'Sorry, you can only choose tiles for your own subscriptions' } unless @subscription.redeemed_by?(current_user)
 
+    return { danger: 'Sorry, this tile is in a different project to your subscription' } unless @tile.project.nil? || @tile.project == @subscription.project
+
     return { danger: "A tile has already been chosen for this subscription: ///#{@subscription.tile.w3w}" } if @subscription.tile.present?
 
     @subscription.update!(tile: @tile)

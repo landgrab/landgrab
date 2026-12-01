@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "postgis"
@@ -96,7 +96,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_230000) do
     t.text "description"
     t.string "hero_image_url"
     t.geometry "polygon", limit: {srid: 0, type: "st_polygon"}, null: false
-    t.bigint "project_id"
+    t.bigint "project_id", null: false
     t.integer "tile_population_status", default: 0
     t.string "title", null: false
     t.datetime "updated_at", null: false

@@ -12,6 +12,30 @@ RSpec.describe Subscription do
     end
   end
 
+  describe 'tile project rule' do
+    let(:project) { create(:project) }
+    let(:subscr) { create(:subscription, project:) }
+
+    it 'accepts a tile in the subscription project' do
+      expect(subscr.update(tile: create(:tile, plot: create(:plot, project:)))).to be true
+    end
+
+    it 'rejects a tile in another project' do
+      expect(subscr.update(tile: create(:tile, plot: create(:plot)))).to be false
+    end
+
+    it 'accepts an orphaned tile' do
+      expect(subscr.update(tile: create(:tile))).to be true
+    end
+
+    it 'does not revalidate an unchanged tile when other fields change' do
+      subscr.update!(tile: create(:tile, plot: create(:plot, project:)))
+      subscr.tile.plot.update_column(:project_id, create(:project).id) # rubocop:disable Rails/SkipsModelValidations
+
+      expect(subscr.reload.update(stripe_status: 'canceled')).to be true
+    end
+  end
+
   describe '.usable' do
     it 'includes active, trialing and past_due subscriptions only' do
       statuses = described_class.stripe_statuses.keys

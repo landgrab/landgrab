@@ -85,6 +85,11 @@ class User < ApplicationRecord
     subscriptions_redeemed.usable.where.missing(:tile)
   end
 
+  # Only a subscription in the same project can choose one of its tiles
+  def subscriptions_without_tile_in(project)
+    subscriptions_without_tile.where(project:)
+  end
+
   def viewed_post_ids
     post_views&.distinct(:post_id)&.pluck(:post_id)
   end
