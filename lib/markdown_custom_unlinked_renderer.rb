@@ -7,7 +7,7 @@ class MarkdownCustomUnlinkedRenderer < MarkdownCustomRenderer
 
   # Override to still embed YouTube vids, but not linkify normal URLs
   def url_link(link)
-    slug = link.scan(YOUTUBE_REGEX).last&.first
+    slug = YoutubeVideo.id_from(link)
     return youtube_embed(slug) if slug.present?
 
     link

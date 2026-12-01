@@ -105,6 +105,7 @@ Rails.application.routes.draw do
       get :refresh, on: :member
     end
     resources :users, only: %i[index show edit update]
+    resources :video_thumbnails, only: %i[create]
   end
 
   namespace :webhook do

@@ -134,6 +134,10 @@ _Avoid_: Gallery, attachments, other images
 The short description of an image for people who can't see it, stored once per image and reused wherever the image is inserted; it is what the admin typed when adding the image, or otherwise starts as a cleaned-up version of the image's file name.
 _Avoid_: Caption, title, description
 
+**Video thumbnail**:
+The still image YouTube provides for a video, stored in a post's media library and shown in the post's preview in place of the video itself. A video is only ever played from the post body.
+_Avoid_: Screenshot, poster, video preview
+
 ## People
 
 **User**:
