@@ -134,16 +134,16 @@ RSpec.describe Bulletin do
 
     it 'is sending while any delivery is pending' do
       bulletin.update!(confirmed_at: Time.zone.now)
-      create(:bulletin_delivery, bulletin:, sent_at: Time.zone.now)
-      create(:bulletin_delivery, bulletin:)
+      create(:bulletin_delivery, deliverable: bulletin, sent_at: Time.zone.now)
+      create(:bulletin_delivery, deliverable: bulletin)
 
       expect(bulletin.status).to eq :sending
     end
 
     it 'is sent once every delivery has been sent or has failed' do
       bulletin.update!(confirmed_at: Time.zone.now)
-      create(:bulletin_delivery, bulletin:, sent_at: Time.zone.now)
-      create(:bulletin_delivery, bulletin:, failed_at: Time.zone.now)
+      create(:bulletin_delivery, deliverable: bulletin, sent_at: Time.zone.now)
+      create(:bulletin_delivery, deliverable: bulletin, failed_at: Time.zone.now)
 
       expect(bulletin.status).to eq :sent
     end

@@ -32,7 +32,7 @@ RSpec.describe BulletinConfirmationService do
     end
 
     it 'queues one email per delivery' do
-      expect { confirm }.to have_enqueued_job(BulletinDeliveryJob).exactly(2).times
+      expect { confirm }.to have_enqueued_job(EmailDeliveryJob).exactly(2).times
     end
 
     it 'leaves out users who have unsubscribed' do
@@ -55,7 +55,7 @@ RSpec.describe BulletinConfirmationService do
     end
 
     it 'creates no deliveries and queues nothing' do
-      expect { confirm }.not_to have_enqueued_job(BulletinDeliveryJob)
+      expect { confirm }.not_to have_enqueued_job(EmailDeliveryJob)
       expect(BulletinDelivery.count).to eq 0
     end
   end

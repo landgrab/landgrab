@@ -24,7 +24,7 @@ class BulletinConfirmationService
 
     return false if deliveries.nil?
 
-    ActiveJob.perform_all_later(deliveries.map { |delivery| BulletinDeliveryJob.new(delivery) })
+    ActiveJob.perform_all_later(deliveries.map { |delivery| EmailDeliveryJob.new(delivery) })
     true
   end
 

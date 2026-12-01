@@ -112,8 +112,8 @@ module Admin
     end
 
     def delivery_counts(bulletins)
-      counts = BulletinDelivery.where(bulletin: bulletins).group(:bulletin_id)
-                               .pluck(:bulletin_id, Arel.sql('count(sent_at)'), Arel.sql('count(failed_at)'))
+      counts = BulletinDelivery.where(deliverable: bulletins).group(:deliverable_id)
+                               .pluck(:deliverable_id, Arel.sql('count(sent_at)'), Arel.sql('count(failed_at)'))
       counts.to_h { |bulletin_id, sent, failed| [bulletin_id, { sent:, failed: }] }
     end
 

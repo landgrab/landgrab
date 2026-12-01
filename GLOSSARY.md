@@ -112,8 +112,12 @@ _Avoid_: Campaign, newsletter, mailing, broadcast
 The users who receive a bulletin: the viewers of every post in it, which is the same set for each post.
 _Avoid_: Recipients, mailing list, subscribers
 
+**Email delivery**:
+The record of one email to one user, noting the address and subject it went out with and whether it has been sent. Every kind of email the site sends is recorded this way, for an admin to look back on.
+_Avoid_: Recipient, send, email log
+
 **Bulletin delivery**:
-The record of one bulletin's email to one user, noting the address it went to and whether it has been sent.
+The email delivery of one bulletin to one user.
 _Avoid_: Recipient, send, email
 
 ## Images

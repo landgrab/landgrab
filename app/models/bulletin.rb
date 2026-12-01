@@ -4,7 +4,7 @@ class Bulletin < ApplicationRecord
   belongs_to :author, class_name: 'User'
   has_many :bulletin_posts, dependent: :destroy
   has_many :posts, through: :bulletin_posts
-  has_many :deliveries, class_name: 'BulletinDelivery', dependent: :restrict_with_exception, inverse_of: :bulletin
+  has_many :deliveries, as: :deliverable, class_name: 'BulletinDelivery', dependent: :restrict_with_exception, inverse_of: :deliverable
 
   validates :subject, presence: true
   validates :posts, presence: true
