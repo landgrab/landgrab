@@ -30,6 +30,24 @@
 
   <div class="row mb-3 g-3 align-items-center">
     <div class="col-sm-2">
+      <%= form.label :slug, class: 'col-form-label' %>
+    </div>
+    <div class="col-sm-5">
+      <%= form.text_field :slug,
+                          placeholder: 'my-first-project',
+                          class: 'form-control',
+                          aria: { describedby: 'slugHelp' } %>
+    </div>
+    <div class="col-sm-5">
+      <span id="slugHelp" class="form-text">
+        Used in the project's web address; leave blank to generate from the title.
+        Changing it breaks any links that use the old one.
+      </span>
+    </div>
+  </div>
+
+  <div class="row mb-3 g-3 align-items-center">
+    <div class="col-sm-2">
       <%= form.label :description, class: 'col-form-label' %>
     </div>
     <div class="col-sm-5">

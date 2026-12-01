@@ -6,6 +6,11 @@
     </tr>
 
     <tr>
+      <th>Slug</th>
+      <td><%= link_to project.slug, project_path(project) %></td>
+    </tr>
+
+    <tr>
       <th>Description</th>
       <td><%= markdown(project.description) %></td>
     </tr>

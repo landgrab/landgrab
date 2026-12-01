@@ -46,13 +46,14 @@ module Admin
     private
 
     def set_project
-      @project = Project.find_by_hashid!(params[:id])
+      @project = Project.find_from_param!(params[:id])
     end
 
     def project_params
       params
         .expect(
           project: %i[title
+                      slug
                       description
                       website
                       hero_image
