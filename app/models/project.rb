@@ -24,6 +24,10 @@ class Project < ApplicationRecord
   # Tile reminders are sent only by projects whose admins have written both parts
   scope :sending_tile_reminders, -> { where.not(tile_reminder_subject: [nil, '']).where.not(tile_reminder_body: [nil, '']) }
 
+  def sending_tile_reminders?
+    tile_reminder_subject.present? && tile_reminder_body.present?
+  end
+
   def viewable_by?(user)
     tiles_viewable_by(user).any?
   end

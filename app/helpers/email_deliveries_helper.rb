@@ -12,6 +12,7 @@ module EmailDeliveriesHelper
   def link_to_deliverable(delivery, text)
     case delivery.deliverable_type
     when 'Bulletin' then link_to text, admin_bulletin_path(Bulletin.encode_id(delivery.deliverable_id))
+    when 'Subscription' then link_to text, admin_subscription_path(Subscription.encode_id(delivery.deliverable_id))
     else text
     end
   end

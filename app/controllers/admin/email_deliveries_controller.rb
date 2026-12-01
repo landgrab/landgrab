@@ -4,7 +4,7 @@ module Admin
   class EmailDeliveriesController < ApplicationController
     before_action :check_admin
 
-    TYPES = %w[BulletinDelivery].freeze
+    TYPES = %w[BulletinDelivery TileReminderDelivery].freeze
     STATUSES = %w[sent failed pending].freeze
 
     def index
