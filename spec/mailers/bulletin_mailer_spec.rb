@@ -35,6 +35,10 @@ RSpec.describe BulletinMailer do
       expect(html).to include('Spring planting', '<strong>first</strong>', %(href="#{post_url(post)}"), 'Read more')
     end
 
+    it 'shows no thumbnail when the post has no hero image' do
+      expect(html).not_to include('<img')
+    end
+
     it 'makes relative links in previews absolute' do
       expect(html).to include('href="http://example.com/projects"')
     end
