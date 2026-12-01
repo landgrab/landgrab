@@ -11,9 +11,20 @@ module Admin
       deliveries = EmailDelivery.all
       deliveries = deliveries.where(user_id: User.decode_id(params[:user])) if params[:user].present?
       deliveries = deliveries.where(type: params[:type]) if TYPES.include?(params[:type])
-      deliveries = deliveries.public_send(params[:status]) if STATUSES.include?(params[:status])
+      deliveries = filter_by_status(deliveries)
 
       @email_deliveries = deliveries.includes(:user).order(id: :desc).page(params[:page])
+    end
+
+    private
+
+    def filter_by_status(deliveries)
+      case params[:status]
+      when 'sent' then deliveries.sent
+      when 'failed' then deliveries.failed
+      when 'pending' then deliveries.pending
+      else deliveries
+      end
     end
   end
 end
