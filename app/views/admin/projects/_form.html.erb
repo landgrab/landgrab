@@ -1,3 +1,12 @@
+<%
+  # Offered by the "Use default text" buttons; a blank field sends no reminders, so these are never applied automatically
+  default_tile_reminder_subject = "Don't forget to choose your tile"
+  default_tile_reminder_body = <<~TEXT.strip
+    You have a subscription that is ready to use, but you haven't chosen your tile yet.
+
+    Choosing a tile only takes a minute: find a square of land you like on the map and make it yours.
+  TEXT
+%>
 <%= form_with(model: [:admin, project], local: true) do |form| %>
   <%= render 'layouts/form_errors', errors: project.errors %>
 
@@ -119,8 +128,7 @@
     <div class="col-sm-5">
       <%= form.text_field :tile_reminder_subject,
                           class: 'form-control',
-                          placeholder: Project::DEFAULT_TILE_REMINDER_SUBJECT,
-                          data: { default: Project::DEFAULT_TILE_REMINDER_SUBJECT },
+                          data: { default: default_tile_reminder_subject },
                           aria: { describedby: 'tileReminderSubjectHelp' } %>
     </div>
     <div class="col-sm-5">
@@ -139,8 +147,7 @@
       <%= form.text_area :tile_reminder_body,
                          class: 'form-control',
                          rows: 6,
-                         placeholder: Project::DEFAULT_TILE_REMINDER_BODY,
-                         data: { default: Project::DEFAULT_TILE_REMINDER_BODY },
+                         data: { default: default_tile_reminder_body },
                          aria: { describedby: 'tileReminderBodyHelp' } %>
     </div>
     <div class="col-sm-5">
