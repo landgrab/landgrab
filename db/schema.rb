@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "postgis"
@@ -152,6 +152,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_000000) do
     t.string "hero_image_url"
     t.string "logo_url"
     t.boolean "public", default: true, null: false
+    t.string "slug", null: false
     t.text "subscriber_benefits"
     t.text "tile_reminder_body"
     t.string "tile_reminder_subject"
@@ -159,6 +160,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_000000) do
     t.datetime "updated_at", null: false
     t.string "website"
     t.text "welcome_text"
+    t.index ["slug"], name: "index_projects_on_slug", unique: true
   end
 
   create_table "promo_codes", force: :cascade do |t|

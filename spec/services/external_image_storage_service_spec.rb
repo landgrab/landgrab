@@ -65,7 +65,7 @@ RSpec.describe ExternalImageStorageService do
 
       it 'reports what it stored' do
         expect(described_class.store_all.stored).to eq [
-          "Project #{project.id} (#{project.hashid}) hero_image", "Project #{project.id} (#{project.hashid}) logo",
+          "Project #{project.id} (#{project.slug}) hero_image", "Project #{project.id} (#{project.slug}) logo",
           "Plot #{plot.id} (#{plot.hashid}) hero_image", "Team #{team.id} (#{team.slug}) logo"
         ]
       end
@@ -105,7 +105,7 @@ RSpec.describe ExternalImageStorageService do
 
       it 'reports the failure' do
         expect(described_class.store_all.failures.map(&:to_h)).to eq [
-          { label: "Project #{project.id} (#{project.hashid}) hero_image",
+          { label: "Project #{project.id} (#{project.slug}) hero_image",
             error: 'Hero image url could not be downloaded (HTTP 404)' }
         ]
       end

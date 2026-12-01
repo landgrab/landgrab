@@ -11,7 +11,7 @@ RSpec.describe ProjectsController do
 
   describe 'GET projects#welcome' do
     subject(:do_get) do
-      get :welcome, params: { id: project.hashid }
+      get :welcome, params: { id: project.slug }
     end
 
     before do

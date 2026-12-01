@@ -9,6 +9,101 @@ RSpec.describe Project do
     expect(project).to be_valid
   end
 
+  describe 'slug' do
+    it 'is generated from the title' do
+      expect(create(:project, title: 'Wild Fens & Meadows').slug).to eq('wild-fens-meadows')
+    end
+
+    it 'is made unique when generated' do
+      create(:project, title: 'Wild Fens')
+
+      expect(create(:project, title: 'Wild Fens').slug).to eq('wild-fens-2')
+    end
+
+    it 'keeps counting for further duplicates' do
+      create_list(:project, 2, title: 'Wild Fens')
+
+      expect(create(:project, title: 'Wild Fens').slug).to eq('wild-fens-3')
+    end
+
+    it 'keeps an admin-chosen slug, tidied' do
+      expect(create(:project, slug: 'Our Fens').slug).to eq('our-fens')
+    end
+
+    it 'is not regenerated when the title changes' do
+      project = create(:project, title: 'Wild Fens')
+
+      expect { project.update!(title: 'Wilder Fens') }.not_to change(project, :slug)
+    end
+
+    it 'must be unique when chosen' do
+      create(:project, slug: 'fens')
+
+      expect(build(:project, slug: 'fens')).not_to be_valid
+    end
+
+    it 'cannot be another project\'s hashid' do
+      other = create(:project)
+
+      expect(build(:project, slug: other.hashid.downcase)).not_to be_valid
+    end
+
+    it 'cannot be created with a hashid that an existing slug spells' do
+      first = create(:project)
+      create(:project, slug: described_class.encode_id(first.id + 2).downcase)
+
+      expect { build(:project).save }.not_to change(described_class, :count)
+    end
+
+    it 'reports why the project could not be created' do
+      first = create(:project)
+      create(:project, slug: described_class.encode_id(first.id + 2).downcase)
+      unlucky = build(:project)
+      unlucky.save
+
+      expect(unlucky.errors[:base]).to include(a_string_including('try again'))
+    end
+
+    it 'can be created on retry' do
+      first = create(:project)
+      create(:project, slug: described_class.encode_id(first.id + 2).downcase)
+      build(:project).save
+
+      expect(build(:project).save).to be true
+    end
+
+    it 'allows ordinary words that merely look like a hashid' do
+      expect(build(:project, slug: 'marshes')).to be_valid
+    end
+
+    it 'is used in URLs, even while an unsaved edit is pending' do
+      project = create(:project, slug: 'fens')
+      project.slug = 'moors'
+
+      expect(project.to_param).to eq('fens')
+    end
+  end
+
+  describe '.find_from_param' do
+    let!(:project) { create(:project, slug: 'fens') }
+
+    it 'finds by slug' do
+      expect(described_class.find_from_param('fens')).to eq(project)
+    end
+
+    it 'finds by hashid' do
+      expect(described_class.find_from_param(project.hashid)).to eq(project)
+    end
+
+    it 'returns nil when nothing matches' do
+      expect(described_class.find_from_param('nope')).to be_nil
+    end
+
+    it 'raises not found with the bang' do
+      expect { described_class.find_from_param!('nope') }.to raise_error(ActiveRecord::RecordNotFound)
+    end
+  end
+
   describe '#viewable_by?' do
     subject(:viewable) { project.viewable_by?(user) }
 

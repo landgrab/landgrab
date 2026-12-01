@@ -8,9 +8,36 @@ RSpec.describe ProjectsController do
   let(:plot) { create(:plot, project:) }
   let(:tile) { create(:tile, plot:) }
 
+  describe 'GET projects#show addressed by hashid' do
+    it 'permanently redirects to the slug URL' do
+      get :show, params: { id: project.hashid }
+
+      expect(response).to redirect_to(project_path(project.slug))
+      expect(response).to have_http_status(:moved_permanently)
+    end
+
+    it 'keeps the query string' do
+      get :show, params: { id: project.hashid, page: '2' }
+
+      expect(response.location).to end_with("/projects/#{project.slug}?page=2")
+    end
+
+    it 'redirects for other project pages too' do
+      get :find_tile, params: { id: project.hashid }
+
+      expect(response).to redirect_to(find_tile_project_path(project.slug))
+    end
+
+    it 'is not found for an unknown project' do
+      get :show, params: { id: 'no-such-project' }
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   describe 'GET projects#show' do
     subject(:do_get) do
-      get :show, params: { id: project.hashid }
+      get :show, params: { id: project.slug }
     end
 
     before do

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class ProjectsController < ApplicationController
+  include ProjectScoped
+
   before_action :set_project, only: %i[show welcome find_tile posts]
   skip_before_action :authenticate_user!, only: %i[index show find_tile]
 
@@ -28,6 +30,7 @@ class ProjectsController < ApplicationController
   private
 
   def set_project
-    @project = Project.find_by_hashid!(params[:id])
+    set_current_project
+    @project = current_project
   end
 end

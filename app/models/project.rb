@@ -9,7 +9,15 @@ class Project < ApplicationRecord
   has_many :prices, dependent: :restrict_with_exception
   has_many :subscriptions, dependent: :restrict_with_exception
 
+  SLUG_FORMAT = /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/
+
   validates :title, presence: true
+  validates :slug, presence: true, uniqueness: true,
+                   format: { with: SLUG_FORMAT, message: 'can only contain lowercase letters, numbers and single hyphens' }
+  validate :slug_is_not_another_projects_hashid
+
+  before_validation :assign_slug
+  after_create :ensure_hashid_is_not_another_projects_slug
   validates :website, url: true, allow_blank: true
 
   stored_image :hero_image, url_attribute: :hero_image_url, variants: StoredImage::HERO_IMAGE_VARIANTS,
@@ -26,6 +34,23 @@ class Project < ApplicationRecord
 
   def sending_tile_reminders?
     tile_reminder_subject.present? && tile_reminder_body.present?
+  end
+
+  class << self
+    # Projects are addressed by slug in URLs, but hashids still work (and are what we store externally)
+    def find_from_param(param)
+      param = param.to_s
+      find_by(slug: param.downcase) || find_by_hashid(param.upcase)
+    end
+
+    def find_from_param!(param)
+      find_from_param(param) || raise(ActiveRecord::RecordNotFound.new("Couldn't find Project '#{param}'", name, :slug, param))
+    end
+  end
+
+  # Use the saved slug so a form that is re-rendered with an unsaved slug edit still posts to the right URL
+  def to_param
+    slug_in_database.presence || super
   end
 
   def viewable_by?(user)
@@ -46,5 +71,41 @@ class Project < ApplicationRecord
     random_plot = plots.with_available_tiles.sample
     avail_tiles = random_plot&.tiles&.available
     avail_tiles&.sample
+  end
+
+  private
+
+  # A blank slug is generated from the title; one typed in is tidied but must otherwise be unique
+  def assign_slug
+    if slug.present?
+      self.slug = slug.parameterize
+    elsif title.present?
+      self.slug = available_slug(title.parameterize)
+    end
+  end
+
+  def available_slug(base)
+    candidate = base
+    suffix = 1
+    candidate = "#{base}-#{suffix += 1}" while Project.where.not(id:).exists?(slug: candidate)
+    candidate
+  end
+
+  # Lookups try the slug first, so a slug equal to another project's hashid would serve the wrong project.
+  # This covers existing projects; ensure_hashid_is_not_another_projects_slug covers ones yet to be created.
+  def slug_is_not_another_projects_hashid
+    return if slug.blank?
+
+    other = Project.find_by_hashid(slug.upcase)
+    errors.add(:slug, 'is already in use as a reference for another project') if other.present? && other != self
+  end
+
+  # A hashid is only known once the id is assigned, so a new project can still end up with a hashid that an
+  # existing slug already spells. Refuse it (rolling back the save): a retry gets the next id and a new hashid.
+  def ensure_hashid_is_not_another_projects_slug
+    return unless Project.where.not(id:).exists?(slug: hashid.downcase)
+
+    errors.add(:base, 'Could not allocate a reference for this project; please try again')
+    raise ActiveRecord::RecordInvalid, self
   end
 end
