@@ -46,6 +46,7 @@ Rails.application.routes.draw do
   end
 
   resources :projects, only: %i[index show] do
+    get :explore, on: :member
     get :find_tile, on: :member
     get :posts, on: :member
     get :welcome, on: :member

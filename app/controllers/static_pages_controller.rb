@@ -45,19 +45,14 @@ class StaticPagesController < ApplicationController
     end
   end
 
+  # Exploring happens within a project, so send people there (or let them choose one)
   def explore
     log_event_mixpanel('Explore Page', { authed: user_signed_in? })
-    @plot = Plot.joins(:project)
-                .where(projects: { public: true })
-                .includes(:project)
-                .with_available_tiles
-                .sample
+    projects = Project.where(public: true)
 
-    return redirect_to root_url, flash: { danger: 'No plots exist yet so nothing to explore!' } if @plot.nil?
+    return redirect_to root_url, flash: { danger: 'No projects exist yet so nothing to explore!' } if projects.none?
 
-    @available_limit = 200
-    @available_tiles = @plot.tiles.available.includes(:latest_subscription).sample(@available_limit)
-    @unavailable_tiles = @plot.tiles.unavailable.includes(:latest_subscription).distinct.sample(250 - @available_tiles.size)
+    redirect_to projects.one? ? explore_project_path(projects.first) : projects_path
   end
 
   def debug; end
