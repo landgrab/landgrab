@@ -5,18 +5,8 @@
 class StripeWebhookSetupService
   WEBHOOK_PATH = '/webhook/stripe'
 
-  # Keep in sync with the events handled in Webhook::StripeController
-  ENABLED_EVENTS = %w[
-    checkout.session.completed
-    customer.subscription.created
-    customer.subscription.updated
-    customer.subscription.deleted
-    customer.subscription.paused
-    customer.subscription.resumed
-    customer.subscription.pending_update_applied
-    customer.subscription.pending_update_expired
-    customer.subscription.trial_will_end
-  ].freeze
+  # The events the webhook controller handles, so the two can't drift apart
+  ENABLED_EVENTS = Webhook::StripeController::EVENT_HANDLERS.keys.freeze
 
   # `secret` is only present when the endpoint was newly created (Stripe never returns it again)
   Result = Struct.new(:endpoint, :created, :secret, keyword_init: true)
