@@ -5,4 +5,10 @@ FactoryBot.define do
     deliverable factory: :bulletin
     user
   end
+
+  factory :tile_reminder_delivery do
+    deliverable factory: :subscription
+    user
+    metadata { { reminder_days: 3 } }
+  end
 end

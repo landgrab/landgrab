@@ -1,0 +1,7 @@
+<p>Hey <%= @redeemer.display_name %>,</p>
+
+<%= email_markdown(@project.tile_reminder_body) %>
+
+<p>
+  <%= link_to 'Choose your tile', subscription_url(@subscription), style: 'display: inline-block; padding: 10px 20px; background-color: #0d6efd; color: #ffffff; text-decoration: none; border-radius: 4px;' %>
+</p>

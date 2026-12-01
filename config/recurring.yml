@@ -16,3 +16,6 @@ production:
   purge_unattached_blobs:
     class: PurgeUnattachedBlobsJob
     schedule: every day at 3am
+  send_tile_reminders:
+    class: TileReminderJob
+    schedule: every day at 10am

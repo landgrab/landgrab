@@ -49,4 +49,43 @@ RSpec.describe Subscription do
       expect([subscription.viewable_by?(user), described_class.viewable_by(user).exists?]).to eq([false, false])
     end
   end
+
+  describe 'redeemed_at' do
+    include ActiveSupport::Testing::TimeHelpers
+
+    let(:subscription) { create(:subscription) }
+
+    it 'is blank until there is a redeemer' do
+      expect(subscription.redeemed_at).to be_nil
+    end
+
+    it 'is set when a redeemer is assigned' do
+      freeze_time do
+        subscription.update!(redeemer: create(:user))
+
+        expect(subscription.redeemed_at).to eq Time.current
+      end
+    end
+
+    it 'is restarted when the redeemer changes' do
+      subscription.update!(redeemer: create(:user), redeemed_at: 5.days.ago)
+      subscription.update!(redeemer: create(:user))
+
+      expect(subscription.redeemed_at).to be_within(1.minute).of(Time.current)
+    end
+
+    it 'is wiped when the redeemer is removed' do
+      subscription.update!(redeemer: create(:user))
+      subscription.update!(redeemer: nil)
+
+      expect(subscription.redeemed_at).to be_nil
+    end
+
+    it 'is left alone when other attributes change' do
+      subscription.update!(redeemer: create(:user), redeemed_at: 5.days.ago)
+      subscription.update!(stripe_status: 'past_due')
+
+      expect(subscription.redeemed_at).to be_within(1.minute).of(5.days.ago)
+    end
+  end
 end

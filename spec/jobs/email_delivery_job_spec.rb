@@ -67,4 +67,26 @@ RSpec.describe EmailDeliveryJob do
       expect(delivery).to be_failed
     end
   end
+
+  context 'with a tile reminder' do
+    let(:project) { create(:project, tile_reminder_subject: 'Pick a tile', tile_reminder_body: 'Come and choose one') }
+    let(:subscription) { create(:subscription, project:, redeemer: user) }
+    let(:delivery) { create(:tile_reminder_delivery, deliverable: subscription, user:) }
+
+    it 'sends the reminder and records the subject' do
+      perform
+
+      expect(ActionMailer::Base.deliveries.map(&:subject)).to eq ['Pick a tile']
+      expect(delivery.reload).to have_attributes(email: 'freya@example.com', subject: 'Pick a tile', failed_at: nil)
+      expect(delivery.sent_at).to be_present
+    end
+
+    it 'does not send once a tile has been chosen, and says why' do
+      subscription.update!(tile: create(:tile))
+
+      expect { perform }.not_to(change { ActionMailer::Base.deliveries.count })
+      expect(delivery.reload).to have_attributes(error: 'A tile has already been chosen')
+      expect(delivery).to be_failed
+    end
+  end
 end
