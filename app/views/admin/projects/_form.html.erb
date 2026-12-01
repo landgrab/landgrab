@@ -116,13 +116,13 @@
                           placeholder: Project::DEFAULT_TILE_REMINDER_SUBJECT,
                           data: { default: Project::DEFAULT_TILE_REMINDER_SUBJECT },
                           aria: { describedby: 'tileReminderSubjectHelp' } %>
-      <button type="button" class="btn btn-sm btn-outline-secondary mt-2" data-use-default="tile_reminder_subject">Use default text</button>
     </div>
     <div class="col-sm-5">
       <span id="tileReminderSubjectHelp" class="form-text">
         Subject of the reminder email sent to users 3, 10 and 30 days after they redeem a subscription without
         choosing a tile. Reminders are only sent if both the subject and message are filled in.
       </span>
+      <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-use-default="tile_reminder_subject">Use default text</button>
     </div>
   </div>
 
@@ -137,12 +137,12 @@
                          placeholder: Project::DEFAULT_TILE_REMINDER_BODY,
                          data: { default: Project::DEFAULT_TILE_REMINDER_BODY },
                          aria: { describedby: 'tileReminderBodyHelp' } %>
-      <button type="button" class="btn btn-sm btn-outline-secondary mt-2" data-use-default="tile_reminder_body">Use default text</button>
     </div>
     <div class="col-sm-5">
       <span id="tileReminderBodyHelp" class="form-text">
         Markdown. The email greets the user by name before this text and adds a "Choose your tile" button after it.
       </span>
+      <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-use-default="tile_reminder_body">Use default text</button>
     </div>
   </div>
 
