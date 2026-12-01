@@ -8,12 +8,20 @@ Landgrab lets people subscribe to individual What3Words squares of land ("tiles"
 A conservation or rewilding initiative, managed independently of other projects (with its own stakeholders and landowners), that owns a set of plots and offers prices, with its own project page showing its plots together on a map.
 _Avoid_: Campaign, site
 
+**Project scope**:
+The project a page or journey belongs to, implied by the page itself (a project page, or a plot or tile within it). Prices are only ever shown, and a subscription only ever started, within a project scope; a page with no project scope (such as the project chooser) shows none.
+_Avoid_: Current project, project context
+
+**Project chooser**:
+The page listing the public projects, for someone who has arrived without a project scope. It is the deliberate step for moving from one project to another, and exists only while there are two or more public projects.
+_Avoid_: Project switcher, project picker
+
 **Plot**:
-A named, bounded area of land within a project, made up of tiles.
+A named, bounded area of land that always belongs to a project, made up of tiles.
 _Avoid_: Parcel, field, area
 
 **Tile**:
-A single What3Words square of land within a plot, which can belong to only one subscription at a time.
+A single What3Words square of land, normally within a plot, which can belong to only one subscription at a time. A tile without a plot is orphaned and has no project scope.
 _Avoid_: Square, lot, parcel
 
 **What3Words address**:

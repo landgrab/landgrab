@@ -4,7 +4,7 @@ FactoryBot.define do
   factory :subscription do
     tile { nil }
     subscriber { nil }
-    project
+    project { tile&.project || association(:project) }
 
     sequence(:stripe_id) { |n| "sub_factory#{n}" }
     stripe_status { 'active' }

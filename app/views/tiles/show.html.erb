@@ -1,4 +1,4 @@
-<% subs_without_tile = current_user&.subscriptions_without_tile %>
+<% subs_without_tile = current_user&.subscriptions_without_tile_in(@tile.project) %>
 <% ready_to_choose = user_signed_in? && subs_without_tile.any? %>
 <% current_sub = current_user.presence && @tile.plot.presence && (current_user.subscription_for_plot(@tile.plot) || current_user.subscription_for_project(@tile.plot.project)) %>
 

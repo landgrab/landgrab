@@ -32,6 +32,20 @@ RSpec.describe SubscriptionsController do
       expect(response).to redirect_to(tile_path(tile))
     end
 
+    context 'when the tile is in a different project' do
+      let(:tile) { create(:tile, plot: create(:plot)) }
+
+      it 'does not set the tile' do
+        expect { do_post }.not_to(change { subscription.reload.tile_id })
+      end
+
+      it 'explains why' do
+        do_post
+
+        expect(flash['danger']).to include('different project')
+      end
+    end
+
     context 'when logged out' do
       before do
         sign_out(user)

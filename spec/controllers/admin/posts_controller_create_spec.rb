@@ -52,6 +52,33 @@ RSpec.describe Admin::PostsController do
     end
   end
 
+  describe 'POST create with land in two projects' do
+    render_views
+
+    let(:plot) { create(:plot) }
+    let(:other_project) { create(:project) }
+
+    before { sign_in(admin, scope: :user) }
+
+    def create_across_projects
+      post :create, params: { post: { title: 'T', body: 'B', project_ids: [other_project.hashid], plot_ids: [plot.hashid] } }
+    end
+
+    it 'does not create the post' do
+      expect { create_across_projects }.not_to change(Post, :count)
+    end
+
+    it 'does not leave any associations behind' do
+      expect { create_across_projects }.not_to change(PostAssociation, :count)
+    end
+
+    it 'explains the problem on the form' do
+      create_across_projects
+
+      expect(response.body).to include('different project')
+    end
+  end
+
   describe 'POST create with unknown tile addresses' do
     render_views
 

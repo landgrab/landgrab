@@ -96,7 +96,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_010000) do
     t.text "description"
     t.string "hero_image_url"
     t.geometry "polygon", limit: {srid: 0, type: "st_polygon"}, null: false
-    t.bigint "project_id"
+    t.bigint "project_id", null: false
     t.integer "tile_population_status", default: 0
     t.string "title", null: false
     t.datetime "updated_at", null: false

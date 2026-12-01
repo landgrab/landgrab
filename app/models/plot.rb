@@ -6,7 +6,7 @@ class Plot < ApplicationRecord
   MAP_TILE_LIMIT = 200
   MAP_UNAVAILABLE_TILE_LIMIT = 99 # leaves room for 101 available tiles, so maps can say "over 100"
 
-  belongs_to :project, optional: true
+  belongs_to :project
   has_many :tiles, dependent: :nullify
   has_many :post_associations, as: :postable, inverse_of: :postable, dependent: :restrict_with_exception
   has_many :posts, through: :post_associations
