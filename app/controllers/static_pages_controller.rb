@@ -11,14 +11,14 @@ class StaticPagesController < ApplicationController
     log_event_mixpanel('Support Page', { authed: user_signed_in? })
   end
 
+  # With a single public project the platform is that project; with several, people choose one
   def homepage
     log_event_mixpanel('Home Page', { authed: user_signed_in? })
-    if params[:center].present?
-      tile = Tile.find_by(w3w: params[:center])
-      @center = [tile.midpoint.y, tile.midpoint.x] if tile
-    else
-      @center = Plot::DEFAULT_COORDS
-    end
+    projects = Project.where(public: true).order(:id).limit(2).to_a
+
+    return redirect_to project_path(projects.first) if projects.one?
+
+    redirect_to projects_path if projects.many?
   end
 
   def my_tile
