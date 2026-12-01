@@ -1,5 +1,6 @@
 <%# Markdown editor and media library for a record's text fields.
-    Locals: record (has a media library), fields (ids of the textareas to turn into editors) %>
+    Locals: record (has a media library), fields (ids of the textareas to turn into editors),
+    youtube_fields (optional: ids of plain textareas whose YouTube links become thumbnail images) %>
 <link rel="stylesheet" href="https://uicdn.toast.com/editor/3.2.2/toastui-editor.min.css">
 <script src="https://uicdn.toast.com/editor/3.2.2/toastui-editor-all.min.js"></script>
 
@@ -8,6 +9,9 @@
 <div class="row mb-3 g-3"
      data-media-library
      data-fields="<%= fields.to_json %>"
+     data-youtube-fields="<%= local_assigns.fetch(:youtube_fields, []).to_json %>"
+     data-youtube-pattern="<%= YoutubeVideo::URL_PATTERN.source %>"
+     data-video-thumbnail-url="<%= admin_video_thumbnails_path %>"
      data-upload-url="<%= admin_media_images_path %>"
      data-update-url="<%= admin_media_image_path('IMAGE_ID') %>"
      data-param-name="<%= record.model_name.param_key %>[images][]"
@@ -223,6 +227,73 @@
     // Keep Enter in the URL field from submitting the whole form
     urlInput.addEventListener('keydown', event => {
       if (event.key === 'Enter') { event.preventDefault(); addFromUrlField(); }
+    });
+
+    // --- YouTube links ----------------------------------------------------------------------
+
+    // Bare YouTube links in these plain textareas are swapped for their thumbnail image, so that a
+    // preview never plays the video itself
+    const youtubeTextareas = JSON.parse(root.dataset.youtubeFields).map(id => document.getElementById(id)).filter(Boolean);
+    const youtubePattern = new RegExp(root.dataset.youtubePattern, 'm');
+
+    function youtubeIdFrom(token) {
+      return token.match(youtubePattern)?.[1];
+    }
+
+    function findImageByYoutubeId(id) {
+      return [...tilesEl.querySelectorAll('[data-image-id]')].map(card => card._image).find(image => image.youtube_id === id);
+    }
+
+    // The Markdown for a video's thumbnail: a library image if possible, else YouTube's own image
+    async function thumbnailMarkdownFor(url) {
+      const id = youtubeIdFrom(url);
+      try {
+        let image = findImageByYoutubeId(id);
+        if (!image) {
+          const body = new FormData();
+          body.append('url', url);
+          image = await request(root.dataset.videoThumbnailUrl, { method: 'POST', body });
+          addTile(image);
+        }
+        return markdownFor(image, image.alt, false);
+      } catch (error) {
+        showError(`${url}: ${error.message}`);
+        return `![Video thumbnail](https://img.youtube.com/vi/${id}/hqdefault.jpg)`;
+      }
+    }
+
+    function hasYoutubeLink(textarea) {
+      return textarea.value.split(/\s+/).some(token => youtubeIdFrom(token));
+    }
+
+    // One conversion at a time per textarea, so the same video is never added twice
+    function convertYoutubeLinks(textarea) {
+      textarea._converting = (textarea._converting || Promise.resolve()).then(async () => {
+        const tokens = textarea.value.split(/(\s+)/); // keeps the whitespace, so the text is rebuilt exactly
+        let changed = false;
+        for (let i = 0; i < tokens.length; i++) {
+          if (!youtubeIdFrom(tokens[i])) continue;
+          tokens[i] = await thumbnailMarkdownFor(tokens[i]);
+          changed = true;
+        }
+        if (changed) textarea.value = tokens.join('');
+      });
+      return textarea._converting;
+    }
+
+    youtubeTextareas.forEach(textarea => {
+      textarea.addEventListener('change', () => convertYoutubeLinks(textarea));
+    });
+
+    // Anything not converted yet (such as a link in an existing post) is converted before saving
+    let submitConverted = false;
+    form.addEventListener('submit', async event => {
+      if (submitConverted || !youtubeTextareas.some(hasYoutubeLink)) return;
+
+      event.preventDefault();
+      await Promise.all(youtubeTextareas.map(convertYoutubeLinks));
+      submitConverted = true;
+      form.requestSubmit(event.submitter);
     });
 
     // --- Editors ----------------------------------------------------------------------------

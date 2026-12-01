@@ -7,6 +7,7 @@ module MediaLibraryHelper
       id: blob.signed_id,
       filename: blob.filename.to_s,
       alt: media_image_alt(blob),
+      youtube_id: blob.custom_metadata['youtube_id'],
       width: blob.metadata[:width],
       height: blob.metadata[:height],
       thumb_url: polymorphic_url(blob.variant(**MediaLibrary::VARIANTS.fetch(:thumb))),

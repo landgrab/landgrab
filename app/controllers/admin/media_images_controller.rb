@@ -57,14 +57,12 @@ module Admin
     end
 
     def store(source)
-      blob = ActiveStorage::Blob.create_and_upload!(
+      MediaImageStorageService.store(
         io: source.io,
         filename: source.filename,
         content_type: source.content_type,
-        metadata: { custom: { alt: alt_text_for(source.filename) } }
+        alt: alt_text_for(source.filename)
       )
-      blob.analyze
-      blob
     end
 
     # An alt text given along with the image wins over one derived from the file name
