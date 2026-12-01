@@ -9,7 +9,7 @@ RSpec.describe Admin::PostsController do
   let(:associated_tile) { create(:tile, plot: plot, w3w: 'apple.banana.cherry') }
   let(:unassociated_tile) { create(:tile, plot: plot, w3w: 'grape.orange.lemon') }
   let(:other_plot) do
-    create(:plot, title: 'Other Plot',
+    create(:plot, title: 'Other Plot', project: plot.project,
                   polygon: 'POLYGON ((-1.02018 52.51576, -1.02002 52.51591, -1.01981 52.51558, -1.02018 52.51576))')
   end
   let(:tile_in_other_plot) { create(:tile, plot: other_plot, w3w: 'kiwi.melon.pear') }

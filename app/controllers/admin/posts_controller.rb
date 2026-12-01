@@ -35,8 +35,7 @@ module Admin
       @post = Post.new(post_params_for_create)
       @post.author = current_user
 
-      if @post.save
-        sync_associations
+      if save_with_associations { @post.save }
         @post.associate_mentioned_tiles
         @post.update!(published_at: @post.created_at) if @post.publish_immediately == 'true'
         redirect_to admin_post_path(@post), notice: 'Post was successfully created.'
@@ -46,8 +45,7 @@ module Admin
     end
 
     def update
-      if @post.update(post_params_for_update)
-        sync_associations
+      if save_with_associations { @post.update(post_params_for_update) }
         @post.associate_mentioned_tiles if @post.saved_change_to_attribute?(:body)
         redirect_to admin_post_path(@post), notice: 'Post was successfully updated.'
       else
@@ -67,9 +65,12 @@ module Admin
                            flash: { error: PostAssociationSyncService.unknown_w3w_message(unknown) }
       end
 
-      PostAssociationSyncService.call(@post, tile_w3w_list: w3w_list)
+      Post.transaction { PostAssociationSyncService.call(@post, tile_w3w_list: w3w_list) }
 
       redirect_to admin_post_path(@post), flash: { success: 'Associations updated.' }
+    rescue ActiveRecord::RecordInvalid => e
+      redirect_to bulk_association_edit_admin_post_path(@post, plot: params[:plot].presence),
+                  flash: { error: e.record.errors.full_messages.to_sentence }
     end
 
     helper_method :selected_associations
@@ -83,6 +84,19 @@ module Admin
         preset_type: params[:postable_type],
         preset_id: params[:postable_id]
       )
+    end
+
+    # Saves the post and its associations together, so a rejected association (e.g. one in a second project)
+    # rolls the whole save back and is reported on the form
+    def save_with_associations
+      Post.transaction do
+        saved = yield
+        sync_associations if saved
+        saved
+      end
+    rescue ActiveRecord::RecordInvalid => e
+      @post.errors.add(:base, e.record.errors.full_messages.to_sentence)
+      false
     end
 
     def sync_associations

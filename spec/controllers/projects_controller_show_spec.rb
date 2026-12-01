@@ -141,7 +141,7 @@ RSpec.describe ProjectsController do
 
     context 'when subscription is redeemed in current project' do
       before do
-        create(:subscription, redeemer: user)
+        create(:subscription, redeemer: user, project:)
       end
 
       it 'returns a 200 status code' do

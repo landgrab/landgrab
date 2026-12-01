@@ -9,6 +9,50 @@ RSpec.describe Post do
     expect(post).to be_valid
   end
 
+  describe 'single-project rule' do
+    let(:post) { create(:post) }
+    let(:project) { create(:project) }
+    let(:plot) { create(:plot, project:) }
+    let(:other_plot) { create(:plot, project: create(:project)) }
+
+    it 'allows a project, its plot and a tile in that plot together' do
+      post.post_associations.create!(postable: project)
+      post.post_associations.create!(postable: plot)
+
+      expect(post.post_associations.build(postable: create(:tile, plot:))).to be_valid
+    end
+
+    it 'allows a team alongside a project' do
+      post.post_associations.create!(postable: project)
+
+      expect(post.post_associations.build(postable: create(:team))).to be_valid
+    end
+
+    it 'allows an orphaned tile alongside a project' do
+      post.post_associations.create!(postable: project)
+
+      expect(post.post_associations.build(postable: create(:tile))).to be_valid
+    end
+
+    it 'rejects a plot in a different project to the post' do
+      post.post_associations.create!(postable: project)
+
+      expect(post.post_associations.build(postable: other_plot)).not_to be_valid
+    end
+
+    it 'rejects a tile in a different project to the post' do
+      post.post_associations.create!(postable: plot)
+
+      expect(post.post_associations.build(postable: create(:tile, plot: other_plot))).not_to be_valid
+    end
+
+    it 'is invalid when already attached to land in two projects' do
+      [plot, other_plot].each { |p| post.post_associations.build(postable: p).save!(validate: false) }
+
+      expect(post.reload).not_to be_valid
+    end
+  end
+
   describe '#mentioned_tiles' do
     let(:tile) { create(:tile) }
     let(:body) { "Tile is ///#{tile.w3w} thanks" }

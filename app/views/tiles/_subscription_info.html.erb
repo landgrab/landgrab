@@ -21,7 +21,7 @@
       <% end %>
     <% end %>
   <% elsif user_signed_in? %>
-    <% subscription_without_tile = current_user.subscriptions_without_tile.first %>
+    <% subscription_without_tile = current_user.subscriptions_without_tile_in(tile.project).first %>
     <% if subscription_without_tile.present? %>
       <%= render 'tiles/choose_tile_form', tile: tile, subscription: subscription_without_tile %>
     <% else %>

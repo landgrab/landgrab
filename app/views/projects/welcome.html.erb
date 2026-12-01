@@ -1,4 +1,4 @@
-<% ready_to_choose = user_signed_in? && current_user.subscriptions_without_tile.any? %>
+<% ready_to_choose = user_signed_in? && current_user.subscriptions_without_tile_in(@project).any? %>
 <% random_tile = @project.random_available_tile %>
 
 <h1><%= title "Welcome to #{@project.title}" %></h1>

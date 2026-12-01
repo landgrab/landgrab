@@ -117,4 +117,17 @@ RSpec.describe User do
       expect(user).to be_valid
     end
   end
+
+  describe '#subscriptions_without_tile_in' do
+    let(:user) { create(:user) }
+    let(:project) { create(:project) }
+
+    it 'includes usable, tile-less subscriptions in the project only' do
+      mine = create(:subscription, redeemer: user, project:)
+      create(:subscription, redeemer: user, project: create(:project))
+      create(:subscription, redeemer: user, project:, stripe_status: 'canceled')
+
+      expect(user.subscriptions_without_tile_in(project)).to contain_exactly(mine)
+    end
+  end
 end
