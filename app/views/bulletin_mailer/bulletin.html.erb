@@ -3,17 +3,23 @@
 <%= email_markdown(@bulletin.intro) %>
 
 <% @bulletin.posts.each do |post| %>
-  <div class="post">
-    <h2><%= link_to post.title, post_url(post) %></h2>
-
-    <% if LandgrabService.attachments_enabled? && post.hero_image.attached? %>
-      <p><%= image_tag rails_blob_url(post.hero_image), alt: post.title %></p>
-    <% end %>
-
-    <%= email_markdown(post.preview) %>
-
-    <p><%= link_to 'Read more', post_url(post) %></p>
-  </div>
+  <% thumbnail = LandgrabService.attachments_enabled? && post.hero_image.attached? %>
+  <table class="post" role="presentation" cellpadding="0" cellspacing="0">
+    <tr>
+      <% if thumbnail %>
+        <td class="thumb" valign="top" width="100">
+          <%= link_to post_url(post) do %>
+            <%= image_tag url_for(post.hero_image.variant(:thumb)), alt: post.title, width: 100, height: 100 %>
+          <% end %>
+        </td>
+      <% end %>
+      <td class="summary" valign="top">
+        <h2><%= link_to post.title, post_url(post) %></h2>
+        <%= email_markdown(post.preview) %>
+        <p class="read-more"><%= link_to 'Read more', post_url(post) %></p>
+      </td>
+    </tr>
+  </table>
 <% end %>
 
 <p><%= link_to 'View your tile(s)', my_tile_url %></p>
