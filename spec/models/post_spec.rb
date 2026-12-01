@@ -13,7 +13,10 @@ RSpec.describe Post do
     let(:post) { create(:post) }
     let(:project) { create(:project) }
     let(:plot) { create(:plot, project:) }
-    let(:other_plot) { create(:plot, project: create(:project)) }
+    let(:other_plot) do
+      create(:plot, project: create(:project),
+                    polygon: 'POLYGON ((-1.02018 52.51576, -1.02002 52.51591, -1.01981 52.51558, -1.02018 52.51576))')
+    end
 
     it 'allows a project, its plot and a tile in that plot together' do
       post.post_associations.create!(postable: project)
