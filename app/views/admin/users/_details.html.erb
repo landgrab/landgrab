@@ -111,6 +111,13 @@
 </p>
 
 <p>
+  <strong>Emails:</strong>
+  <%= pluralize user.email_deliveries.count, 'delivery' %>
+  -
+  <%= link_to 'view', admin_email_deliveries_path(user: user.hashid) %>
+</p>
+
+<p>
   <strong>Posts Authored:</strong>
   <%= user.posts_authored.size %>
   -

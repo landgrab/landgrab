@@ -97,6 +97,7 @@ Rails.application.routes.draw do
     end
     resources :media_images, only: %i[create update]
     resources :post_views, only: %i[index]
+    resources :email_deliveries, only: %i[index]
     resources :prices, only: %i[create index show new edit update]
     resources :projects, only: %i[create index show new edit update]
     resources :promo_codes, only: %i[create index show new edit update]

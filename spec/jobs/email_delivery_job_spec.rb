@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-RSpec.describe BulletinDeliveryJob do
+RSpec.describe EmailDeliveryJob do
   include ActiveSupport::Testing::TimeHelpers
 
   subject(:perform) { described_class.perform_now(delivery) }
 
   let(:user) { create(:user, email: 'freya@example.com') }
   let(:bulletin) { create(:bulletin) }
-  let(:delivery) { create(:bulletin_delivery, bulletin:, user:) }
+  let(:delivery) { create(:bulletin_delivery, deliverable: bulletin, user:) }
 
   before { ActionMailer::Base.deliveries.clear }
 
@@ -17,11 +17,11 @@ RSpec.describe BulletinDeliveryJob do
     expect(ActionMailer::Base.deliveries.map(&:to)).to eq [['freya@example.com']]
   end
 
-  it 'records when it was sent and where' do
+  it 'records when it was sent, where and with what subject' do
     freeze_time do
       perform
 
-      expect(delivery.reload).to have_attributes(sent_at: Time.zone.now, email: 'freya@example.com', failed_at: nil)
+      expect(delivery.reload).to have_attributes(sent_at: Time.zone.now, email: 'freya@example.com', subject: bulletin.subject, failed_at: nil)
     end
   end
 

@@ -1,0 +1,35 @@
+<% if email_deliveries.any? %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>User</th>
+        <th>Email</th>
+        <th>Subject</th>
+        <th>Status</th>
+        <th>When</th>
+        <th>Error</th>
+      </tr>
+    </thead>
+
+    <tbody style="font-variant-numeric: tabular-nums;">
+      <% email_deliveries.each do |delivery| %>
+        <tr>
+          <td><%= delivery.class.model_name.human %></td>
+          <td>
+            <% if delivery.user %>
+              <%= link_to delivery.user.full_name.presence || delivery.user.display_name, admin_user_path(delivery.user) %>
+            <% else %>
+              <em>Deleted user</em>
+            <% end %>
+          </td>
+          <td><%= delivery.email || '-' %></td>
+          <td><%= link_to_deliverable(delivery, delivery.subject || '-') %></td>
+          <td><%= render_delivery_status(delivery) %></td>
+          <td><%= (delivery.sent_at || delivery.failed_at || delivery.created_at).to_formatted_s(:short) %></td>
+          <td><%= delivery.error %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

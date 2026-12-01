@@ -1,0 +1,22 @@
+<%= form_tag(admin_email_deliveries_path, method: :get, class: 'row g-3 mb-3') do %>
+  <div class="col-sm-4">
+    <%= label_tag :user, 'User', class: 'visually-hidden' %>
+    <% delivered_users = User.where(id: EmailDelivery.select(:user_id)) %>
+    <%= select_tag :user, options_from_collection_for_select(delivered_users.order(:last_name, :first_name), :hashid, :full_name, params[:user]),
+                          { include_blank: '[ All Users ]', class: 'form-select' } %>
+  </div>
+
+  <div class="col-sm-3">
+    <%= label_tag :type, 'Type', class: 'visually-hidden' %>
+    <%= select_tag :type, options_for_select(Admin::EmailDeliveriesController::TYPES.map { |type| [type.constantize.model_name.human, type] }, params[:type]),
+                          { include_blank: '[ All Types ]', class: 'form-select' } %>
+  </div>
+
+  <div class="col-sm-3">
+    <%= label_tag :status, 'Status', class: 'visually-hidden' %>
+    <%= select_tag :status, options_for_select(Admin::EmailDeliveriesController::STATUSES.map { |status| [status.capitalize, status] }, params[:status]),
+                            { include_blank: '[ Any Status ]', class: 'form-select' } %>
+  </div>
+
+  <%= render_filter_submit(col: 2) %>
+<% end %>

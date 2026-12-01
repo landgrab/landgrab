@@ -2,7 +2,7 @@
 
 FactoryBot.define do
   factory :bulletin_delivery do
-    bulletin
+    deliverable factory: :bulletin
     user
   end
 end
