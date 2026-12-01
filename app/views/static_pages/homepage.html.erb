@@ -11,7 +11,7 @@
   specific to your plot.
 </p>
 
-<% if current_user&.subscriptions_subscribed&.usable&.joins(:tile)&.any? %>
+<% if user_signed_in? && current_user.subscriptions_subscribed.usable.joins(:tile).any? %>
   <p>
     <%= link_to 'View my tile', my_tile_path, class: 'btn btn-primary' %>
   </p>
