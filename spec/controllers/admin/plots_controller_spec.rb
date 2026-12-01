@@ -8,7 +8,6 @@ RSpec.describe Admin::PlotsController do
     let(:plot_params) { attributes_for(:plot) }
 
     before do
-      allow(PlotTilesPopulateJob).to receive(:perform_later)
       sign_in(admin, scope: :user)
     end
 
@@ -27,16 +26,14 @@ RSpec.describe Admin::PlotsController do
     end
 
     it 'does not run tile population job if polygon unchanged' do
-      patch(:update, params: { id: plot.hashid, plot: plot_params })
-
-      expect(PlotTilesPopulateJob).not_to have_received(:perform_later)
+      expect { patch(:update, params: { id: plot.hashid, plot: plot_params }) }
+        .not_to have_enqueued_job(PlotTilesPopulateJob)
     end
 
     it 'runs tile population job if polygon changed' do
       changed_polygon = 'POLYGON ((-0.02018 51.51576, -0.02002 51.51591, -0.01981 51.51559, -0.02018 51.51576))'
-      patch(:update, params: { id: plot.hashid, plot: plot_params.merge(polygon: changed_polygon) })
-
-      expect(PlotTilesPopulateJob).to have_received(:perform_later).with(plot.id)
+      expect { patch(:update, params: { id: plot.hashid, plot: plot_params.merge(polygon: changed_polygon) }) }
+        .to have_enqueued_job(PlotTilesPopulateJob).with(plot.id)
     end
   end
 end
