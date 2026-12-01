@@ -48,6 +48,30 @@ RSpec.describe Project do
       expect(build(:project, slug: other.hashid.downcase)).not_to be_valid
     end
 
+    it 'cannot be created with a hashid that an existing slug spells' do
+      first = create(:project)
+      create(:project, slug: described_class.encode_id(first.id + 2).downcase)
+
+      expect { build(:project).save }.not_to change(described_class, :count)
+    end
+
+    it 'reports why the project could not be created' do
+      first = create(:project)
+      create(:project, slug: described_class.encode_id(first.id + 2).downcase)
+      unlucky = build(:project)
+      unlucky.save
+
+      expect(unlucky.errors[:base]).to include(a_string_including('try again'))
+    end
+
+    it 'can be created on retry' do
+      first = create(:project)
+      create(:project, slug: described_class.encode_id(first.id + 2).downcase)
+      build(:project).save
+
+      expect(build(:project).save).to be true
+    end
+
     it 'allows ordinary words that merely look like a hashid' do
       expect(build(:project, slug: 'marshes')).to be_valid
     end

@@ -17,6 +17,7 @@ class Project < ApplicationRecord
   validate :slug_is_not_another_projects_hashid
 
   before_validation :assign_slug
+  after_create :ensure_hashid_is_not_another_projects_slug
   validates :website, url: true, allow_blank: true
 
   stored_image :hero_image, url_attribute: :hero_image_url, variants: StoredImage::HERO_IMAGE_VARIANTS,
@@ -90,11 +91,21 @@ class Project < ApplicationRecord
     candidate
   end
 
-  # Lookups try the slug first, so a slug equal to another project's hashid would hide that project's old URLs
+  # Lookups try the slug first, so a slug equal to another project's hashid would serve the wrong project.
+  # This covers existing projects; ensure_hashid_is_not_another_projects_slug covers ones yet to be created.
   def slug_is_not_another_projects_hashid
     return if slug.blank?
 
     other = Project.find_by_hashid(slug.upcase)
     errors.add(:slug, 'is already in use as a reference for another project') if other.present? && other != self
+  end
+
+  # A hashid is only known once the id is assigned, so a new project can still end up with a hashid that an
+  # existing slug already spells. Refuse it (rolling back the save): a retry gets the next id and a new hashid.
+  def ensure_hashid_is_not_another_projects_slug
+    return unless Project.where.not(id:).exists?(slug: hashid.downcase)
+
+    errors.add(:base, 'Could not allocate a reference for this project; please try again')
+    raise ActiveRecord::RecordInvalid, self
   end
 end
