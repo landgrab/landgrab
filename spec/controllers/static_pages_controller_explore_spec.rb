@@ -4,6 +4,9 @@ RSpec.describe StaticPagesController do
   describe 'GET static_pages#explore' do
     subject(:do_get) { get :explore }
 
+    # The seeded project (from db:setup) must not count towards the projects this spec creates
+    before { Project.find_each { |project| project.update!(public: false) } }
+
     it 'sends the user to the project when there is only one public project' do
       project = create(:project)
 
