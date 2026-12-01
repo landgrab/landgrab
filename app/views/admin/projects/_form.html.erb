@@ -106,9 +106,15 @@
     </div>
   </div>
 
+  <h2 class="h5 mt-4">Tile reminder email</h2>
+  <p class="text-muted">
+    An email sent to users who have redeemed a subscription but not yet chosen a tile: 3, 10 and 30 days after they
+    redeem it. Reminders are only sent if both the subject and message are filled in.
+  </p>
+
   <div class="row mb-3 g-3 align-items-center">
     <div class="col-sm-2">
-      <%= form.label :tile_reminder_subject, class: 'col-form-label' %>
+      <%= form.label :tile_reminder_subject, 'Email subject', class: 'col-form-label' %>
     </div>
     <div class="col-sm-5">
       <%= form.text_field :tile_reminder_subject,
@@ -119,8 +125,7 @@
     </div>
     <div class="col-sm-5">
       <span id="tileReminderSubjectHelp" class="form-text">
-        Subject of the reminder email sent to users 3, 10 and 30 days after they redeem a subscription without
-        choosing a tile. Reminders are only sent if both the subject and message are filled in.
+        Subject line of the reminder email
       </span>
       <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-use-default="tile_reminder_subject">Use default text</button>
     </div>
@@ -128,7 +133,7 @@
 
   <div class="row mb-3 g-3 align-items-center">
     <div class="col-sm-2">
-      <%= form.label :tile_reminder_body, 'Tile reminder message', class: 'col-form-label' %>
+      <%= form.label :tile_reminder_body, 'Email message', class: 'col-form-label' %>
     </div>
     <div class="col-sm-5">
       <%= form.text_area :tile_reminder_body,
@@ -140,7 +145,7 @@
     </div>
     <div class="col-sm-5">
       <span id="tileReminderBodyHelp" class="form-text">
-        Markdown. The email greets the user by name before this text and adds a "Choose your tile" button after it.
+        Body of the reminder email, in Markdown. The email greets the user by name before this text and adds a "Choose your tile" button after it.
       </span>
       <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-use-default="tile_reminder_body">Use default text</button>
     </div>
