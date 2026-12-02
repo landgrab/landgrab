@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# A library of images that admins can upload to a record (for example a post) and insert into
-# any of the record's Markdown text fields.
+# A library of images that admins can upload to a record (a post, bulletin, project, plot or team) and
+# insert into any of the record's Markdown text fields. Including this module gives the record its library.
 #
 # Images are Active Storage attachments. They are uploaded ahead of saving the record, so a
 # new image is an unattached blob until the record is saved with its signed id.
@@ -22,10 +22,8 @@ module MediaLibrary
     end
   end
 
-  class_methods do
-    def media_library
-      return unless LandgrabService.attachments_enabled?
-
+  included do
+    if LandgrabService.attachments_enabled?
       has_many_attached :images, dependent: :detach do |attachable|
         VARIANTS.each { |name, options| attachable.variant(name, **options) }
       end

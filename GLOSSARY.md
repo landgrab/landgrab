@@ -147,7 +147,7 @@ The optional small, square identifying image for a project or team.
 _Avoid_: Icon, avatar, badge
 
 **Media library**:
-The set of images an admin has added to a post, project, plot or team, by uploading a file or giving an image's URL, available to insert into any of that record's text fields. Adding an image also inserts it at the cursor.
+The set of images an admin has added to a post, bulletin, project, plot or team, by uploading a file or giving an image's URL, available to insert into any of that record's text fields. Adding an image also inserts it at the cursor.
 _Avoid_: Gallery, attachments, other images
 
 **Alt text**:

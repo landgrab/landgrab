@@ -52,21 +52,22 @@ module Admin
     def project_params
       params
         .expect(
-          project: %i[title
-                      slug
-                      description
-                      website
-                      hero_image
-                      hero_image_url
-                      remove_hero_image
-                      logo
-                      logo_url
-                      remove_logo
-                      welcome_text
-                      subscriber_benefits
-                      tile_reminder_subject
-                      tile_reminder_body
-                      public]
+          project: [:title,
+                    :slug,
+                    :description,
+                    :website,
+                    :hero_image,
+                    :hero_image_url,
+                    :remove_hero_image,
+                    :logo,
+                    :logo_url,
+                    :remove_logo,
+                    :welcome_text,
+                    :subscriber_benefits,
+                    :tile_reminder_subject,
+                    :tile_reminder_body,
+                    :public,
+                    { images: [] }]
         )
     end
   end

@@ -2,6 +2,7 @@
 
 class Plot < ApplicationRecord
   include StoredImage
+  include MediaLibrary
 
   MAP_TILE_LIMIT = 200
   MAP_UNAVAILABLE_TILE_LIMIT = 99 # leaves room for 101 available tiles, so maps can say "over 100"

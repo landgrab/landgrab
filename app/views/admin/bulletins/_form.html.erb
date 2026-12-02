@@ -45,7 +45,7 @@
     </div>
   </div>
 
-  <%= render 'admin/shared/markdown_editors' %>
+  <%= render 'admin/shared/markdown_editors', library: (bulletin if LandgrabService.attachments_enabled?) %>
 
   <%= form.submit class: 'btn btn-primary' %>
   <%= link_to 'Cancel', bulletin.persisted? ? admin_bulletin_path(bulletin) : admin_bulletins_path, class: 'btn btn-link' %>

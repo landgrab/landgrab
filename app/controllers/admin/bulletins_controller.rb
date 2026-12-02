@@ -118,7 +118,7 @@ module Admin
     end
 
     def bulletin_params
-      params.expect(bulletin: %i[subject intro])
+      params.expect(bulletin: [:subject, :intro, { images: [] }])
     end
   end
 end

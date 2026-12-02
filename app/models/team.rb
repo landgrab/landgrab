@@ -2,6 +2,7 @@
 
 class Team < ApplicationRecord
   include StoredImage
+  include MediaLibrary
 
   has_many :users, dependent: :nullify
   has_many :post_associations, as: :postable, inverse_of: :postable, dependent: :restrict_with_exception

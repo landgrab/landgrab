@@ -21,18 +21,16 @@
 <% if library %>
   <%= hidden_field_tag "#{library.model_name.param_key}[images][]", '', id: nil %>
 
-  <div class="row mb-3 g-3"
-       data-media-library
-       data-youtube-pattern="<%= YoutubeVideo::URL_PATTERN.source %>"
-       data-video-thumbnail-url="<%= admin_video_thumbnails_path %>"
-       data-upload-url="<%= admin_media_images_path %>"
-       data-update-url="<%= admin_media_image_path('IMAGE_ID') %>"
-       data-param-name="<%= library.model_name.param_key %>[images][]"
-       data-images="<%= media_library_json(library) %>">
-    <div class="col-sm-2">
-      <label class="col-form-label" for="media-library-files">Image library</label>
-    </div>
-    <div class="col-sm-10">
+  <details class="mb-3"
+           data-media-library
+           data-youtube-pattern="<%= YoutubeVideo::URL_PATTERN.source %>"
+           data-video-thumbnail-url="<%= admin_video_thumbnails_path %>"
+           data-upload-url="<%= admin_media_images_path %>"
+           data-update-url="<%= admin_media_image_path('IMAGE_ID') %>"
+           data-param-name="<%= library.model_name.param_key %>[images][]"
+           data-images="<%= media_library_json(library) %>">
+    <summary class="fw-semibold">Image library (<span data-media-library-count>0</span>)</summary>
+    <div class="pt-2" data-media-library-content>
       <input type="file" id="media-library-files" class="form-control mb-2" multiple
              accept="image/png,image/jpeg,image/webp,image/gif" aria-describedby="mediaLibraryHelp">
       <div class="input-group mb-2">
@@ -49,7 +47,7 @@
       <div class="alert alert-danger d-none" role="alert" data-media-library-error></div>
       <div class="row row-cols-2 row-cols-md-4 g-2" data-media-library-tiles></div>
     </div>
-  </div>
+  </details>
 <% end %>
 </div>
 
@@ -65,6 +63,7 @@
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
     const tilesEl = root?.querySelector('[data-media-library-tiles]');
     const errorEl = root?.querySelector('[data-media-library-error]');
+    const countEl = root?.querySelector('[data-media-library-count]');
     const fileInput = root?.querySelector('input[type="file"]');
     const urlInput = root?.querySelector('[data-media-library-url]');
     const urlButton = root?.querySelector('[data-media-library-add-url]');
@@ -105,6 +104,11 @@
     function showError(message) {
       errorEl.textContent = message;
       errorEl.classList.toggle('d-none', !message);
+      if (message) root.open = true; // the panel is collapsed by default, and the error is in it
+    }
+
+    function updateCount() {
+      countEl.textContent = tilesEl.children.length;
     }
 
     async function request(url, options) {
@@ -125,6 +129,7 @@
       if (alt) body.append('alt', alt);
       const image = await request(root.dataset.uploadUrl, { method: 'POST', body });
       addTile(image);
+      root.open = true; // show what was just added
       return image;
     }
 
@@ -201,6 +206,7 @@
         const warning = 'This image is used in the text. Removing it will leave a broken image there. Remove anyway?';
         if (used && !confirm(warning)) return;
         col.remove();
+        updateCount();
       });
 
       card.addEventListener('dragstart', event => {
@@ -215,6 +221,7 @@
       card.dataset.imageId = image.id;
       card._image = image;
       tilesEl.appendChild(col);
+      updateCount();
     }
 
     function findImage(id) {
@@ -428,7 +435,7 @@
       textarea._editor = editor;
 
       // The library's images come into a drawer beside the editor while it is fullscreen
-      const libraryContent = root?.querySelector(':scope > .col-sm-10');
+      const libraryContent = root?.querySelector('[data-media-library-content]');
       const libraryTileClasses = tilesEl?.className;
       let drawer = null;
 

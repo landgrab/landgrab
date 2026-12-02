@@ -23,8 +23,6 @@ class Post < ApplicationRecord
     end
   end
 
-  media_library
-
   validates :title, presence: true
   validates :body, presence: true
   validate :tile_w3w_list_addresses_known
