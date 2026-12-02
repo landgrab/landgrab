@@ -1,33 +1,36 @@
 <h1><%= title 'Subscriptions' %></h1>
 
-<% if @subscriptions.empty? %>
-  <p>
-    You haven't subscribed to any tiles yet.
-    Take a look through the different plots to find
-    a tile that you'd like to subscribe to!
-  </p>
-  <%= link_to 'Start exploring!', explore_path %>
-<% else %>
-  <p>
-    You have
-    <%= pluralize(@subscriptions.size, 'subscription') %>
-  </p>
-
-  <%= render 'table', subscriptions: @subscriptions %>
-
-  <% if current_user.stripe_customer_id.present? %>
+<% if user_signed_in? %>
+  <% if @subscriptions_by_project.empty? %>
     <p>
-      <%= button_to 'Update Payment Method',
-                    manage_billing_subscriptions_path,
-                    class: 'btn btn-secondary' %>
+      You haven't subscribed to any tiles yet.
+      Take a look through the different plots to find
+      a tile that you'd like to subscribe to!
+    </p>
+    <%= link_to 'Start exploring!', explore_path %>
+  <% else %>
+    <p>
+      You have
+      <%= pluralize(@subscriptions_by_project.values.sum(&:size), 'subscription') %>
+    </p>
+
+    <% @subscriptions_by_project.each do |project, subscriptions| %>
+      <h2 class="h4"><%= link_to project.title, project_path(project) %></h2>
+      <%= render 'table', subscriptions: subscriptions %>
+    <% end %>
+
+    <% if current_user.stripe_customer_id.present? %>
+      <p>
+        <%= button_to 'Update Payment Method',
+                      manage_billing_subscriptions_path,
+                      class: 'btn btn-secondary' %>
+      </p>
+    <% end %>
+
+    <p>
+      You can always subscribe to any unallocated tile by visiting that tile's page.
     </p>
   <% end %>
-
-  <p>
-    You can always subscribe to any unallocated tile by visiting that tile's page,
-    or subscribe from a project's page and choose a tile later.
-  </p>
-
-  <%= link_to 'Browse projects', projects_path, class: 'btn btn-primary' %>
 <% end %>
 
+<%= render 'subscribe', public_projects: @public_projects, selected_project: @selected_project %>

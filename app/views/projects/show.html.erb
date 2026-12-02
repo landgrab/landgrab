@@ -35,7 +35,11 @@
       <%= markdown(@project.subscriber_benefits) %>
     <% end %>
     <%= render 'map', project_map: @project_map %>
-    <%= render 'subscribe', project: @project %>
+    <% unless user_signed_in? && current_user.subscribed_to_project?(@project) %>
+      <p>
+        <%= link_to 'Subscribe', subscriptions_path(project: @project.slug), class: 'btn btn-outline-primary btn-sm' %>
+      </p>
+    <% end %>
     <%= render 'plots', project: @project %>
   </div>
   <div class="col-md-4">
