@@ -43,6 +43,13 @@ RSpec.describe Post do
       expect(post.post_associations.build(postable: other_plot)).not_to be_valid
     end
 
+    it 'names the conflicting land and projects in the error' do
+      post.post_associations.create!(postable: plot)
+      association = post.post_associations.build(postable: other_plot).tap(&:validate)
+
+      expect(association.errors.full_messages.to_sentence).to include("plot \"#{other_plot.title}\" is from project").and include("while plot \"#{plot.title}\" is from project \"#{project.title}\"")
+    end
+
     it 'rejects a tile in a different project to the post' do
       post.post_associations.create!(postable: plot)
 
