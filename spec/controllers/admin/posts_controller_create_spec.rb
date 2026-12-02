@@ -75,7 +75,8 @@ RSpec.describe Admin::PostsController do
     it 'explains the problem on the form' do
       create_across_projects
 
-      expect(response.body).to include('different project')
+      expect(response.body).to include('can only be attached to land within a single project')
+      expect(response.body).to include(CGI.escapeHTML("plot \"#{plot.title}\" is from project \"#{plot.project.title}\""))
     end
   end
 
