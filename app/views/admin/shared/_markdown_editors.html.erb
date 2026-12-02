@@ -1,56 +1,69 @@
-<%# Markdown editor and media library for a record's text fields.
-    Locals: record (has a media library), fields (ids of the textareas to turn into editors),
-    youtube_fields (optional: ids of plain textareas whose YouTube links become thumbnail images) %>
+<%# Turns a form's Markdown textareas into rich text editors, with a media library for images when given one.
+    The textareas are the ones made by markdown_text_area, which says each one's type (full or email).
+    Render this inside the form, once, after the fields.
+    Locals: library (optional: the record whose media library the editors add images to; without one,
+    the editors have no image button) %>
 <link rel="stylesheet" href="https://uicdn.toast.com/editor/3.2.2/toastui-editor.min.css">
 <script src="https://uicdn.toast.com/editor/3.2.2/toastui-editor-all.min.js"></script>
 
-<%= hidden_field_tag "#{record.model_name.param_key}[images][]", '', id: nil %>
+<style>
+  /* Editors start at the height given for their field and grow with their text up to this */
+  .toastui-editor-defaultUI .toastui-editor-main { max-height: 75vh; }
+</style>
 
-<div class="row mb-3 g-3"
-     data-media-library
-     data-fields="<%= fields.to_json %>"
-     data-youtube-fields="<%= local_assigns.fetch(:youtube_fields, []).to_json %>"
-     data-youtube-pattern="<%= YoutubeVideo::URL_PATTERN.source %>"
-     data-video-thumbnail-url="<%= admin_video_thumbnails_path %>"
-     data-upload-url="<%= admin_media_images_path %>"
-     data-update-url="<%= admin_media_image_path('IMAGE_ID') %>"
-     data-param-name="<%= record.model_name.param_key %>[images][]"
-     data-images="<%= media_library_json(record) %>">
-  <div class="col-sm-2">
-    <label class="col-form-label" for="media-library-files">Image library</label>
-  </div>
-  <div class="col-sm-10">
-    <input type="file" id="media-library-files" class="form-control mb-2" multiple
-           accept="image/png,image/jpeg,image/webp,image/gif" aria-describedby="mediaLibraryHelp">
-    <div class="input-group mb-2">
-      <input type="text" inputmode="url" id="media-library-url" class="form-control"
-             placeholder="...or enter an image URL" aria-label="Image URL" aria-describedby="mediaLibraryHelp"
-             data-media-library-url>
-      <button type="button" class="btn btn-outline-secondary" data-media-library-add-url>Add image</button>
+<% library = local_assigns[:library] %>
+<div data-markdown-editors
+     data-toolbars="<%= MarkdownEditorHelper::TOOLBARS.to_json %>">
+<% if library %>
+  <%= hidden_field_tag "#{library.model_name.param_key}[images][]", '', id: nil %>
+
+  <div class="row mb-3 g-3"
+       data-media-library
+       data-youtube-pattern="<%= YoutubeVideo::URL_PATTERN.source %>"
+       data-video-thumbnail-url="<%= admin_video_thumbnails_path %>"
+       data-upload-url="<%= admin_media_images_path %>"
+       data-update-url="<%= admin_media_image_path('IMAGE_ID') %>"
+       data-param-name="<%= library.model_name.param_key %>[images][]"
+       data-images="<%= media_library_json(library) %>">
+    <div class="col-sm-2">
+      <label class="col-form-label" for="media-library-files">Image library</label>
     </div>
-    <div id="mediaLibraryHelp" class="form-text mb-2">
-      Upload images, or enter the URL of one to copy it into our storage. Either way, the image is added to the library
-      and inserted at the cursor. Drag a library image into the text, or use its Insert button, to add it again.
-      Pasting or dropping an image file into the text, or using the editor's image button, does the same.
+    <div class="col-sm-10">
+      <input type="file" id="media-library-files" class="form-control mb-2" multiple
+             accept="image/png,image/jpeg,image/webp,image/gif" aria-describedby="mediaLibraryHelp">
+      <div class="input-group mb-2">
+        <input type="text" inputmode="url" id="media-library-url" class="form-control"
+               placeholder="...or enter an image URL" aria-label="Image URL" aria-describedby="mediaLibraryHelp"
+               data-media-library-url>
+        <button type="button" class="btn btn-outline-secondary" data-media-library-add-url>Add image</button>
+      </div>
+      <div id="mediaLibraryHelp" class="form-text mb-2">
+        Upload images, or enter the URL of one to copy it into our storage. Either way, the image is added to the library
+        and inserted at the cursor. Drag a library image into the text, or use its Insert button, to add it again.
+        Pasting or dropping an image file into the text, or using the editor's image button, does the same.
+      </div>
+      <div class="alert alert-danger d-none" role="alert" data-media-library-error></div>
+      <div class="row row-cols-2 row-cols-md-4 g-2" data-media-library-tiles></div>
     </div>
-    <div class="alert alert-danger d-none" role="alert" data-media-library-error></div>
-    <div class="row row-cols-2 row-cols-md-4 g-2" data-media-library-tiles></div>
   </div>
+<% end %>
 </div>
 
 <script>
   document.addEventListener('DOMContentLoaded', function() {
-    const root = document.querySelector('[data-media-library]');
-    if (!root) return;
+    const anchor = document.querySelector('[data-markdown-editors]');
+    const form = anchor?.closest('form');
+    if (!form) return;
 
+    const toolbars = JSON.parse(anchor.dataset.toolbars);
+    const textareas = [...form.querySelectorAll('textarea[data-markdown-editor]')];
+    const root = anchor.querySelector('[data-media-library]'); // null when there is no library
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
-    const tilesEl = root.querySelector('[data-media-library-tiles]');
-    const errorEl = root.querySelector('[data-media-library-error]');
-    const fileInput = root.querySelector('input[type="file"]');
-    const urlInput = root.querySelector('[data-media-library-url]');
-    const urlButton = root.querySelector('[data-media-library-add-url]');
-    const textareas = JSON.parse(root.dataset.fields).map(id => document.getElementById(id));
-    const form = root.closest('form');
+    const tilesEl = root?.querySelector('[data-media-library-tiles]');
+    const errorEl = root?.querySelector('[data-media-library-error]');
+    const fileInput = root?.querySelector('input[type="file"]');
+    const urlInput = root?.querySelector('[data-media-library-url]');
+    const urlButton = root?.querySelector('[data-media-library-add-url]');
     const editors = [];
     let activeEditor = null;
 
@@ -188,7 +201,7 @@
       return document.getElementById('toastuiAltTextInput')?.value.trim() || '';
     }
 
-    JSON.parse(root.dataset.images).forEach(addTile);
+    if (root) JSON.parse(root.dataset.images).forEach(addTile);
 
     // Adds the image to the library and inserts it at the cursor, each on a new line after the first
     async function addAndInsert(source, label, newline) {
@@ -202,7 +215,7 @@
       }
     }
 
-    fileInput.addEventListener('change', async () => {
+    fileInput?.addEventListener('change', async () => {
       showError('');
       let inserted = 0;
       for (const file of fileInput.files) {
@@ -223,18 +236,18 @@
       }
     }
 
-    urlButton.addEventListener('click', addFromUrlField);
+    urlButton?.addEventListener('click', addFromUrlField);
     // Keep Enter in the URL field from submitting the whole form
-    urlInput.addEventListener('keydown', event => {
+    urlInput?.addEventListener('keydown', event => {
       if (event.key === 'Enter') { event.preventDefault(); addFromUrlField(); }
     });
 
     // --- YouTube links ----------------------------------------------------------------------
 
-    // Bare YouTube links in these plain textareas are swapped for their thumbnail image, so that a
-    // preview never plays the video itself
-    const youtubeTextareas = JSON.parse(root.dataset.youtubeFields).map(id => document.getElementById(id)).filter(Boolean);
-    const youtubePattern = new RegExp(root.dataset.youtubePattern, 'm');
+    // Bare YouTube links in these editors are swapped for their thumbnail image, so that a preview never
+    // plays the video itself. They need a library to keep the thumbnails in.
+    const youtubeTextareas = root ? textareas.filter(textarea => 'markdownEditorYoutubeThumbnails' in textarea.dataset) : [];
+    const youtubePattern = root ? new RegExp(root.dataset.youtubePattern, 'm') : null;
 
     function youtubeIdFrom(token) {
       return token.match(youtubePattern)?.[1];
@@ -276,11 +289,15 @@
           tokens[i] = await thumbnailMarkdownFor(tokens[i]);
           changed = true;
         }
-        if (changed) textarea.value = tokens.join('');
+        if (changed) {
+          textarea.value = tokens.join('');
+          textarea._editor?.setMarkdown(textarea.value);
+        }
       });
       return textarea._converting;
     }
 
+    // (When the editor is working the textarea is hidden, so its link conversion happens as the editor loses focus)
     youtubeTextareas.forEach(textarea => {
       textarea.addEventListener('change', () => convertYoutubeLinks(textarea));
     });
@@ -337,24 +354,25 @@
       const container = document.createElement('div');
       textarea.insertAdjacentElement('afterend', container);
 
+      const email = textarea.dataset.markdownEditor === 'email';
+      const toolbarItems = toolbars[textarea.dataset.markdownEditor]
+        .map(group => group.filter(item => root || item !== 'image')) // no library, no image button
+        .filter(group => group.length);
+
       const editor = new toastui.Editor({
         el: container,
-        height: '500px',
+        height: 'auto',
+        minHeight: `${textarea.dataset.markdownEditorMinHeight}px`,
         initialEditType: 'markdown',
-        previewStyle: 'vertical',
+        hideModeSwitch: email, // email text is Markdown only: WYSIWYG could create things emails can't show
+        previewStyle: 'tab',
         initialValue: textarea.value,
         usageStatistics: false,
-        // Default toolbar minus the code and code block buttons
-        toolbarItems: [
-          ['heading', 'bold', 'italic', 'strike'],
-          ['hr', 'quote'],
-          ['ul', 'ol', 'task', 'indent', 'outdent'],
-          ['table', 'image', 'link'],
-          ['scrollSync']
-        ],
+        toolbarItems,
         hooks: {
           // Files from the editor's image button, paste and drop are stored in the library
           addImageBlobHook: async (blob, callback, source) => {
+            if (!root) return;
             try {
               const alt = source === 'ui' ? popupDescription() : '';
               const image = await addImage({ file: blob, alt });
@@ -366,40 +384,44 @@
         },
         events: {
           change: () => { textarea.value = editor.getMarkdown(); },
-          focus: () => { activeEditor = editor; }
+          focus: () => { activeEditor = editor; },
+          blur: () => { if (youtubeTextareas.includes(textarea)) convertYoutubeLinks(textarea); }
         }
       });
+      textarea._editor = editor;
 
-      // Everything the editor inserts as an image goes through its addImage command: library images are
-      // inserted as they are, and an image URL from the image button is first copied into the library
-      const addImageCommand = ({ imageUrl, altText }) => {
-        activeEditor = editor;
-        const image = isLibraryImageUrl(imageUrl) ? findImageByWebUrl(imageUrl) : null;
-        if (image) {
-          insert(image, altText || image.alt, false);
-        } else {
-          showError('');
-          addAndInsert({ url: imageUrl, alt: altText === 'image' ? '' : altText }, imageUrl, false);
-        }
-      };
-      editor.addCommand('markdown', 'addImage', addImageCommand);
-      editor.addCommand('wysiwyg', 'addImage', addImageCommand);
+      if (root) {
+        // Everything the editor inserts as an image goes through its addImage command: library images are
+        // inserted as they are, and an image URL from the image button is first copied into the library
+        const addImageCommand = ({ imageUrl, altText }) => {
+          activeEditor = editor;
+          const image = isLibraryImageUrl(imageUrl) ? findImageByWebUrl(imageUrl) : null;
+          if (image) {
+            insert(image, altText || image.alt, false);
+          } else {
+            showError('');
+            addAndInsert({ url: imageUrl, alt: altText === 'image' ? '' : altText }, imageUrl, false);
+          }
+        };
+        editor.addCommand('markdown', 'addImage', addImageCommand);
+        editor.addCommand('wysiwyg', 'addImage', addImageCommand);
 
-      // Dropping a library tile inserts the image where it is dropped
-      container.addEventListener('dragover', event => {
-        if (event.dataTransfer.types.includes('application/x-media-image')) event.preventDefault();
-      }, true);
-      container.addEventListener('drop', event => {
-        if (!event.dataTransfer.types.includes('application/x-media-image')) return;
-        event.preventDefault();
-        event.stopPropagation();
-        const dropped = JSON.parse(event.dataTransfer.getData('application/x-media-image'));
-        const image = findImage(dropped.id);
-        if (!image) return;
-        activeEditor = editor;
-        moveCursorTo(editor, event);
-        insert(image, dropped.alt, dropped.linked);
-      }, true);
+        // Dropping a library tile inserts the image where it is dropped
+        container.addEventListener('dragover', event => {
+          if (event.dataTransfer.types.includes('application/x-media-image')) event.preventDefault();
+        }, true);
+        container.addEventListener('drop', event => {
+          if (!event.dataTransfer.types.includes('application/x-media-image')) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const dropped = JSON.parse(event.dataTransfer.getData('application/x-media-image'));
+          const image = findImage(dropped.id);
+          if (!image) return;
+          activeEditor = editor;
+          moveCursorTo(editor, event);
+          insert(image, dropped.alt, dropped.linked);
+        }, true);
+      }
 
       textarea.hidden = true;
       textarea.required = false; // a hidden required field would block submitting the form
@@ -407,7 +429,9 @@
     });
 
     form.addEventListener('submit', () => {
-      editors.forEach((editor, index) => { textareas[index].value = editor.getMarkdown(); });
+      textareas.forEach(textarea => {
+        if (textarea._editor) textarea.value = textarea._editor.getMarkdown();
+      });
     });
   });
 </script>

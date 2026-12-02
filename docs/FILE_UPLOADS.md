@@ -24,7 +24,9 @@ Dependencies are detected/integrated by the `image_processing` gem.
 
 ## Media library
 
-Admins write post text in a Markdown editor ([Toast UI Editor](https://github.com/nhn/tui.editor), loaded from its CDN) that opens in Markdown mode; WYSIWYG mode is opt-in via the switch under the editor. Note that WYSIWYG mode drops raw HTML blocks, so use Markdown mode for text that contains them.
+Admins write post text in a Markdown editor ([Toast UI Editor](https://github.com/nhn/tui.editor), loaded from its CDN) that opens in Markdown mode; WYSIWYG mode is opt-in via the switch under the editor.
+
+Any Markdown textarea can become one of these editors: make it with `markdown_text_area` (`MarkdownEditorHelper`) and render `admin/shared/markdown_editors` once in the form. The editor's `type` decides its toolbar, which only offers what the text can show: `:full` for text shown on the site, and `:email` for text that also goes into emails (only what `EmailMarkdownService` supports, and Markdown mode only). Each editor has a Write/Preview tab pair, and starts at the field's `min_height`, growing with its text. Note that WYSIWYG mode drops raw HTML blocks, so use Markdown mode for text that contains them.
 
 Beside the editor is the post's image library:
 
@@ -34,4 +36,4 @@ Beside the editor is the post's image library:
 - Dragging an image into the text, or using its Insert button, adds Markdown for the `web` variant (`![alt](url)`). Ticking "Link to full size" wraps that in a link to the original image.
 - Removing an image whose URL is still in the text asks for confirmation first.
 
-A record gets a library by calling `media_library` from `MediaLibrary` and rendering `admin/shared/media_library` in its form (see posts).
+A record gets a library by calling `media_library` from `MediaLibrary` and rendering `admin/shared/markdown_editors` with `library: record` in its form (see posts).
