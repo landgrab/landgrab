@@ -46,19 +46,13 @@
     </div>
   </div>
 
-  <div class="row mb-3 g-3 align-items-center">
+  <div class="row mb-3 g-3">
     <div class="col-sm-2">
       <%= form.label :description, class: 'col-form-label' %>
     </div>
-    <div class="col-sm-5">
-      <%= form.text_area :description,
-                         required: true,
-                         placeholder: 'We are working to rewild ...',
-                         class: 'form-control',
-                         rows: 6,
-                         aria: { describedby: 'descriptionHelp' } %>
-    </div>
-    <div class="col-sm-5">
+    <div class="col-sm-10">
+      <%= markdown_text_area form, :description, type: :full, min_height: 250,
+                             required: true, placeholder: 'We are working to rewild ...', class: 'form-control', rows: 6, aria: { describedby: 'descriptionHelp' } %>
       <span id="descriptionHelp" class="form-text">
         Detail about the project, shown on project page
       </span>
@@ -96,37 +90,26 @@
              label: 'Logo',
              help: 'A smaller image / icon for the project.' %>
 
-  <div class="row mb-3 g-3 align-items-center">
+  <div class="row mb-3 g-3">
     <div class="col-sm-2">
       <%= form.label :welcome_text, class: 'col-form-label' %>
     </div>
-    <div class="col-sm-5">
-      <%= form.text_area :welcome_text,
-                        required: true,
-                        class: 'form-control',
-                        placeholder: "Welcome to the members area for the project! Now you've subscribed, you can ...",
-                        rows: 6,
-                        aria: { describedby: 'welcomeTextHelp' } %>
-    </div>
-    <div class="col-sm-5">
+    <div class="col-sm-10">
+      <%= markdown_text_area form, :welcome_text, type: :full, min_height: 200,
+                             required: true, class: 'form-control', placeholder: "Welcome to the members area for the project! Now you've subscribed, you can ...", rows: 6, aria: { describedby: 'welcomeTextHelp' } %>
       <span id="welcomeTextHelp" class="form-text">
         Message shown after a user subscribes
       </span>
     </div>
   </div>
 
-  <div class="row mb-3 g-3 align-items-center">
+  <div class="row mb-3 g-3">
     <div class="col-sm-2">
       <%= form.label :subscriber_benefits, class: 'col-form-label' %>
     </div>
-    <div class="col-sm-5">
-      <%= form.text_area :subscriber_benefits,
-                        class: 'form-control',
-                        placeholder: "You should really sponsor a tile here because:\n- Reason 1\n- Reason 2\n- Reason 3",
-                        rows: 6,
-                        aria: { describedby: 'subscriberBenefitsHelp' } %>
-    </div>
-    <div class="col-sm-5">
+    <div class="col-sm-10">
+      <%= markdown_text_area form, :subscriber_benefits, type: :full, min_height: 200,
+                             class: 'form-control', placeholder: "You should really sponsor a tile here because:\n- Reason 1\n- Reason 2\n- Reason 3", rows: 6, aria: { describedby: 'subscriberBenefitsHelp' } %>
       <span id="subscriberBenefitsHelp" class="form-text">
         Shown to non-sponsoring (or unregistered) users to encourage subscribing
       </span>
@@ -157,18 +140,13 @@
     </div>
   </div>
 
-  <div class="row mb-3 g-3 align-items-center">
+  <div class="row mb-3 g-3">
     <div class="col-sm-2">
       <%= form.label :tile_reminder_body, 'Email message', class: 'col-form-label' %>
     </div>
-    <div class="col-sm-5">
-      <%= form.text_area :tile_reminder_body,
-                         class: 'form-control',
-                         rows: 6,
-                         data: { default: default_tile_reminder_body },
-                         aria: { describedby: 'tileReminderBodyHelp' } %>
-    </div>
-    <div class="col-sm-5">
+    <div class="col-sm-10">
+      <%= markdown_text_area form, :tile_reminder_body, type: :email, min_height: 150,
+                             class: 'form-control', rows: 6, data: { default: default_tile_reminder_body }, aria: { describedby: 'tileReminderBodyHelp' } %>
       <span id="tileReminderBodyHelp" class="form-text">
         Body of the reminder email, in Markdown. The email greets the user by name before this text and adds a "Choose your tile" button after it.
       </span>
@@ -192,6 +170,8 @@
     </div>
   </div>
 
+  <%= render 'admin/shared/markdown_editors' %>
+
   <%= form.submit class: 'btn btn-primary' %>
 <% end %>
 
@@ -201,6 +181,7 @@
       const field = document.getElementById(`project_${button.dataset.useDefault}`);
       if (field.value.trim() !== '' && !confirm('Replace the current text with the default?')) return;
       field.value = field.dataset.default;
+      field._editor?.setMarkdown(field.value); // the editor, if there is one, shows the field's text
     });
   });
 </script>

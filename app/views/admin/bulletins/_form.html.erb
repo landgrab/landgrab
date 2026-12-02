@@ -17,10 +17,9 @@
     <div class="col-sm-2">
       <%= form.label :intro, class: 'col-form-label' %>
     </div>
-    <div class="col-sm-5">
-      <%= form.text_area :intro, class: 'form-control', rows: 5, aria: { describedby: 'introHelp' } %>
-    </div>
-    <div class="col-sm-5">
+    <div class="col-sm-10">
+      <%= markdown_text_area form, :intro, type: :email, min_height: 150,
+                             class: 'form-control', rows: 5, aria: { describedby: 'introHelp' } %>
       <span id="introHelp" class="form-text">
         Optional text shown above the posts, written in Markdown. Only paragraphs, bold, italic, links,
         lists and images work in emails.
@@ -45,6 +44,8 @@
       </span>
     </div>
   </div>
+
+  <%= render 'admin/shared/markdown_editors' %>
 
   <%= form.submit class: 'btn btn-primary' %>
   <%= link_to 'Cancel', bulletin.persisted? ? admin_bulletin_path(bulletin) : admin_bulletins_path, class: 'btn btn-link' %>

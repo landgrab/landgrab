@@ -15,14 +15,13 @@
     </div>
   </div>
 
-  <div class="row mb-3 g-3 align-items-center">
+  <div class="row mb-3 g-3">
     <div class="col-sm-2">
       <%= form.label :description, class: 'col-form-label' %>
     </div>
-    <div class="col-sm-3">
-      <%= form.text_area :description, class: 'form-control', aria: { describedby: 'descriptionHelp' } %>
-    </div>
-    <div class="col-sm-7">
+    <div class="col-sm-10">
+      <%= markdown_text_area form, :description, type: :full, min_height: 200,
+                             class: 'form-control', aria: { describedby: 'descriptionHelp' } %>
       <span id="descriptionHelp" class="form-text">
         Provide a longer description for the area.
       </span>
@@ -85,6 +84,8 @@
       Once created, the underlying 3x3m 'tiles' will be created automatically.
     </p>
   <% end %>
+
+  <%= render 'admin/shared/markdown_editors' %>
 
   <%= form.submit class: 'btn btn-primary' %>
 <% end %>
