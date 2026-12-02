@@ -35,6 +35,7 @@
       <%= markdown(@project.subscriber_benefits) %>
     <% end %>
     <%= render 'map', project_map: @project_map %>
+    <%= render 'subscribe', project: @project %>
     <%= render 'plots', project: @project %>
   </div>
   <div class="col-md-4">

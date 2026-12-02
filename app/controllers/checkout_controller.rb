@@ -5,9 +5,9 @@ class CheckoutController < ApplicationController
 
   before_action :ensure_stripe_enrollment, only: %i[checkout]
 
-  before_action :set_project, only: %i[checkout]
   before_action :set_tile, only: %i[checkout]
   before_action :set_price, only: %i[checkout]
+  before_action :set_project, only: %i[checkout]
   before_action :set_redemption_mode, only: %i[checkout]
   before_action :set_promo_code, only: %i[checkout]
 
@@ -19,7 +19,8 @@ class CheckoutController < ApplicationController
       return
     end
 
-    @stripe_err = 'You did not select a price' if @price.nil?
+    @stripe_err = 'The tile and price you chose belong to different projects' if @projects_mismatch
+    @stripe_err ||= 'You did not select a price' if @price.nil?
     @stripe_err ||= create_stripe_checkout
 
     log_error("Checkout error: #{@stripe_err}") if @stripe_err.present?
@@ -62,36 +63,12 @@ class CheckoutController < ApplicationController
     "#{checkout_success_url}?session_id={CHECKOUT_SESSION_ID}"
   end
 
-  def stripe_checkout_payload
-    x = {
-      customer: current_user.stripe_customer_id,
-      line_items: [{
-        price: @price.stripe_id,
-        quantity: 1
-      }],
-      subscription_data: stripe_checkout_payload_subscription_data,
-      mode: 'subscription',
-      ui_mode: 'embedded_page',
-      return_url: build_success_url
-    }
-    x.merge(@promo_code&.stripe_checkout_options || { allow_promotion_codes: true })
-  end
-
-  def stripe_checkout_payload_subscription_data
-    { metadata: stripe_checkout_payload_subscription_metadata }.merge(@promo_code&.stripe_trial_data || {})
-  end
-
-  def stripe_checkout_payload_subscription_metadata
-    # Data to be stored with the subscription: https://docs.stripe.com/api/checkout/sessions/create#create_checkout_session-subscription_data-metadata
-    {
-      project: @project.hashid,
-      tile: @tile&.hashid,
-      CheckoutService::REDEMPTION_MODE_KEY => @redemption_mode
-    }
-  end
-
   def create_stripe_checkout
-    @stripe_checkout = Stripe::Checkout::Session.create(stripe_checkout_payload)
+    @stripe_checkout = Stripe::Checkout::Session.create(
+      CheckoutService.session_payload(customer_id: current_user.stripe_customer_id, price: @price, tile: @tile,
+                                      promo_code: @promo_code, redemption_mode: @redemption_mode)
+                     .merge(return_url: build_success_url)
+    )
     nil # return no error
   rescue Stripe::InvalidRequestError => e
     raise e unless e.message == 'This promotion code cannot be redeemed because the associated customer has prior transactions.'
@@ -100,14 +77,22 @@ class CheckoutController < ApplicationController
     "You've already used this promo code so can't subscribe with this again"
   end
 
+  # A checkout always happens within a project: the one the price (or else the tile, or else an explicit
+  # `project` param) belongs to. Anything that points at a different project is refused rather than guessed at.
   def set_project
-    # TODO: Stop relying on `Project.first` fallback
-    @project = params[:project].present? ? Project.find_by_hashid!(params.expect(:project)&.upcase) : Project.first
+    projects = [@price&.project, @tile&.project, requested_project].compact.uniq
+    @project = projects.first
+    return redirect_to(projects_path, flash: { danger: 'Please choose a project before subscribing' }) if @project.nil?
+
+    @projects_mismatch = projects.many?
     scope_to_project(@project)
   end
 
+  def requested_project
+    Project.find_from_param!(params[:project]) if params[:project].present?
+  end
+
   def set_tile
-    # TODO: Look only in the project's tiles (to prevent mismatched tile<>project)
     @tile = Tile.find_by_hashid!(params.expect(:tile).upcase) if params[:tile].present?
   end
 

@@ -24,15 +24,10 @@
   <% end %>
 
   <p>
-    You can always subscribe to any unallocated tile for any plot
-    <%= '(or project)' if Project.where(public: true).many? %>
-    by visiting that tile's page.
+    You can always subscribe to any unallocated tile by visiting that tile's page,
+    or subscribe from a project's page and choose a tile later.
   </p>
 
-  <p>
-    Alternatively, subscribe now and choose a tile later.
-  </p>
-
-  <%= render 'checkout/checkout_options_form', prices: Project.first&.prices %>
+  <%= link_to 'Browse projects', projects_path, class: 'btn btn-primary' %>
 <% end %>
 

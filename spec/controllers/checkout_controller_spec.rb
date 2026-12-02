@@ -120,6 +120,70 @@ RSpec.describe CheckoutController do
       expect(Stripe::Checkout::Session).to have_received(:create).with(hash_including(subscription_data: { metadata: hash_including(tile: tile.hashid) }))
     end
 
+    describe 'project scope' do
+      let(:other_project_tile) { create(:tile, plot: create(:plot)) }
+
+      it "records the price's project, not some default project" do
+        create(:project) # an earlier project that must not be picked up by default
+
+        get :checkout, params: { price: price.hashid }
+
+        expect(Stripe::Checkout::Session).to have_received(:create).with(
+          hash_including(subscription_data: { metadata: hash_including(project: price.project.hashid) })
+        )
+      end
+
+      it 'accepts a tile in the same project as the price' do
+        tile = create(:tile, plot: create(:plot, project: price.project))
+
+        get :checkout, params: { price: price.hashid, tile: tile.hashid }
+
+        expect(Stripe::Checkout::Session).to have_received(:create)
+      end
+
+      it 'refuses a tile in a different project to the price' do
+        get :checkout, params: { price: price.hashid, tile: other_project_tile.hashid }
+
+        expect(response.body).to include('belong to different projects')
+      end
+
+      it 'does not create a checkout session for mismatched projects' do
+        get :checkout, params: { price: price.hashid, tile: other_project_tile.hashid }
+
+        expect(Stripe::Checkout::Session).not_to have_received(:create)
+      end
+
+      it 'refuses an explicit project that is not the price\'s project' do
+        get :checkout, params: { price: price.hashid, project: create(:project).slug }
+
+        expect(response.body).to include('belong to different projects')
+      end
+
+      it 'works out the project from the tile when no price was chosen' do
+        get :checkout, params: { tile: other_project_tile.hashid }
+
+        expect(response.body).to include('You did not select a price')
+      end
+
+      it 'works out the project from an explicit project when no price was chosen' do
+        get :checkout, params: { project: project.slug }
+
+        expect(response.body).to include('You did not select a price')
+      end
+
+      it 'sends the user to choose a project when there is nothing to derive one from' do
+        get :checkout
+
+        expect(response).to redirect_to(projects_path)
+      end
+
+      it 'scopes the page to the project' do
+        get :checkout, params: { price: price.hashid }
+
+        expect(response.parsed_body.css('nav a.navbar-brand').map { |a| a.text.squish }).to include(price.project.title)
+      end
+    end
+
     it 'creates a checkout session with redemption_mode subscription metadata' do
       get :checkout, params: { price: price.hashid, redemption_mode: 'self' }
 
