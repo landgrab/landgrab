@@ -9,6 +9,10 @@
 <style>
   /* Editors start at the height given for their field and grow with their text up to this */
   .toastui-editor-defaultUI .toastui-editor-main { max-height: 75vh; }
+
+  /* A fullscreen editor fills the space it is given instead */
+  .markdown-editor-fullscreen .toastui-editor-defaultUI { height: 100%; }
+  .markdown-editor-fullscreen .toastui-editor-defaultUI .toastui-editor-main { max-height: none; }
 </style>
 
 <% library = local_assigns[:library] %>
@@ -66,6 +70,35 @@
     const urlButton = root?.querySelector('[data-media-library-add-url]');
     const editors = [];
     let activeEditor = null;
+    let closeFullscreen = null; // closes the fullscreen editor, when there is one
+
+    // --- Fullscreen -------------------------------------------------------------------------
+
+    // Fullscreen covers the page with the editor (side by side with its preview) and, when there is a
+    // library, a drawer of its images. The shell around the editor becomes the covering backdrop.
+    const FULLSCREEN_SHELL_CLASSES = ['markdown-editor-fullscreen', 'position-fixed', 'top-0', 'start-0', 'w-100', 'h-100',
+                                      'p-3', 'd-flex', 'gap-3', 'bg-dark', 'bg-opacity-75'];
+    const FULLSCREEN_ICONS = {
+      enter: '<path d="M1.5 1h4v1h-3v3h-1zM10.5 1h4v4h-1V2h-3zM1.5 15v-4h1v3h3v1zM14.5 15h-4v-1h3v-3h1z"/>',
+      exit: '<path d="M5.5 1v4h-4V4h3V1zM10.5 1v3h3v1h-4V1zM5.5 15v-4h-4v1h3v3zM10.5 15v-3h3v-1h-4v4z"/>'
+    };
+
+    function fullscreenButton() {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'toastui-editor-toolbar-icons';
+      button.style.backgroundImage = 'none';
+      button.style.margin = '7px 5px';
+      button.setAttribute('aria-label', 'Fullscreen');
+      button.setAttribute('aria-pressed', 'false');
+      button.title = 'Fullscreen (Esc to leave)';
+      button.innerHTML = `<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">${FULLSCREEN_ICONS.enter}</svg>`;
+      return button;
+    }
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && closeFullscreen) closeFullscreen();
+    });
 
     // --- Library ----------------------------------------------------------------------------
 
@@ -351,10 +384,14 @@
     textareas.forEach(textarea => {
       if (typeof toastui === 'undefined') return; // CDN unavailable; keep the plain textarea
 
+      const shell = document.createElement('div');
       const container = document.createElement('div');
-      textarea.insertAdjacentElement('afterend', container);
+      shell.appendChild(container);
+      textarea.insertAdjacentElement('afterend', shell);
 
       const email = textarea.dataset.markdownEditor === 'email';
+      const minHeight = `${textarea.dataset.markdownEditorMinHeight}px`;
+      const fullscreenToggle = fullscreenButton();
       const toolbarItems = toolbars[textarea.dataset.markdownEditor]
         .map(group => group.filter(item => root || item !== 'image')) // no library, no image button
         .filter(group => group.length);
@@ -362,13 +399,13 @@
       const editor = new toastui.Editor({
         el: container,
         height: 'auto',
-        minHeight: `${textarea.dataset.markdownEditorMinHeight}px`,
+        minHeight,
         initialEditType: 'markdown',
         hideModeSwitch: email, // email text is Markdown only: WYSIWYG could create things emails can't show
         previewStyle: 'tab',
         initialValue: textarea.value,
         usageStatistics: false,
-        toolbarItems,
+        toolbarItems: [...toolbarItems, [{ name: 'fullscreen', tooltip: 'Fullscreen', el: fullscreenToggle }]],
         hooks: {
           // Files from the editor's image button, paste and drop are stored in the library
           addImageBlobHook: async (blob, callback, source) => {
@@ -389,6 +426,57 @@
         }
       });
       textarea._editor = editor;
+
+      // The library's images come into a drawer beside the editor while it is fullscreen
+      const libraryContent = root?.querySelector(':scope > .col-sm-10');
+      const libraryTileClasses = tilesEl?.className;
+      let drawer = null;
+
+      function setFullscreen(on) {
+        shell.classList.toggle('markdown-editor-fullscreen', on);
+        FULLSCREEN_SHELL_CLASSES.forEach(name => shell.classList.toggle(name, on));
+        shell.style.zIndex = on ? '1060' : '';
+        container.classList.toggle('flex-grow-1', on);
+        container.classList.toggle('overflow-hidden', on);
+        container.classList.toggle('bg-body', on);
+        container.classList.toggle('rounded', on);
+        document.body.classList.toggle('overflow-hidden', on);
+        if (on) {
+          shell.setAttribute('role', 'dialog');
+          shell.setAttribute('aria-modal', 'true');
+          shell.setAttribute('aria-label', 'Fullscreen editor');
+        } else {
+          ['role', 'aria-modal', 'aria-label'].forEach(name => shell.removeAttribute(name));
+        }
+
+        editor.changePreviewStyle(on ? 'vertical' : 'tab');
+        editor.setHeight(on ? '100%' : 'auto');
+        editor.setMinHeight(on ? '0px' : minHeight); // after the height, which resets it
+
+        if (libraryContent) {
+          if (on) {
+            drawer = document.createElement('div');
+            drawer.className = 'w-25 flex-shrink-0 overflow-auto bg-body rounded p-3';
+            drawer.appendChild(libraryContent);
+            tilesEl.className = 'row row-cols-1 g-2'; // the drawer is too narrow for the usual columns
+            shell.appendChild(drawer);
+          } else {
+            tilesEl.className = libraryTileClasses;
+            root.appendChild(libraryContent);
+            drawer?.remove();
+            drawer = null;
+          }
+        }
+
+        fullscreenToggle.setAttribute('aria-pressed', String(on));
+        fullscreenToggle.setAttribute('aria-label', on ? 'Leave fullscreen' : 'Fullscreen');
+        fullscreenToggle.querySelector('svg').innerHTML = FULLSCREEN_ICONS[on ? 'exit' : 'enter'];
+        closeFullscreen = on ? () => setFullscreen(false) : null;
+        activeEditor = editor;
+        editor.focus();
+      }
+
+      fullscreenToggle.addEventListener('click', () => setFullscreen(!shell.classList.contains('markdown-editor-fullscreen')));
 
       if (root) {
         // Everything the editor inserts as an image goes through its addImage command: library images are
