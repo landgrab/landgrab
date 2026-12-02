@@ -36,9 +36,13 @@ Links to checkout take the form:
 | --- | --- | --- |
 | `price` | Yes | Hashid of the `Price` to subscribe to |
 | `tile` | No | Hashid of the `Tile` to associate with the subscription |
-| `project` | No | Hashid of the `Project` (falls back to `Project.first`) |
+| `project` | No | Slug or hashid of the `Project`; only needed (to show the error page) when there is no `price` or `tile` to derive it from |
 | `code` | No | `PromoCode` code to apply |
 | `redemption_mode` | No | `self` or `gift` |
+
+Checkout always happens within a project: the one the `price` belongs to (or else the `tile`'s, or else the
+`project` param). If the price, tile and project param don't all agree, checkout is refused, and if none of them
+identifies a project the user is sent to choose one. There is no default project.
 
 The chosen tile (and project) is stored in the Stripe subscription's metadata.
 Once checkout completes, `StripeSubscriptionCreateOrRefreshJob` links the tile

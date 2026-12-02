@@ -1,0 +1,5 @@
+<% prices = project.prices.to_a %>
+<% if prices.any? %>
+  <h3>Subscribe now and choose a tile later</h3>
+  <%= render 'checkout/checkout_options_form', prices: prices %>
+<% end %>

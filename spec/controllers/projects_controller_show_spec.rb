@@ -8,6 +8,31 @@ RSpec.describe ProjectsController do
   let(:plot) { create(:plot, project:) }
   let(:tile) { create(:tile, plot:) }
 
+  describe 'GET projects#show prices' do
+    before do
+      create(:price, project:, amount_display: '£5 / month')
+      create(:price, amount_display: '£99 / month') # another project's
+    end
+
+    it 'offers this project\'s prices' do
+      get :show, params: { id: project.slug }
+
+      expect(response.body).to include('£5 / month')
+    end
+
+    it 'does not offer another project\'s prices' do
+      get :show, params: { id: project.slug }
+
+      expect(response.body).not_to include('£99 / month')
+    end
+
+    it 'offers nothing to pay for when the project has no prices' do
+      get :show, params: { id: create(:project).slug }
+
+      expect(response.body).not_to include('Pay &amp; Subscribe')
+    end
+  end
+
   describe 'GET projects#show addressed by hashid' do
     it 'permanently redirects to the slug URL' do
       get :show, params: { id: project.hashid }

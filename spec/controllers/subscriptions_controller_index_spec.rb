@@ -29,6 +29,25 @@ RSpec.describe SubscriptionsController do
       end
     end
 
+    context 'with a subscription and a project that has prices' do
+      before do
+        subscription.update!(redeemer: user)
+        create(:price, project:, amount_display: '£5 / month')
+      end
+
+      it 'shows no prices, which belong to a project' do
+        do_get
+
+        expect(response.body).not_to include('£5 / month')
+      end
+
+      it 'points the user to the projects instead' do
+        do_get
+
+        expect(response.body).to include(projects_path)
+      end
+    end
+
     context 'with a redeemed but unlinked subscription' do
       before do
         subscription.update!(redeemer: user)

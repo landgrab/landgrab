@@ -48,6 +48,22 @@ RSpec.describe StripeSubscriptionCreateOrRefreshJob do
       end
     end
 
+    context 'with no project in metadata' do
+      before do
+        create(:project) # a project that must not be guessed
+        subscription_body[:metadata].delete(:project)
+        stub_stripe_api(:get, 200, "subscriptions/#{subscription_stripe_id}", subscription_body)
+      end
+
+      it 'refuses to guess a project' do
+        expect { perform }.to raise_error(ActiveRecord::RecordInvalid, /Project must exist/)
+      end
+
+      it 'does not create a subscription' do
+        expect { suppress(ActiveRecord::RecordInvalid) { perform } }.not_to change(Subscription, :count)
+      end
+    end
+
     context 'with project set in metadata' do
       before do
         subscription_body[:metadata][:project] = project.hashid
