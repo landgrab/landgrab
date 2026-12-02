@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Bulletin < ApplicationRecord
+  include MediaLibrary
+
   belongs_to :author, class_name: 'User'
   has_many :bulletin_posts, dependent: :destroy
   has_many :posts, through: :bulletin_posts

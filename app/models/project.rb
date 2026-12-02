@@ -2,6 +2,7 @@
 
 class Project < ApplicationRecord
   include StoredImage
+  include MediaLibrary
 
   has_many :plots, dependent: :restrict_with_exception
   has_many :post_associations, as: :postable, inverse_of: :postable, dependent: :restrict_with_exception

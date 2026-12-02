@@ -85,7 +85,7 @@
     </p>
   <% end %>
 
-  <%= render 'admin/shared/markdown_editors' %>
+  <%= render 'admin/shared/markdown_editors', library: (plot if LandgrabService.attachments_enabled?) %>
 
   <%= form.submit class: 'btn btn-primary' %>
 <% end %>

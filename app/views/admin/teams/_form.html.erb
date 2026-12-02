@@ -80,7 +80,7 @@
              label: 'Logo',
              help: 'A small image / icon for the team (optional).' %>
 
-  <%= render 'admin/shared/markdown_editors' %>
+  <%= render 'admin/shared/markdown_editors', library: (team if LandgrabService.attachments_enabled?) %>
 
   <%= form.submit class: 'btn btn-primary' %>
 <% end %>

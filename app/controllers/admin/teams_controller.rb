@@ -53,13 +53,14 @@ module Admin
 
     def team_params
       params.expect(
-        team: %i[title
-                 slug
-                 logo
-                 logo_url
-                 remove_logo
-                 website
-                 description]
+        team: [:title,
+               :slug,
+               :logo,
+               :logo_url,
+               :remove_logo,
+               :website,
+               :description,
+               { images: [] }]
       )
     end
   end
