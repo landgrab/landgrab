@@ -76,6 +76,7 @@ class SubscriptionsController < ApplicationController
 
   def set_subscription
     @subscription = current_user.associated_subscriptions.find_by_hashid!(params[:id])
+    scope_to_project(@subscription.project)
   end
 
   def subscription_params

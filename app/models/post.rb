@@ -107,6 +107,12 @@ class Post < ApplicationRecord
       Tile.joins(:plot).where(id: ids_for.call('Tile')).pluck('plots.project_id')).uniq
   end
 
+  # The one project this post is about, or nil when it has none (or, for a legacy post, several)
+  def project
+    ids = project_ids
+    Project.find(ids.first) if ids.one?
+  end
+
   def associated_with_a_single_project
     return if project_ids.size <= 1
 

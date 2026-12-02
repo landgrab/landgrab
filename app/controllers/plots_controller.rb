@@ -18,5 +18,6 @@ class PlotsController < ApplicationController
 
   def set_plot
     @plot = Plot.find_by_hashid!(params[:id])
+    scope_to_project(@plot.project)
   end
 end

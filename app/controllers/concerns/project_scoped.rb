@@ -13,6 +13,11 @@ module ProjectScoped
 
   attr_reader :current_project
 
+  # For pages whose project is implied by their record (a tile, plot, post or subscription); nil means no project scope
+  def scope_to_project(project)
+    @current_project = project
+  end
+
   def set_current_project(param = params[:id])
     @current_project = Project.find_from_param!(param)
     redirect_to_canonical_project_url(param)

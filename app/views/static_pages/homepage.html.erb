@@ -11,23 +11,10 @@
   specific to your plot.
 </p>
 
-<p>
-  <% if current_user&.subscriptions_subscribed&.any? %>
-    <%= link_to 'Continue exploring!', explore_path, class: 'btn btn-primary' %>
-    <% if current_user.subscriptions_subscribed.usable.joins(:tile).any? %>
-      or
-      <%= link_to 'View my tile', my_tile_path, class: 'btn btn-primary' %>
-    <% end %>
-  <% else %>
-    <%= link_to 'Start exploring!', explore_path, class: 'btn btn-primary' %>
-  <% end %>
-</p>
-
-<% sample_plot = Plot.joins(:tiles).order('RANDOM()').first %>
-<% if sample_plot.present? %>
-  <%= render 'w3w_map', tiles: sample_plot.tiles_for_map, plot: sample_plot %>
-<% else %>
-  There aren't any plots in the system yet...
+<% if user_signed_in? && current_user.subscriptions_subscribed.usable.joins(:tile).any? %>
+  <p>
+    <%= link_to 'View my tile', my_tile_path, class: 'btn btn-primary' %>
+  </p>
 <% end %>
 
-<!-- GEOS Supported? <%= RGeo::Geos.supported? %> -->
+<p>There aren't any projects to explore yet...</p>

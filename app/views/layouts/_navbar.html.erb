@@ -8,6 +8,20 @@
                       class: 'd-inline-block align-text-top rounded' %>
       </a>
     <% end %>
+    <a class="navbar-brand" href="/">
+      <%= ENV.fetch('SITE_TITLE', 'LandGrab') %>
+    </a>
+    <% if current_project %>
+      <a class="navbar-brand border-start ps-3" href="<%= project_path(current_project) %>">
+        <% unless current_project.logo_placeholder? %>
+          <%= image_tag current_project.logo_for_display(:thumb),
+                        alt: "#{current_project.title} logo",
+                        height: 24,
+                        class: 'd-inline-block align-text-top rounded me-1' %>
+        <% end %>
+        <%= current_project.title %>
+      </a>
+    <% end %>
     <% if current_user&.team.present? && !current_user.team.logo_placeholder? %>
       <a class="navbar-brand" href="<%= team_path(current_user.team.slug) %>">
         <%= image_tag current_user.team.logo_for_display(:thumb),
@@ -16,21 +30,12 @@
                       class: 'd-inline-block align-text-top rounded' %>
       </a>
     <% end %>
-    <a class="navbar-brand" href="/">
-      <%= ENV.fetch('SITE_TITLE', 'LandGrab') %>
-    </a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <% links = [] %>
-        <% links << ['Explore', explore_path] %>
-        <% links << ['Projects', projects_path] %>
-        <% links << ['My Tile', my_tile_path] %>
-        <% links << ['My Profile', current_user.username.present? ? user_profile_path(current_user.username) : '/users/me'] if user_signed_in? %>
-        <% links << ['Subscriptions', subscriptions_path] if user_signed_in? %>
-        <% links << ['About', about_path] %>
+        <% links = navbar_links(project: current_project, user: current_user) %>
         <% links.each do |text, href| %>
           <li class="nav-item">
             <%= active_navlink text, href %>

@@ -6,4 +6,35 @@ module ApplicationHelper
 
     text
   end
+
+  # At most two public projects, which is all we need to tell none, one and several apart
+  def public_projects_peek
+    @public_projects_peek ||= Project.where(public: true).order(:id).limit(2).to_a
+  end
+
+  def multiple_public_projects?
+    public_projects_peek.size > 1
+  end
+
+  # Header links as [text, href]. Inside a project, Explore is that project's and the way to another project is
+  # a deliberate "Switch project" step; outside one, Explore only appears when there is exactly one project to explore.
+  def navbar_links(project:, user:)
+    [*project_navbar_links(project), *account_navbar_links(user), ['About', about_path]]
+  end
+
+  def project_navbar_links(project)
+    explorable = project || (public_projects_peek.first unless multiple_public_projects?)
+
+    links = []
+    links << ['Explore', explore_project_path(explorable)] if explorable
+    links << [project ? 'Switch project' : 'Projects', projects_path] if multiple_public_projects?
+    links
+  end
+
+  def account_navbar_links(user)
+    return [] unless user
+
+    [['My Profile', user.username.present? ? user_profile_path(user.username) : '/users/me'],
+     ['Subscriptions', subscriptions_path]]
+  end
 end

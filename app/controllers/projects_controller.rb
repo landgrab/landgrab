@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class ProjectsController < ApplicationController
-  include ProjectScoped
-
   before_action :set_project, only: %i[show explore welcome find_tile posts]
   skip_before_action :authenticate_user!, only: %i[index show explore find_tile]
 

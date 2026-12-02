@@ -44,5 +44,6 @@ class PostsController < ApplicationController
 
   def set_post
     @post = Post.find_by_hashid!(params[:id])
+    scope_to_project(@post.project)
   end
 end

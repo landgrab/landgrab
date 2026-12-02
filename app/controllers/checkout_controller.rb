@@ -103,6 +103,7 @@ class CheckoutController < ApplicationController
   def set_project
     # TODO: Stop relying on `Project.first` fallback
     @project = params[:project].present? ? Project.find_by_hashid!(params.expect(:project)&.upcase) : Project.first
+    scope_to_project(@project)
   end
 
   def set_tile

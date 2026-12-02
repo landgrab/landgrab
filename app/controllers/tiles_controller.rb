@@ -31,6 +31,7 @@ class TilesController < ApplicationController
 
   def set_tile
     @tile = Tile.find_by_hashid!(params[:id])
+    scope_to_project(@tile.project)
   end
 
   def derive_tiles_center(tiles)
