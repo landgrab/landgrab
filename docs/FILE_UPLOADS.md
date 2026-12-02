@@ -26,7 +26,7 @@ Dependencies are detected/integrated by the `image_processing` gem.
 
 Admins write post text in a Markdown editor ([Toast UI Editor](https://github.com/nhn/tui.editor), loaded from its CDN) that opens in Markdown mode; WYSIWYG mode is opt-in via the switch under the editor.
 
-Any Markdown textarea can become one of these editors: make it with `markdown_text_area` (`MarkdownEditorHelper`) and render `admin/shared/markdown_editors` once in the form. The editor's `type` decides its toolbar, which only offers what the text can show: `:full` for text shown on the site, and `:email` for text that also goes into emails (only what `EmailMarkdownService` supports, and Markdown mode only). Each editor has a Write/Preview tab pair, and starts at the field's `min_height`, growing with its text. Note that WYSIWYG mode drops raw HTML blocks, so use Markdown mode for text that contains them.
+Any Markdown textarea can become one of these editors: make it with `markdown_text_area` (`MarkdownEditorHelper`) and render `admin/shared/markdown_editors` once in the form. The editor's `type` decides its toolbar, which only offers what the text can show: `:full` for text shown on the site, and `:email` for text that also goes into emails (only what `EmailMarkdownService` supports, and Markdown mode only). Each editor has a Write/Preview tab pair, and starts at the field's `min_height`, growing with its text. Its toolbar's fullscreen button (or Esc to leave) covers the page with the editor, side by side with its preview, and, if the form has a media library, a drawer holding the library's images. Note that WYSIWYG mode drops raw HTML blocks, so use Markdown mode for text that contains them.
 
 Beside the editor is the post's image library:
 
