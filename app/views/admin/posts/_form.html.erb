@@ -15,14 +15,13 @@
     </div>
   </div>
 
-  <div class="row mb-3 g-3 align-items-center">
+  <div class="row mb-3 g-3">
     <div class="col-sm-2">
       <%= form.label :preview, class: 'col-form-label' %>
     </div>
-    <div class="col-sm-5">
-      <%= form.text_area :preview, class: 'form-control', rows: 2, aria: { describedby: 'previewHelp' } %>
-    </div>
-    <div class="col-sm-5">
+    <div class="col-sm-10">
+      <%= markdown_text_area form, :preview, type: :email, min_height: 120, youtube_thumbnails: true,
+                             class: 'form-control', rows: 2, aria: { describedby: 'previewHelp' } %>
       <span id="previewHelp" class="form-text">
         A short preview of the post (not shown on the post itself)
         <br>
@@ -38,7 +37,8 @@
       <%= form.label :body, class: 'col-form-label' %>
     </div>
     <div class="col-sm-10">
-      <%= form.text_area :body, required: true, class: 'form-control', rows: 10, aria: { describedby: 'bodyHelp' } %>
+      <%= markdown_text_area form, :body, type: :full, min_height: 300,
+                             required: true, class: 'form-control', rows: 10, aria: { describedby: 'bodyHelp' } %>
       <span id="bodyHelp" class="form-text">
         The main content of the post, written in Markdown (switch to WYSIWYG at the bottom of the editor if you prefer).
         Mention the What3Words for a tile (in format <code class="text-nowrap">///one.two.three</code>)
@@ -65,11 +65,11 @@
         </span>
       </div>
     </div>
-
-    <%= render 'admin/shared/media_library', record: post, fields: ['post_body'], youtube_fields: ['post_preview'] %>
   <% else %>
     <p>Image uploads (hero or other images) are not available in this environment.</p>
   <% end %>
+
+  <%= render 'admin/shared/markdown_editors', library: (post if LandgrabService.attachments_enabled?) %>
 
   <% if post.new_record? %>
     <div class="row mb-3 g-3 align-items-center">

@@ -150,6 +150,15 @@ RSpec.describe Admin::PostsController do
       names = response.parsed_body.xpath("//input[@type='hidden'][@value='']/@name").map(&:value)
       expect(names).to include('post[team_ids][]', 'post[project_ids][]', 'post[plot_ids][]')
     end
+
+    it 'makes the post body a full editor and its preview an email editor' do
+      sign_in(admin, scope: :user)
+      get :edit, params: { id: create(:post).hashid }
+
+      editors = response.parsed_body.css('textarea[data-markdown-editor]')
+      expect(editors.to_h { |textarea| [textarea['id'], textarea['data-markdown-editor']] })
+        .to eq('post_body' => 'full', 'post_preview' => 'email')
+    end
   end
 
   describe 'PATCH update with unknown tile addresses' do
