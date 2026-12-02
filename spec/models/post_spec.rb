@@ -49,10 +49,10 @@ RSpec.describe Post do
       expect(post.post_associations.build(postable: create(:tile, plot: other_plot))).not_to be_valid
     end
 
-    it 'is invalid when already attached to land in two projects' do
+    it 'stays valid when already attached to land in two projects, so it can still be edited' do
       [plot, other_plot].each { |p| post.post_associations.build(postable: p).save!(validate: false) }
 
-      expect(post.reload).not_to be_valid
+      expect(post.reload).to be_valid
     end
   end
 
