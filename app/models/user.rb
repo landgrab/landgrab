@@ -81,6 +81,19 @@ class User < ApplicationRecord
     Subscription.where(subscriber_id: id).or(Subscription.where(redeemer_id: id))
   end
 
+  # Alphabetical by project title
+  def subscriptions_by_project
+    associated_subscriptions
+      .includes(:redeemer, :project, tile: :plot)
+      .group_by(&:project)
+      .sort_by { |project, _| project.title.downcase }
+      .to_h
+  end
+
+  def subscribed_to_project?(project)
+    associated_subscriptions.where(project:).any?(&:usable_stripe_status?)
+  end
+
   def subscriptions_without_tile
     subscriptions_redeemed.usable.where.missing(:tile)
   end

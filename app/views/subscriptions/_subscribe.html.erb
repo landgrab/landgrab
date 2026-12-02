@@ -1,0 +1,22 @@
+<h2>Subscribe</h2>
+
+<% if public_projects.many? %>
+  <%= form_with url: subscriptions_path, method: :get, class: 'mb-3' do |form| %>
+    <%= form.label :project, 'Project', class: 'form-label' %>
+    <div class="input-group">
+      <%= form.select :project,
+                      options_from_collection_for_select(public_projects, :slug, :title, selected_project&.slug),
+                      { prompt: 'Choose a project…' },
+                      class: 'form-select',
+                      onchange: 'this.form.requestSubmit()' %>
+      <%= form.submit 'Show prices', name: nil, class: 'btn btn-outline-secondary' %>
+    </div>
+  <% end %>
+<% elsif selected_project %>
+  <p>Subscribe to <%= link_to selected_project.title, project_path(selected_project) %>.</p>
+<% end %>
+
+<% if selected_project %>
+  <p>Subscribe now and choose a tile later.</p>
+  <%= render 'checkout/checkout_options_form', prices: selected_project.prices.to_a %>
+<% end %>

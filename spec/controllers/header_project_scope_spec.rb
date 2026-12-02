@@ -118,11 +118,19 @@ RSpec.describe 'Header project scope' do # rubocop:disable RSpec/DescribeClass
       expect(brand_texts(response)).to include('Wild Fens')
     end
 
-    it 'shows no project on the subscriptions list' do
+    it 'shows no project on the subscriptions list until one is chosen' do
+      create(:project, title: 'Other Fens')
       create(:subscription, subscriber: user, redeemer: user, project:)
       get :index
 
       expect(brand_texts(response)).not_to include('Wild Fens')
+    end
+
+    it 'takes the project chosen on the subscriptions list' do
+      create(:project, title: 'Other Fens')
+      get :index, params: { project: project.slug }
+
+      expect(brand_texts(response)).to include('Wild Fens')
     end
   end
 

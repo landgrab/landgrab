@@ -9,7 +9,7 @@ A conservation or rewilding initiative, managed independently of other projects 
 _Avoid_: Campaign, site
 
 **Project scope**:
-The project a page or journey belongs to, implied by the page itself (a project page, or a plot or tile within it). Prices are only ever shown, and a subscription only ever started, within a project scope; a page with no project scope (such as the project chooser) shows none.
+The project a page or journey belongs to, implied by the page itself (a project page, or a plot or tile within it). Prices are only ever shown, and a subscription only ever started, within a project scope; a page with no project scope (such as the project chooser) shows none. The subscriptions page gains one when a project is chosen on it, or when there is only one public project.
 _Avoid_: Current project, project context
 
 **Project chooser**:
@@ -39,7 +39,7 @@ _Avoid_: Taken tile, claimed tile, redeemed tile
 ## Subscribing
 
 **Subscription**:
-A recurring Stripe payment for one tile in a project, paid by a subscriber and enjoyed by a redeemer.
+A recurring Stripe payment for one tile in a project, paid by a subscriber and enjoyed by a redeemer. It is only ever created for a registered user, so the subscriber always has a Stripe customer; guests may see prices but must register to pay.
 _Avoid_: Membership, purchase, order
 
 **Subscriber**:

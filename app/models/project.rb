@@ -43,6 +43,16 @@ class Project < ApplicationRecord
       find_by(slug: param.downcase) || find_by_hashid(param.upcase)
     end
 
+    # The only public project is implied; otherwise a public project may be chosen by slug or hashid
+    def chosen_from_public(param)
+      public_projects = where(public: true)
+      return public_projects.first if public_projects.one?
+      return if param.blank?
+
+      project = find_from_param(param)
+      project if project&.public?
+    end
+
     def find_from_param!(param)
       find_from_param(param) || raise(ActiveRecord::RecordNotFound.new("Couldn't find Project '#{param}'", name, :slug, param))
     end

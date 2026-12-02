@@ -3,11 +3,16 @@
 class SubscriptionsController < ApplicationController
   RESUME_FAILED_MESSAGE = "We couldn't resume your subscription. Please add a valid payment method and try again."
 
+  skip_before_action :authenticate_user!, only: %i[index]
+
   before_action :set_subscription, only: %i[cancel redeem_own show resume]
 
   def index
-    log_event_mixpanel('Subscriptions: Index')
-    @subscriptions = current_user.associated_subscriptions.includes(:redeemer, :project, tile: :plot)
+    @public_projects = Project.where(public: true).order(:title)
+    @selected_project = Project.chosen_from_public(params[:project])
+    scope_to_project(@selected_project)
+    log_event_mixpanel('Subscriptions: Index', { authed: user_signed_in?, project: @selected_project&.hashid })
+    @subscriptions_by_project = user_signed_in? ? current_user.subscriptions_by_project : {}
   end
 
   def show

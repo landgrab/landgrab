@@ -8,28 +8,42 @@ RSpec.describe ProjectsController do
   let(:plot) { create(:plot, project:) }
   let(:tile) { create(:tile, plot:) }
 
-  describe 'GET projects#show prices' do
-    before do
+  describe 'GET projects#show subscribe button' do
+    let(:subscribe_link) { subscriptions_path(project: project.slug) }
+
+    it 'links guests to subscribe in this project, without showing prices' do
       create(:price, project:, amount_display: '£5 / month')
-      create(:price, amount_display: '£99 / month') # another project's
-    end
 
-    it 'offers this project\'s prices' do
       get :show, params: { id: project.slug }
 
-      expect(response.body).to include('£5 / month')
+      expect(response.body).to include(subscribe_link)
+      expect(response.body).not_to include('£5 / month')
     end
 
-    it 'does not offer another project\'s prices' do
+    it 'links a signed-in user without a subscription in the project' do
+      sign_in(user)
+
       get :show, params: { id: project.slug }
 
-      expect(response.body).not_to include('£99 / month')
+      expect(response.body).to include(subscribe_link)
     end
 
-    it 'offers nothing to pay for when the project has no prices' do
-      get :show, params: { id: create(:project).slug }
+    it 'omits the link for a user who already subscribes in the project' do
+      sign_in(user)
+      create(:subscription, subscriber: user, project:)
 
-      expect(response.body).not_to include('Pay &amp; Subscribe')
+      get :show, params: { id: project.slug }
+
+      expect(response.body).not_to include(subscribe_link)
+    end
+
+    it 'still links a user who only subscribes in another project' do
+      sign_in(user)
+      create(:subscription, subscriber: user)
+
+      get :show, params: { id: project.slug }
+
+      expect(response.body).to include(subscribe_link)
     end
   end
 

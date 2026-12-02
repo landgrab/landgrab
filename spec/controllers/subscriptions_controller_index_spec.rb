@@ -14,37 +14,100 @@ RSpec.describe SubscriptionsController do
     let(:tile) { create(:tile) }
 
     before do
+      # The seeded project (from db:setup) must not count towards the projects each example creates
+      Project.find_each { |seeded| seeded.update!(public: false) }
       sign_in(user)
     end
 
     context 'when logged out' do
       before do
         sign_out(user)
-      end
-
-      it 'redirects to login' do
-        do_get
-
-        expect(response).to redirect_to(new_user_session_path)
-      end
-    end
-
-    context 'with a subscription and a project that has prices' do
-      before do
-        subscription.update!(redeemer: user)
         create(:price, project:, amount_display: '£5 / month')
       end
 
-      it 'shows no prices, which belong to a project' do
+      it 'shows the sole public project\'s prices without a login' do
         do_get
 
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include('£5 / month')
+      end
+    end
+
+    context 'with one public project' do
+      before do
+        project.update!(public: true)
+        create(:price, project:, amount_display: '£5 / month')
+      end
+
+      it 'shows its prices directly, with no dropdown' do
+        do_get
+
+        expect(response.body).to include('£5 / month')
+        expect(response.body).not_to include('Choose a project')
+      end
+    end
+
+    context 'with several public projects' do
+      let(:other_project) { create(:project, title: 'Other Project', public: true) }
+
+      before do
+        project.update!(public: true)
+        create(:price, project:, amount_display: '£5 / month')
+        create(:price, project: other_project, amount_display: '£9 / month')
+      end
+
+      it 'offers a dropdown of them and no prices until one is chosen' do
+        get :index
+
+        expect(response.body).to include('Choose a project')
+        expect(response.body).to include(other_project.title)
         expect(response.body).not_to include('£5 / month')
       end
 
-      it 'points the user to the projects instead' do
+      it 'shows the prices of the project passed by slug' do
+        get :index, params: { project: other_project.slug }
+
+        expect(response.body).to include('£9 / month')
+        expect(response.body).not_to include('£5 / month')
+      end
+
+      it 'accepts a hashid' do
+        get :index, params: { project: other_project.hashid }
+
+        expect(response.body).to include('£9 / month')
+      end
+
+      it 'ignores a non-public project' do
+        private_project = create(:project, public: false)
+        create(:price, project: private_project, amount_display: '£1 / month')
+
+        get :index, params: { project: private_project.slug }
+
+        expect(response.body).not_to include('£1 / month')
+      end
+
+      it 'ignores an unknown project' do
+        get :index, params: { project: 'nope' }
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include('Choose a project')
+      end
+    end
+
+    context 'with subscriptions in several projects' do
+      let(:zebra) { create(:project, title: 'Zebra Project') }
+      let(:aardvark) { create(:project, title: 'Aardvark Project') }
+
+      before do
+        create(:subscription, subscriber: user, project: zebra)
+        create(:subscription, subscriber: user, project: aardvark)
+      end
+
+      it 'groups them under their projects, alphabetically' do
         do_get
 
-        expect(response.body).to include(projects_path)
+        expect(response.body).to include(project_path(zebra), project_path(aardvark))
+        expect(response.body.index('Aardvark Project')).to be < response.body.index('Zebra Project')
       end
     end
 
