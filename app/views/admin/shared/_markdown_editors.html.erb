@@ -44,6 +44,10 @@
         and inserted at the cursor. Drag a library image into the text, or use its Insert button, to add it again.
         Pasting or dropping an image file into the text, or using the editor's image button, does the same.
       </div>
+      <div class="d-none align-items-center gap-2 mb-2 text-body-secondary" role="status" data-media-library-uploading>
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        <span>Uploading image&hellip;</span>
+      </div>
       <div class="alert alert-danger d-none" role="alert" data-media-library-error></div>
       <div class="row row-cols-2 row-cols-md-4 g-2" data-media-library-tiles></div>
     </div>
@@ -63,6 +67,7 @@
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
     const tilesEl = root?.querySelector('[data-media-library-tiles]');
     const errorEl = root?.querySelector('[data-media-library-error]');
+    const uploadingEl = root?.querySelector('[data-media-library-uploading]');
     const countEl = root?.querySelector('[data-media-library-count]');
     const fileInput = root?.querySelector('input[type="file"]');
     const urlInput = root?.querySelector('[data-media-library-url]');
@@ -121,16 +126,31 @@
       return data;
     }
 
+    // Uploads can overlap (several files, paste, URL), so the spinner shows until the last one finishes
+    let uploadsInFlight = 0;
+    function setUploading(change) {
+      uploadsInFlight += change;
+      const uploading = uploadsInFlight > 0;
+      uploadingEl.classList.toggle('d-none', !uploading);
+      uploadingEl.classList.toggle('d-flex', uploading);
+      if (uploading) root.open = true; // the panel is collapsed by default, and the spinner is in it
+    }
+
     // The one way an image gets into the library: from a file or an external URL, with optional alt text
     async function addImage({ file, url, alt }) {
       const body = new FormData();
       if (file) body.append('file', file);
       if (url) body.append('url', url);
       if (alt) body.append('alt', alt);
-      const image = await request(root.dataset.uploadUrl, { method: 'POST', body });
-      addTile(image);
-      root.open = true; // show what was just added
-      return image;
+      setUploading(1);
+      try {
+        const image = await request(root.dataset.uploadUrl, { method: 'POST', body });
+        addTile(image);
+        root.open = true; // show what was just added
+        return image;
+      } finally {
+        setUploading(-1);
+      }
     }
 
     function allText() {
