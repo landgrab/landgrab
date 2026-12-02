@@ -10,7 +10,11 @@
   /* Editors start at the height given for their field and grow with their text up to this */
   .toastui-editor-defaultUI .toastui-editor-main { max-height: 75vh; }
 
-  /* A fullscreen editor fills the space it is given instead */
+  /* A fullscreen editor fills the space it is given instead: a bar with the Done button across the top,
+     then the editor and, if there is one, the library drawer */
+  .markdown-editor-fullscreen { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); row-gap: 1rem; }
+  .markdown-editor-fullscreen > [data-fullscreen-bar] { grid-column: 1 / -1; }
+  .markdown-editor-fullscreen > [data-fullscreen-drawer] { width: 22rem; }
   .markdown-editor-fullscreen .toastui-editor-defaultUI { height: 100%; }
   .markdown-editor-fullscreen .toastui-editor-defaultUI .toastui-editor-main { max-height: none; }
 </style>
@@ -76,7 +80,7 @@
     // Fullscreen covers the page with the editor (side by side with its preview) and, when there is a
     // library, a drawer of its images. The shell around the editor becomes the covering backdrop.
     const FULLSCREEN_SHELL_CLASSES = ['markdown-editor-fullscreen', 'position-fixed', 'top-0', 'start-0', 'w-100', 'h-100',
-                                      'p-3', 'd-flex', 'gap-3', 'bg-dark', 'bg-opacity-75'];
+                                      'p-3', 'bg-dark', 'bg-opacity-75'];
     const FULLSCREEN_ICONS = {
       enter: '<path d="M1.5 1h4v1h-3v3h-1zM10.5 1h4v4h-1V2h-3zM1.5 15v-4h1v3h3v1zM14.5 15h-4v-1h3v-3h1z"/>',
       exit: '<path d="M5.5 1v4h-4V4h3V1zM10.5 1v3h3v1h-4V1zM5.5 15v-4h-4v1h3v3zM10.5 15v-3h3v-1h-4v4z"/>'
@@ -85,13 +89,13 @@
     function fullscreenButton() {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'toastui-editor-toolbar-icons';
+      // Like the toolbar's own buttons (which Toast UI wraps and spaces for us), but with our own icon
+      button.className = 'toastui-editor-toolbar-icons m-0 d-inline-flex align-items-center justify-content-center text-body';
       button.style.backgroundImage = 'none';
-      button.style.margin = '7px 5px';
       button.setAttribute('aria-label', 'Fullscreen');
       button.setAttribute('aria-pressed', 'false');
       button.title = 'Fullscreen (Esc to leave)';
-      button.innerHTML = `<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">${FULLSCREEN_ICONS.enter}</svg>`;
+      button.innerHTML = `<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">${FULLSCREEN_ICONS.enter}</svg>`;
       return button;
     }
 
@@ -438,12 +442,12 @@
       const libraryContent = root?.querySelector('[data-media-library-content]');
       const libraryTileClasses = tilesEl?.className;
       let drawer = null;
+      let bar = null;
 
       function setFullscreen(on) {
         shell.classList.toggle('markdown-editor-fullscreen', on);
         FULLSCREEN_SHELL_CLASSES.forEach(name => shell.classList.toggle(name, on));
         shell.style.zIndex = on ? '1060' : '';
-        container.classList.toggle('flex-grow-1', on);
         container.classList.toggle('overflow-hidden', on);
         container.classList.toggle('bg-body', on);
         container.classList.toggle('rounded', on);
@@ -456,6 +460,26 @@
           ['role', 'aria-modal', 'aria-label'].forEach(name => shell.removeAttribute(name));
         }
 
+        if (on) {
+          bar = document.createElement('div');
+          bar.setAttribute('data-fullscreen-bar', '');
+          bar.className = 'd-flex justify-content-between align-items-center text-white';
+          const title = document.createElement('span');
+          title.className = 'fw-semibold';
+          title.textContent = document.querySelector(`label[for="${textarea.id}"]`)?.textContent.trim() || '';
+          const done = document.createElement('button');
+          done.type = 'button';
+          done.className = 'btn btn-primary';
+          done.textContent = 'Done';
+          done.title = 'Back to the form (or press Esc)';
+          done.addEventListener('click', () => setFullscreen(false));
+          bar.append(title, done);
+          shell.insertBefore(bar, container);
+        } else {
+          bar?.remove();
+          bar = null;
+        }
+
         editor.changePreviewStyle(on ? 'vertical' : 'tab');
         editor.setHeight(on ? '100%' : 'auto');
         editor.setMinHeight(on ? '0px' : minHeight); // after the height, which resets it
@@ -463,7 +487,8 @@
         if (libraryContent) {
           if (on) {
             drawer = document.createElement('div');
-            drawer.className = 'w-25 flex-shrink-0 overflow-auto bg-body rounded p-3';
+            drawer.setAttribute('data-fullscreen-drawer', '');
+            drawer.className = 'ms-3 overflow-auto bg-body rounded p-3';
             drawer.appendChild(libraryContent);
             tilesEl.className = 'row row-cols-1 g-2'; // the drawer is too narrow for the usual columns
             shell.appendChild(drawer);
