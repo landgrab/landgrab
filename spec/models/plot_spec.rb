@@ -20,6 +20,58 @@ RSpec.describe Plot do
     expect(plot.polygon.methods).to include :centroid
   end
 
+  describe 'polygon validations' do
+    it 'is invalid when the polygon is too wide' do
+      plot.polygon = 'POLYGON ((0 0, 0.006 0, 0.006 0.001, 0 0.001, 0 0))'
+
+      expect(plot).not_to be_valid
+      expect(plot.errors[:polygon]).to include('is too wide')
+    end
+
+    it 'is invalid when the polygon is too high' do
+      plot.polygon = 'POLYGON ((0 0, 0.001 0, 0.001 0.006, 0 0.006, 0 0))'
+
+      expect(plot).not_to be_valid
+      expect(plot.errors[:polygon]).to include('is too high')
+    end
+
+    it 'is invalid when the polygon overlaps another plot' do
+      neighbour = create(:plot, title: 'Neighbour')
+      other = create(:plot, polygon: 'POLYGON ((10 10, 10.001 10, 10.001 10.001, 10 10.001, 10 10))')
+
+      other.polygon = neighbour.polygon.as_text
+
+      expect(other).not_to be_valid
+      expect(other.errors[:polygon].first).to include('intersects with other plot(s) - Neighbour')
+    end
+  end
+
+  describe 'area formatting' do
+    it 'measures the area in square metres' do
+      plot.polygon = 'POLYGON ((0 0, 0.001 0, 0.001 0.001, 0 0.001, 0 0))'
+
+      expect(plot.area).to be_within(1).of(12_309.07)
+    end
+
+    it 'formats small areas in square metres' do
+      allow(plot).to receive(:area).and_return(1234.56)
+
+      expect(plot.area_formatted_unsquared).to eq '1234.6 m²'
+    end
+
+    it 'formats larger areas in square kilometres' do
+      allow(plot).to receive(:area).and_return(500_000.0)
+
+      expect(plot.area_formatted_unsquared).to eq '0.5 km²'
+    end
+
+    it 'still returns a string for areas above one square kilometre' do
+      allow(plot).to receive(:area).and_return(2_500_000.0)
+
+      expect(plot.area_formatted_unsquared).to eq '2.5 km²'
+    end
+  end
+
   describe '#viewable_by?' do
     let(:user) { create(:user) }
     let(:tile) { create(:tile, plot:) }

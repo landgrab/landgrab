@@ -35,7 +35,7 @@ class Post < ApplicationRecord
   auto_strip_attributes :title, squish: true
   auto_strip_attributes :body, :preview
 
-  W3W_REGEX = %r{/{3}([a-z]+\.[a-z]+\.[a-z]+)}
+  W3W_REGEX = %r{/{3}(#{Tile::W3W_REGEX.source.delete_prefix('\\A').delete_suffix('\\z')})}
 
   def mentioned_w3w
     body.scan(W3W_REGEX).uniq.map(&:first)
@@ -109,6 +109,8 @@ class Post < ApplicationRecord
     ids = project_ids
     Project.find(ids.first) if ids.one?
   end
+
+  private
 
   def tile_w3w_list_addresses_known
     unknown = PostAssociationSyncService.unknown_w3w_addresses(tile_w3w_list)
