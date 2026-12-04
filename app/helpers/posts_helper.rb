@@ -28,6 +28,12 @@ module PostsHelper
     string
   end
 
+  # The post's own hero image is only shown to viewers, so it is only used when `viewable`.
+  # Otherwise fall back to the hero image of the post's only project, then the site default.
+  def post_og_image_url(post, viewable:)
+    post_hero_image_url(post, viewable) || project_hero_image_url(post) || ENV.fetch('SITE_HERO_IMAGE_URL', nil)
+  end
+
   def render_post_published_state(post)
     capture do
       if post.published_at.present?
@@ -43,5 +49,24 @@ module PostsHelper
         concat(' (not scheduled)')
       end
     end
+  end
+
+  private
+
+  def post_hero_image_url(post, viewable)
+    return unless viewable && LandgrabService.attachments_enabled? && post.hero_image.attached?
+
+    polymorphic_url(post.hero_image)
+  end
+
+  def project_hero_image_url(post)
+    projects = post.associated_projects.limit(2).to_a
+    return unless projects.one?
+
+    project = projects.first
+    return if project.hero_image_placeholder?
+
+    image = project.hero_image_for_display(:web)
+    image.respond_to?(:variation) ? polymorphic_url(image) : image
   end
 end

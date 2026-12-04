@@ -3,6 +3,16 @@
 RSpec.describe SubscriptionsController do
   render_views
 
+  describe 'routing' do
+    it 'does not route GET requests, as choosing a tile changes data' do
+      expect(get: '/subscriptions/abc/choose_tile/def').not_to be_routable
+    end
+
+    it 'routes POST requests' do
+      expect(post: '/subscriptions/abc/choose_tile/def').to route_to(controller: 'subscriptions', action: 'choose_tile', id: 'abc', tile_hashid: 'def')
+    end
+  end
+
   describe 'POST subscriptions#choose_tile' do
     subject(:do_post) do
       post :choose_tile, params: { id: subscription.hashid, tile_hashid: tile.hashid }
