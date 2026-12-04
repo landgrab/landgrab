@@ -95,7 +95,7 @@ RSpec.describe User do
       user = create(:user)
       viewed = create(:post)
       create(:post)
-      PostView.create!(user:, post: viewed)
+      2.times { PostView.create!(user:, post: viewed) }
 
       expect(user.viewed_post_ids).to eq([viewed.id])
     end
