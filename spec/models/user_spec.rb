@@ -42,6 +42,7 @@ RSpec.describe User do
   end
 
   describe '#subscription_for_plot' do
+    let(:other_polygon) { 'POLYGON ((0.01 51.5, 0.011 51.5, 0.011 51.501, 0.01 51.5))' }
     let(:user) { create(:user) }
     let(:plot) { create(:plot) }
     let(:tile) { create(:tile, plot:) }
@@ -54,7 +55,7 @@ RSpec.describe User do
     end
 
     it 'ignores subscriptions in other plots and unusable ones' do
-      create(:subscription, subscriber: user, tile: create(:tile, plot: create(:plot)))
+      create(:subscription, subscriber: user, tile: create(:tile, plot: create(:plot, polygon: other_polygon)))
       create(:subscription, subscriber: user, tile:, stripe_status: 'canceled')
 
       expect(user.subscription_for_plot(plot)).to be_nil
@@ -66,19 +67,20 @@ RSpec.describe User do
   end
 
   describe '#subscription_for_project' do
+    let(:other_polygon) { 'POLYGON ((0.01 51.5, 0.011 51.5, 0.011 51.501, 0.01 51.5))' }
     let(:user) { create(:user) }
     let(:project) { create(:project) }
     let(:tile) { create(:tile, plot: create(:plot, project:)) }
 
     it 'returns the latest usable subscription in any plot of the project' do
       create(:subscription, subscriber: user, tile:, stripe_status: 'paused')
-      latest = create(:subscription, subscriber: user, tile: create(:tile, plot: create(:plot, project:)))
+      latest = create(:subscription, subscriber: user, tile: create(:tile, plot: create(:plot, project:, polygon: other_polygon)))
 
       expect(user.subscription_for_project(project)).to eq(latest)
     end
 
     it 'ignores subscriptions in other projects' do
-      create(:subscription, subscriber: user, tile: create(:tile, plot: create(:plot)))
+      create(:subscription, subscriber: user, tile: create(:tile, plot: create(:plot, polygon: other_polygon)))
 
       expect(user.subscription_for_project(project)).to be_nil
     end
