@@ -99,7 +99,7 @@ module Admin
     end
 
     def filter_by_stripe_id(subs)
-      subs = subs.where('stripe_id LIKE ?', "%#{params[:stripe_id]}%") if params[:stripe_id].present?
+      subs = subs.where('stripe_id LIKE ?', Subscription.contains_pattern(params[:stripe_id])) if params[:stripe_id].present?
       subs
     end
 

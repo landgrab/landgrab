@@ -73,4 +73,26 @@ RSpec.describe Post do
       expect(post.mentioned_tiles.map(&:id)).to contain_exactly(tile.id)
     end
   end
+
+  describe 'text search scopes' do
+    %i[title body preview].each do |field|
+      describe ".#{field}" do
+        let!(:literal) { create(:post, field => 'abc_100%_done') }
+
+        before { create(:post, field => 'abcX100Ydone') }
+
+        it 'matches case-insensitively as a substring' do
+          expect(described_class.public_send(field, 'ABC_')).to contain_exactly(literal)
+        end
+
+        it 'treats underscore and percent literally' do
+          expect(described_class.public_send(field, 'c_100%_d')).to contain_exactly(literal)
+        end
+
+        it 'does not treat a lone percent as a wildcard' do
+          expect(described_class.public_send(field, '%')).to contain_exactly(literal)
+        end
+      end
+    end
+  end
 end
