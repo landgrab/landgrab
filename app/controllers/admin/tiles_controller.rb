@@ -65,7 +65,7 @@ module Admin
     end
 
     def filter_by_w3w(tiles)
-      tiles.where('tiles.w3w LIKE ?', "%#{params[:w3w]}%")
+      tiles.where('tiles.w3w LIKE ?', Tile.contains_pattern(params[:w3w]))
     end
 
     def filter_by_subscription(tiles)

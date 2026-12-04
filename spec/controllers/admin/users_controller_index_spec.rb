@@ -147,4 +147,25 @@ RSpec.describe Admin::UsersController do
       end
     end
   end
+
+  describe 'GET index search filters' do
+    let(:admin) { create(:user, admin: true) }
+    let!(:literal) { create(:user, first_name: 'An_na', last_name: 'Per%cent', email: 'a_b%c@example.com') }
+    let!(:other) { create(:user, first_name: 'Anna', last_name: 'Percent', email: 'axbyc@example.com') }
+
+    before { sign_in(admin, scope: :user) }
+
+    {
+      first_name: '_',
+      last_name: '%',
+      email: '_b%'
+    }.each do |param, value|
+      it "matches #{param} wildcard characters literally" do
+        get(:index, params: { param => value })
+
+        expect(response.body).to include(literal.hashid)
+        expect(response.body).not_to include(other.hashid)
+      end
+    end
+  end
 end
