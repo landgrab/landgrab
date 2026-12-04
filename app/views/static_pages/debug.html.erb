@@ -1,8 +1,0 @@
-<h1><%= title 'Debug' %></h1>
-
-<% %i[register_first pay_first].each do |journey| %>
-  <h2>Progress Bar (journey = <%= journey.to_s %>)</h2>
-  <% 1.upto(5) do |step| %>
-    <%= render 'layouts/progress_bar', step: step, journey: journey %>
-  <% end %>
-<% end %>
