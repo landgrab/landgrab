@@ -120,9 +120,7 @@ class Plot < ApplicationRecord
     tiles_viewable_by(user).any?
   end
 
-  def tiles_viewable_by(user)
-    tiles.joins(:latest_subscription).merge(Subscription.viewable_by(user))
-  end
+  delegate :viewable_by, to: :tiles, prefix: true
 
   # Up to MAP_TILE_LIMIT tiles, sampling at most MAP_UNAVAILABLE_TILE_LIMIT unavailable
   # tiles and filling the rest with available ones
