@@ -72,6 +72,18 @@ RSpec.describe CheckoutController do
       end
     end
 
+    context 'when the session never gets a subscription' do
+      before do
+        cs_body[:subscription] = nil
+        stub_stripe_api(:get, 200, 'checkout/sessions/cs_test_abc123', cs_body)
+        allow(controller).to receive(:sleep)
+      end
+
+      it 'raises an error naming the Stripe session' do
+        expect { do_get }.to raise_error(/Stripe session 'cs_test_abc123' has no sub ID/)
+      end
+    end
+
     context 'when subscription is redeemed by current user' do
       before do
         subscription.update!(redeemer: user)

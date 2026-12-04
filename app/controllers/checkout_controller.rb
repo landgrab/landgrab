@@ -37,6 +37,7 @@ class CheckoutController < ApplicationController
   def success
     log_event_mixpanel('Checkout: Success')
 
+    session = nil
     subscription_id = nil
     5.times do # allow for delay in the subscription being linked to session
       session = retrieve_authorised_checkout_session
