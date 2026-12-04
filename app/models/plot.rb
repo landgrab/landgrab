@@ -133,6 +133,6 @@ class Plot < ApplicationRecord
   end
 
   def relevant_posts
-    [self, project].compact.map { |x| x.posts.published }.flatten.uniq.sort_by(&:published_at)
+    Post.published.associated_with([self, project].compact).order(published_at: :desc)
   end
 end

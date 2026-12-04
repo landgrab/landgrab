@@ -108,4 +108,41 @@ RSpec.describe Plot do
       expect(plot.hero_image_for_display).to eq 'https://placehold.co/800x400?text=North%20Field'
     end
   end
+
+  describe '#relevant_posts' do
+    let(:project) { create(:project) }
+    let(:plot) { create(:plot, project:) }
+
+    def post_for(postable, published_at: 1.day.ago)
+      create(:post, published_at:).tap { |post| create(:post_association, post:, postable:) }
+    end
+
+    it 'includes published posts on the plot and its project, newest first' do
+      on_plot = post_for(plot, published_at: 2.days.ago)
+      on_project = post_for(project, published_at: 1.day.ago)
+
+      expect(plot.relevant_posts).to eq [on_project, on_plot]
+    end
+
+    it 'excludes unpublished and future-dated posts' do
+      post_for(plot, published_at: nil)
+      post_for(project, published_at: 1.day.from_now)
+
+      expect(plot.relevant_posts).to be_empty
+    end
+
+    it 'excludes posts on other plots and tiles' do
+      post_for(create(:plot, project:))
+      post_for(create(:tile, plot:))
+
+      expect(plot.relevant_posts).to be_empty
+    end
+
+    it 'does not duplicate a post associated with both the plot and its project' do
+      post = post_for(plot)
+      create(:post_association, post:, postable: project)
+
+      expect(plot.relevant_posts).to eq [post]
+    end
+  end
 end
