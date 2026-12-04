@@ -35,7 +35,7 @@ class Post < ApplicationRecord
   auto_strip_attributes :title, squish: true
   auto_strip_attributes :body, :preview
 
-  W3W_REGEX = %r{/{3}(#{Tile::W3W_REGEX.source.delete_prefix('\\A').delete_suffix('\\z')})}
+  W3W_REGEX = %r{/{3}([a-z]+\.[a-z]+\.[a-z]+)}
 
   def mentioned_w3w
     body.scan(W3W_REGEX).uniq.map(&:first)
