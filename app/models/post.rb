@@ -28,6 +28,7 @@ class Post < ApplicationRecord
   validate :tile_w3w_list_addresses_known
 
   scope :published, ->(value = true) { value ? where('published_at IS NOT NULL AND published_at <= ?', Time.zone.now) : where('published_at IS NULL OR published_at > ?', Time.zone.now) }
+  scope :associated_with, ->(postables) { where(id: PostAssociation.where(postable: postables).select(:post_id)) }
   scope :title, ->(value) { where('posts.title ILIKE ?', contains_pattern(value)) }
   scope :body, ->(value) { where('posts.body ILIKE ?', contains_pattern(value)) }
   scope :preview, ->(value) { where('posts.preview ILIKE ?', contains_pattern(value)) }
