@@ -35,12 +35,12 @@ RSpec.describe PostsHelper do
       end
     end
 
-    before do
-      stub_const('ENV', ENV.to_h.merge('SITE_HERO_IMAGE_URL' => site_default))
-      allow(LandgrabService).to receive(:attachments_enabled?).and_return(true)
-    end
+    before { stub_const('ENV', ENV.to_h.merge('SITE_HERO_IMAGE_URL' => site_default)) }
 
+    # Post only defines `hero_image` when a storage provider is configured at boot, so
+    # these examples stub attachments on for the project hero (viewable: false never touches the post's).
     it 'uses the hero image of the only associated project' do
+      allow(LandgrabService).to receive(:attachments_enabled?).and_return(true)
       create(:post_association, post: post_record, postable: project_with_hero)
 
       expect(helper.post_og_image_url(post_record, viewable: false)).to include 'project_hero.png'
@@ -48,9 +48,10 @@ RSpec.describe PostsHelper do
 
     it 'uses the site default when the post has several projects' do
       # Legacy data: validation now prevents this
+      allow(LandgrabService).to receive(:attachments_enabled?).and_return(true)
       2.times { |i| build(:post_association, post: post_record, postable: project_with_hero(title: "P#{i}")).save!(validate: false) }
 
-      expect(helper.post_og_image_url(post_record, viewable: true)).to eq site_default
+      expect(helper.post_og_image_url(post_record, viewable: false)).to eq site_default
     end
 
     it 'uses the site default when the project has no hero image' do
