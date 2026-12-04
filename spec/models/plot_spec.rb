@@ -132,7 +132,8 @@ RSpec.describe Plot do
     end
 
     it 'excludes posts on other plots and tiles' do
-      post_for(create(:plot, project:))
+      other_polygon = 'POLYGON ((0.01 51.5, 0.011 51.5, 0.011 51.501, 0.01 51.5))'
+      post_for(create(:plot, project:, polygon: other_polygon))
       post_for(create(:tile, plot:))
 
       expect(plot.relevant_posts).to be_empty
