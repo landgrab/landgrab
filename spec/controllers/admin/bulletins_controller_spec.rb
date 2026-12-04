@@ -94,6 +94,14 @@ RSpec.describe Admin::BulletinsController do
       expect(response.body).to include('1 user</a> can view these posts')
     end
 
+    it 'asks for confirmation before sending or deleting a draft' do
+      bulletin = create(:bulletin, posts: [post_record])
+
+      get(:show, params: { id: bulletin.hashid })
+
+      expect(response.body).to include('onsubmit="return confirm(', 'Confirm this bulletin?', 'Delete this draft bulletin?')
+    end
+
     it 'links the audience size to the users who can view the posts' do
       bulletin = create(:bulletin, posts: [post_record])
 
