@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class SubscriptionsController < ApplicationController
+  include SubscriptionRedemptionGuard
+
   RESUME_FAILED_MESSAGE = "We couldn't resume your subscription. Please add a valid payment method and try again."
 
   skip_before_action :authenticate_user!, only: %i[index]
@@ -20,11 +22,7 @@ class SubscriptionsController < ApplicationController
   end
 
   def redeem_own
-    if @subscription.redeemed?
-      return redirect_to @subscription, flash: { notice: 'This subscription is already linked to your account' } if @subscription.redeemed_by?(current_user)
-
-      return redirect_to support_path, flash: { danger: 'Oh! This subscription is already connected to a different account. Have you got two accounts? Please reach out to us and we can help.' }
-    end
+    return if redirect_if_already_redeemed(@subscription)
 
     log_event_mixpanel('Subscriptions: Redeem Own Subscription')
 
@@ -80,10 +78,6 @@ class SubscriptionsController < ApplicationController
   def set_subscription
     @subscription = current_user.associated_subscriptions.find_by_hashid!(params[:id])
     scope_to_project(@subscription.project)
-  end
-
-  def subscription_params
-    params.expect(subscription: [:tile_id])
   end
 
   def resume_stripe_subscription
