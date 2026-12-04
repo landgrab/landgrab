@@ -84,6 +84,8 @@ class Post < ApplicationRecord
     Project.find(ids.first) if ids.one?
   end
 
+  private
+
   def tile_w3w_list_addresses_known
     unknown = PostAssociationSyncService.unknown_w3w_addresses(tile_w3w_list)
     return if unknown.empty?

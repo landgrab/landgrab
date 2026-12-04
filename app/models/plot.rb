@@ -6,6 +6,8 @@ class Plot < ApplicationRecord
 
   MAP_TILE_LIMIT = 200
   MAP_UNAVAILABLE_TILE_LIMIT = 99 # leaves room for 101 available tiles, so maps can say "over 100"
+  MAX_BOUNDING_BOX_DIMENSION = 0.005
+  DEFAULT_COORDS = [51.4778, -0.0014].freeze # Greenwich Observatory
 
   belongs_to :project
   has_many :tiles, dependent: :nullify
@@ -34,9 +36,6 @@ class Plot < ApplicationRecord
 
   scope :with_available_tiles, -> { left_joins(tiles: :latest_subscription).where(latest_subscription: { id: nil }) }
 
-  MAX_BOUNDING_BOX_DIMENSION = 0.005
-  DEFAULT_COORDS = [51.4778, -0.0014].freeze # Greenwich Observatory
-
   def centroid_coords
     RGeo::Cartesian::PointImpl.new(RGeo::Cartesian::Factory.new, polygon.centroid.x, polygon.centroid.y)
   end
@@ -60,10 +59,7 @@ class Plot < ApplicationRecord
     query = ActiveRecord::Base.sanitize_sql(['SELECT
       ST_Area(
         geography(
-          ST_Transform(
-            ST_GeomFromText(?, 4326),
-            4326
-          )
+          ST_GeomFromText(?, 4326)
         )
       ) AS area;
     ', polygon.as_json])
@@ -71,11 +67,12 @@ class Plot < ApplicationRecord
     ActiveRecord::Base.connection.execute(query)[0]['area'].to_f
   end
 
-  def area_formatted_unsquared
-    if area <= 100_000
-      "#{format('%.1f', area)} m"
-    elsif area <= 1_000_000
-      "#{format('%.2g', area / 1_000_000)} km"
+  def area_formatted_metric
+    square_metres = area
+    if square_metres <= 100_000
+      "#{format('%.1f', square_metres)} m²"
+    else
+      "#{format('%.2g', square_metres / 1_000_000)} km²"
     end
   end
 
@@ -89,20 +86,6 @@ class Plot < ApplicationRecord
 
   def non_subscribed_tiles
     tiles.where.missing(:latest_subscription)
-  end
-
-  def validate_bounding_box_dimensions
-    return if polygon.nil?
-
-    errors.add(:polygon, 'is too wide') if bounding_box.x_span > MAX_BOUNDING_BOX_DIMENSION
-    errors.add(:polygon, 'is too high') if bounding_box.y_span > MAX_BOUNDING_BOX_DIMENSION
-  end
-
-  def validate_overlapping_polygons
-    overlaps = overlapping_polygons
-    return if overlaps.blank?
-
-    errors.add(:polygon, "intersects with other plot(s) - #{overlaps.map(&:title).join(', ')}")
   end
 
   def overlapping_polygons
@@ -132,5 +115,21 @@ class Plot < ApplicationRecord
 
   def relevant_posts
     Post.published.associated_with([self, project].compact).order(published_at: :desc)
+  end
+
+  private
+
+  def validate_bounding_box_dimensions
+    return if polygon.nil?
+
+    errors.add(:polygon, 'is too wide') if bounding_box.x_span > MAX_BOUNDING_BOX_DIMENSION
+    errors.add(:polygon, 'is too high') if bounding_box.y_span > MAX_BOUNDING_BOX_DIMENSION
+  end
+
+  def validate_overlapping_polygons
+    overlaps = overlapping_polygons
+    return if overlaps.blank?
+
+    errors.add(:polygon, "intersects with other plot(s) - #{overlaps.map(&:title).join(', ')}")
   end
 end

@@ -32,7 +32,7 @@
           <td><%= plot.created_at.to_formatted_s(:short) %></td>
           <td><%= pluralize(plot.polygon.coordinates[0].length, 'point') %></td>
           <td><%= plot.tiles.count %></td>
-          <td>~ <%= plot.area_formatted_unsquared %><sup>2</sup></td>
+          <td>~ <%= plot.area_formatted_metric %></td>
           <td><%= render 'admin/posts/new_post_link', postable: plot %></td>
         </tr>
       <% end %>

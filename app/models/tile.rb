@@ -120,12 +120,6 @@ class Tile < ApplicationRecord
     self.northeast = "POINT(#{ne.fetch('lng')} #{ne.fetch('lat')})"
   end
 
-  def sanitize_w3w
-    return if w3w.blank?
-
-    self.w3w = w3w.downcase.delete('/').squish
-  end
-
   def viewable_by?(user)
     latest_subscription.present? && latest_subscription.viewable_by?(user)
   end
@@ -140,5 +134,13 @@ class Tile < ApplicationRecord
 
   def relevant_posts
     Post.published.associated_with([self, plot, plot&.project].compact).order(published_at: :desc)
+  end
+
+  private
+
+  def sanitize_w3w
+    return if w3w.blank?
+
+    self.w3w = w3w.downcase.delete('/').squish
   end
 end
