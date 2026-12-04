@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'layouts/_messages', type: :view do
+RSpec.describe 'layouts/_messages' do # rubocop:disable RSpec/DescribeClass
   let(:alert_classes) { Nokogiri::HTML.fragment(rendered).css('.alert').pluck('class') }
 
   {
