@@ -35,7 +35,10 @@ RSpec.describe PostsHelper do
       end
     end
 
-    before { stub_const('ENV', ENV.to_h.merge('SITE_HERO_IMAGE_URL' => site_default)) }
+    before do
+      stub_const('ENV', ENV.to_h.merge('SITE_HERO_IMAGE_URL' => site_default))
+      allow(LandgrabService).to receive(:attachments_enabled?).and_return(true)
+    end
 
     it 'uses the hero image of the only associated project' do
       create(:post_association, post: post_record, postable: project_with_hero)
