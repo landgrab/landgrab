@@ -67,7 +67,7 @@ class Plot < ApplicationRecord
     ActiveRecord::Base.connection.execute(query)[0]['area'].to_f
   end
 
-  def area_formatted_unsquared
+  def area_formatted_metric
     square_metres = area
     if square_metres <= 100_000
       "#{format('%.1f', square_metres)} m²"

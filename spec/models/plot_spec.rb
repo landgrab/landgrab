@@ -56,19 +56,19 @@ RSpec.describe Plot do
     it 'formats small areas in square metres' do
       allow(plot).to receive(:area).and_return(1234.56)
 
-      expect(plot.area_formatted_unsquared).to eq '1234.6 m²'
+      expect(plot.area_formatted_metric).to eq '1234.6 m²'
     end
 
     it 'formats larger areas in square kilometres' do
       allow(plot).to receive(:area).and_return(500_000.0)
 
-      expect(plot.area_formatted_unsquared).to eq '0.5 km²'
+      expect(plot.area_formatted_metric).to eq '0.5 km²'
     end
 
     it 'still returns a string for areas above one square kilometre' do
       allow(plot).to receive(:area).and_return(2_500_000.0)
 
-      expect(plot.area_formatted_unsquared).to eq '2.5 km²'
+      expect(plot.area_formatted_metric).to eq '2.5 km²'
     end
   end
 
