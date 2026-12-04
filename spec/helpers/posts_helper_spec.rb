@@ -24,4 +24,55 @@ RSpec.describe PostsHelper do
       end
     end
   end
+
+  describe '#post_og_image_url' do
+    let(:post_record) { create(:post) }
+    let(:site_default) { 'https://example.com/site.png' }
+
+    def project_with_hero(title: 'Test Project')
+      create(:project, title:).tap do |project|
+        project.hero_image.attach(io: Rails.root.join('spec/fixtures/files/images/pixel.png').open, filename: 'project_hero.png', content_type: 'image/png')
+      end
+    end
+
+    before { stub_const('ENV', ENV.to_h.merge('SITE_HERO_IMAGE_URL' => site_default)) }
+
+    it 'uses the hero image of the only associated project' do
+      create(:post_association, post: post_record, postable: project_with_hero)
+
+      expect(helper.post_og_image_url(post_record, viewable: false)).to include 'project_hero.png'
+    end
+
+    it 'uses the site default when the post has several projects' do
+      # Legacy data: validation now prevents this
+      2.times { |i| build(:post_association, post: post_record, postable: project_with_hero(title: "P#{i}")).save!(validate: false) }
+
+      expect(helper.post_og_image_url(post_record, viewable: true)).to eq site_default
+    end
+
+    it 'uses the site default when the project has no hero image' do
+      create(:post_association, post: post_record, postable: create(:project, hero_image_url: nil))
+
+      expect(helper.post_og_image_url(post_record, viewable: true)).to eq site_default
+    end
+
+    it 'uses the site default when the post has no project' do
+      expect(helper.post_og_image_url(post_record, viewable: true)).to eq site_default
+    end
+
+    context 'when the post has a hero image', if: LandgrabService.attachments_enabled? do
+      before do
+        post_record.hero_image.attach(io: Rails.root.join('spec/fixtures/files/images/pixel.png').open, filename: 'pixel.png', content_type: 'image/png')
+        create(:post_association, post: post_record, postable: project_with_hero)
+      end
+
+      it 'uses it for viewers' do
+        expect(helper.post_og_image_url(post_record, viewable: true)).to include 'pixel.png'
+      end
+
+      it 'does not expose it to non-viewers' do
+        expect(helper.post_og_image_url(post_record, viewable: false)).to include 'project_hero.png'
+      end
+    end
+  end
 end
