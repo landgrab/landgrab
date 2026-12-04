@@ -55,6 +55,21 @@ RSpec.describe TilesController do
       end
     end
 
+    context 'when the user has a redeemed subscription without a tile' do
+      let(:tile) { create(:tile, plot: create(:plot, project:)) }
+      let(:unchosen) { create(:subscription, subscriber: user, redeemer: user, project:) }
+
+      before { unchosen }
+
+      it 'offers a button that posts to choose the tile, not a plain link' do
+        do_get
+
+        path = choose_tile_subscription_path(unchosen, tile_hashid: tile.hashid)
+        expect(response.body).to include(%(<form class="d-inline" method="post" action="#{path}">))
+        expect(response.body).not_to include(%(href="#{path}"))
+      end
+    end
+
     context 'with a tile subscribed by current user' do
       before do
         subscription.update!(tile:)

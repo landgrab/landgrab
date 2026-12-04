@@ -108,8 +108,8 @@
     <%= link_to 'Preview', preview_admin_bulletin_path(@bulletin), class: 'btn btn-outline-secondary', target: '_blank', rel: 'noopener' %>
     <%= button_to 'Send test to me', send_test_admin_bulletin_path(@bulletin), class: 'btn btn-outline-secondary' %>
     <%= button_to 'Confirm and send', confirm_admin_bulletin_path(@bulletin), class: 'btn btn-primary',
-                  form: { data: { turbo_confirm: 'Confirm this bulletin? The emails are queued straight away and this cannot be undone.' } } %>
+                  form: { onsubmit: "return confirm('Confirm this bulletin? The emails are queued straight away and this cannot be undone.')" } %>
     <%= button_to 'Delete draft', admin_bulletin_path(@bulletin), method: :delete, class: 'btn btn-outline-danger',
-                  form: { data: { turbo_confirm: 'Delete this draft bulletin?' } } %>
+                  form: { onsubmit: "return confirm('Delete this draft bulletin?')" } %>
   </div>
 <% end %>
