@@ -69,9 +69,7 @@ class Project < ApplicationRecord
   end
 
   def tiles_viewable_by(user)
-    Tile.joins(:latest_subscription, :plot)
-        .where(plots: { project_id: id })
-        .merge(Subscription.viewable_by(user))
+    Tile.joins(:plot).where(plots: { project_id: id }).viewable_by(user)
   end
 
   def relevant_posts

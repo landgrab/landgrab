@@ -96,6 +96,14 @@ RSpec.describe PostsController do
         expect(response.body).to include(post.body)
       end
 
+      it 'renders accessible copy-link feedback without a blocking alert' do
+        do_get
+
+        expect(response.body).to include('data-clipboard-text')
+        expect(response.body).to include('aria-live="polite"')
+        expect(response.body).not_to include('alert(')
+      end
+
       it 'creates a post view and renders a link to share access' do
         expect { do_get }.to change(PostView, :count).by(1)
 
@@ -107,6 +115,18 @@ RSpec.describe PostsController do
         do_get
 
         expect(response.body).to include(tile.w3w)
+      end
+
+      it 'renders a Bootstrap collapse toggle for the share link explanation' do
+        do_get
+
+        expect(response.body).to include('data-bs-target="#shared-access-link-long"')
+      end
+
+      it 'does not use a javascript: href for the share link explanation' do
+        do_get
+
+        expect(response.body).not_to include('showSharedAccessLinkDetails')
       end
     end
   end

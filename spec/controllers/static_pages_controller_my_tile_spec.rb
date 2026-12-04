@@ -26,11 +26,48 @@ RSpec.describe StaticPagesController do
       end
     end
 
-    context 'with no tile' do
+    context 'with no subscriptions' do
       it 'redirects to homepage' do
         do_get
 
         expect(response).to redirect_to(root_path)
+        expect(flash[:alert]).to eq("You don't have a subscription yet")
+      end
+    end
+
+    context 'with only inactive subscriptions' do
+      before { create(:subscription, subscriber: user, tile:, stripe_status: :canceled) }
+
+      it 'redirects to subscriptions' do
+        do_get
+
+        expect(response).to redirect_to(subscriptions_path)
+        expect(flash[:alert]).to eq('Your subscription is not active')
+      end
+    end
+
+    context 'with an active subscription but no tile chosen' do
+      before { subscription }
+
+      it 'redirects to subscriptions' do
+        do_get
+
+        expect(response).to redirect_to(subscriptions_path)
+        expect(flash[:alert]).to eq("You're subscribed, but haven't chosen a tile yet!")
+      end
+    end
+
+    context 'with several active tile subscriptions' do
+      before do
+        subscription.update!(tile:)
+        create(:subscription, subscriber: user, tile: create(:tile))
+      end
+
+      it 'redirects to subscriptions' do
+        do_get
+
+        expect(response).to redirect_to(subscriptions_path)
+        expect(flash[:notice]).to eq("You've got multiple active tile subscriptions; choose one to view below.")
       end
     end
 

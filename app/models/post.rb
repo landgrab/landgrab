@@ -29,9 +29,9 @@ class Post < ApplicationRecord
 
   scope :published, ->(value = true) { value ? where('published_at IS NOT NULL AND published_at <= ?', Time.zone.now) : where('published_at IS NULL OR published_at > ?', Time.zone.now) }
   scope :associated_with, ->(postables) { where(id: PostAssociation.where(postable: postables).select(:post_id)) }
-  scope :title, ->(value) { where('posts.title ILIKE ?', "%#{value}%") }
-  scope :body, ->(value) { where('posts.body ILIKE ?', "%#{value}%") }
-  scope :preview, ->(value) { where('posts.preview ILIKE ?', "%#{value}%") }
+  scope :title, ->(value) { where('posts.title ILIKE ?', contains_pattern(value)) }
+  scope :body, ->(value) { where('posts.body ILIKE ?', contains_pattern(value)) }
+  scope :preview, ->(value) { where('posts.preview ILIKE ?', contains_pattern(value)) }
 
   auto_strip_attributes :title, squish: true
   auto_strip_attributes :body, :preview
@@ -62,37 +62,10 @@ class Post < ApplicationRecord
     User.joins(:post_views).where(post_views: { post_id: id }).distinct
   end
 
-  # Viewable if user has subscribed to any associated tile
+  # Whether the user is one of the post's viewers: a single existence query against the same
+  # SQL that defines #viewers, so the rules live in one place (see PostViewersService)
   def viewable_by?(user)
-    # Handle association types separately to optimise N+1 queries
-    viewable_by_via_tile?(user) ||
-      viewable_by_via_plot?(user) ||
-      viewable_by_via_project?(user) ||
-      viewable_by_via_team?(user)
-  end
-
-  def viewable_by_via_tile?(user)
-    post_associations.where(postable_type: 'Tile')
-                     .includes(postable: :latest_subscription)
-                     .any? { |a| a.postable.viewable_by?(user) }
-  end
-
-  def viewable_by_via_plot?(user)
-    post_associations.where(postable_type: 'Plot')
-                     .includes(postable: { tiles: :latest_subscription })
-                     .any? { |a| a.postable.viewable_by?(user) }
-  end
-
-  def viewable_by_via_project?(user)
-    post_associations.where(postable_type: 'Project')
-                     .any? { |a| a.postable.viewable_by?(user) }
-  end
-
-  def viewable_by_via_team?(user)
-    return false if user.team_id.nil?
-
-    post_associations.where(postable_type: 'Team', postable_id: user.team_id)
-                     .any?
+    viewers.exists?(id: user.id)
   end
 
   # Ids of the projects this post is attached to, directly or via its plots and tiles (teams are ignored)

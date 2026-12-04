@@ -39,6 +39,15 @@ RSpec.describe SubscriptionsController do
 
         expect(response.body).to include('Recipient name')
       end
+
+      it 'renders accessible copy-to-clipboard feedback without a blocking alert' do
+        create(:redemption_invite, subscription:)
+        do_get
+
+        expect(response.body).to include('data-clipboard-text')
+        expect(response.body).to include('aria-live="polite"')
+        expect(response.body).not_to include('alert(')
+      end
     end
 
     context 'with a non-linked subscription' do

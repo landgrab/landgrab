@@ -1,0 +1,36 @@
+<%# Shared click handler for [data-clipboard-text] triggers; safe to render many times. %>
+<script>
+  if (!window.landgrabClipboard) {
+    window.landgrabClipboard = true;
+    document.addEventListener('click', function(event) {
+      const trigger = event.target.closest('[data-clipboard-text]');
+      if (!trigger) return;
+      event.preventDefault();
+
+      const status = document.getElementById(trigger.dataset.clipboardStatus);
+      const input = document.getElementById(trigger.dataset.clipboardInput);
+      const label = trigger.querySelector('[data-clipboard-label]');
+      const tick = trigger.querySelector('[data-clipboard-tick]');
+      const originalLabel = label && label.textContent;
+      const originalSrc = tick && tick.src;
+      const announce = function(message, resetAfter) {
+        status.textContent = message;
+        window.setTimeout(function() { status.textContent = ''; }, resetAfter);
+      };
+
+      const copy = navigator.clipboard ? navigator.clipboard.writeText(trigger.dataset.clipboardText) : Promise.reject();
+      copy.then(function() {
+        if (label) label.textContent = 'Copied!';
+        if (tick) tick.src = tick.dataset.clipboardTickSrc;
+        announce('Copied to clipboard.', 2000);
+        window.setTimeout(function() {
+          if (label) label.textContent = originalLabel;
+          if (tick) tick.src = originalSrc;
+        }, 2000);
+      }, function() {
+        if (input) { input.focus(); input.select(); }
+        announce("Couldn't copy - select the text and copy manually.", 5000);
+      });
+    });
+  }
+</script>

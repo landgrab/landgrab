@@ -1,5 +1,5 @@
 <% height ||= '150px' %>
-<%= image_tag record.public_send(:"#{name}_for_display", :thumb), height:, class: 'rounded' %>
+<%= image_tag record.public_send(:"#{name}_for_display", :thumb), alt: "#{record.title} #{name.to_s.humanize.downcase}", height:, class: 'rounded' %>
 <% if record.public_send(:"#{name}_placeholder?") %>
   <span class="badge text-bg-warning ms-2">Placeholder</span>
 <% end %>

@@ -16,4 +16,13 @@ RSpec.describe Admin::ProjectsController do
       expect(link['href']).to eq new_admin_post_path(postable_type: 'Project', postable_id: project.hashid)
     end
   end
+
+  describe 'GET show image alt text' do
+    it 'describes the hero image and logo previews with the project title' do
+      get :show, params: { id: project.hashid }
+
+      alts = response.parsed_body.css('img').pluck('alt')
+      expect(alts).to include("#{project.title} hero image", "#{project.title} logo")
+    end
+  end
 end

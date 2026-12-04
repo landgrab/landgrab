@@ -19,6 +19,8 @@ class Tile < ApplicationRecord
 
   scope :available, -> { where.missing(:latest_subscription) }
   scope :unavailable, -> { joins(:latest_subscription) } # TODO: where latest_subscription is active?
+  # Tiles whose latest subscription the user may view (see Subscription.viewable_by)
+  scope :viewable_by, ->(user) { unavailable.merge(Subscription.viewable_by(user)) }
   # Up to `limit` tiles picked at random by the database, with their latest subscriptions
   scope :random_sample, ->(limit) { preload(:latest_subscription).reorder(Arel.sql('RANDOM()')).limit(limit) }
 

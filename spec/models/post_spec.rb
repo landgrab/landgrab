@@ -63,6 +63,76 @@ RSpec.describe Post do
     end
   end
 
+  describe '#viewable_by?' do
+    let(:post) { create(:post) }
+    let(:project) { create(:project) }
+    let(:plot) { create(:plot, project:) }
+    let(:tile) { create(:tile, plot:) }
+    let(:subscriber) { create(:user) }
+    let(:redeemer) { create(:user) }
+    let(:stranger) { create(:user) }
+
+    def subscribe(status: 'active')
+      create(:subscription, tile:, subscriber:, redeemer:, stripe_status: status)
+    end
+
+    %w[tile plot project].each do |level|
+      context "when associated with the #{level}" do
+        before do
+          subscribe
+          post.post_associations.create!(postable: send(level))
+        end
+
+        it 'is viewable by the subscriber and the redeemer, but not a stranger' do
+          expect([subscriber, redeemer, stranger].map { |u| post.viewable_by?(u) }).to eq([true, true, false])
+        end
+      end
+    end
+
+    it 'is viewable by a member of an associated team only' do
+      team = create(:team)
+      member = create(:user, team:)
+      post.post_associations.create!(postable: team)
+
+      expect([member, stranger].map { |u| post.viewable_by?(u) }).to eq([true, false])
+    end
+
+    it 'is not viewable through a different team' do
+      post.post_associations.create!(postable: create(:team))
+
+      expect(post).not_to be_viewable_by(create(:user, team: create(:team)))
+    end
+
+    %w[active trialing past_due].each do |status|
+      it "is viewable through a #{status} subscription" do
+        subscribe(status:)
+        post.post_associations.create!(postable: tile)
+
+        expect(post).to be_viewable_by(subscriber)
+      end
+    end
+
+    %w[canceled paused unpaid incomplete incomplete_expired].each do |status|
+      it "is not viewable through a #{status} subscription" do
+        subscribe(status:)
+        post.post_associations.create!(postable: tile)
+
+        expect(post).not_to be_viewable_by(subscriber)
+      end
+    end
+
+    it 'is not viewable when it has no associations' do
+      expect(post).not_to be_viewable_by(stranger)
+    end
+
+    it 'agrees with the viewers of the post' do
+      subscribe
+      post.post_associations.create!(postable: plot)
+
+      expect(User.all.select { |u| post.viewable_by?(u) }).to match_array(post.viewers)
+    end
+  end
+
   describe '#mentioned_tiles' do
     let(:tile) { create(:tile) }
     let(:body) { "Tile is ///#{tile.w3w} thanks" }
@@ -71,6 +141,28 @@ RSpec.describe Post do
 
     it 'extracts tiles from w3w strings in body' do
       expect(post.mentioned_tiles.map(&:id)).to contain_exactly(tile.id)
+    end
+  end
+
+  describe 'text search scopes' do
+    %i[title body preview].each do |field|
+      describe ".#{field}" do
+        let!(:literal) { create(:post, field => 'abc_100%_done') }
+
+        before { create(:post, field => 'abcX100Ydone') }
+
+        it 'matches case-insensitively as a substring' do
+          expect(described_class.public_send(field, 'ABC_')).to contain_exactly(literal)
+        end
+
+        it 'treats underscore and percent literally' do
+          expect(described_class.public_send(field, 'c_100%_d')).to contain_exactly(literal)
+        end
+
+        it 'does not treat a lone percent as a wildcard' do
+          expect(described_class.public_send(field, '%')).to contain_exactly(literal)
+        end
+      end
     end
   end
 end

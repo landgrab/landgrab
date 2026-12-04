@@ -18,7 +18,7 @@
         <div class="d-flex align-items-center">
           <% if LandgrabService.attachments_enabled? && post.hero_image.attached? %>
             <div class="flex-shrink-0">
-              <%= image_tag post.hero_image.variant(:thumb), class: 'rounded', height: '100px', width: '100px' %>
+              <%= image_tag post.hero_image.variant(:thumb), alt: post.title, class: 'rounded', height: '100px', width: '100px' %>
             </div>
           <% end %>
           <div class="flex-grow-1 ms-3">

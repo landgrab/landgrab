@@ -72,13 +72,13 @@ module Admin
     end
 
     def filter_by_name(users)
-      users = users.where('users.first_name ILIKE ?', "%#{params[:first_name]}%") if params[:first_name].present?
-      users = users.where('users.last_name ILIKE ?', "%#{params[:last_name]}%") if params[:last_name].present?
+      users = users.where('users.first_name ILIKE ?', User.contains_pattern(params[:first_name])) if params[:first_name].present?
+      users = users.where('users.last_name ILIKE ?', User.contains_pattern(params[:last_name])) if params[:last_name].present?
       users
     end
 
     def filter_by_email(users)
-      users = users.where('users.email ILIKE ?', "%#{params[:email]}%") if params[:email].present?
+      users = users.where('users.email ILIKE ?', User.contains_pattern(params[:email])) if params[:email].present?
       users
     end
 
