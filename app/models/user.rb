@@ -46,7 +46,7 @@ class User < ApplicationRecord
   end
 
   def display_name
-    first_name || email.split('@').first
+    first_name.presence || email.split('@').first
   end
 
   def subscription_for_project(project)
@@ -54,13 +54,9 @@ class User < ApplicationRecord
   end
 
   def subscriptions_for_project(project)
-    return [] if project.nil?
+    return Subscription.none if project.nil?
 
-    associated_subscriptions
-      .joins(:tile).includes(tile: :plot)
-      .where(tiles: { plot_id: project.plots.ids })
-      .order(id: :desc)
-      .select(&:usable_stripe_status?)
+    usable_subscriptions_in_plots(project.plots.ids)
   end
 
   def subscription_for_plot(plot)
@@ -68,13 +64,9 @@ class User < ApplicationRecord
   end
 
   def subscriptions_for_plot(plot)
-    return [] if plot.nil?
+    return Subscription.none if plot.nil?
 
-    associated_subscriptions
-      .joins(:tile).includes(tile: :plot)
-      .where(tiles: { plot_id: plot.id })
-      .order(id: :desc)
-      .select(&:usable_stripe_status?)
+    usable_subscriptions_in_plots(plot.id)
   end
 
   def associated_subscriptions
@@ -104,10 +96,18 @@ class User < ApplicationRecord
   end
 
   def viewed_post_ids
-    post_views&.distinct(:post_id)&.pluck(:post_id)
+    post_views.distinct.pluck(:post_id)
   end
 
   private
+
+  def usable_subscriptions_in_plots(plot_ids)
+    associated_subscriptions
+      .usable
+      .joins(:tile).includes(tile: :plot)
+      .where(tiles: { plot_id: plot_ids })
+      .order(id: :desc)
+  end
 
   def generate_referral_token
     loop do

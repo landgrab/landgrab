@@ -27,6 +27,84 @@ RSpec.describe User do
     end
   end
 
+  describe '#display_name' do
+    it 'uses the first name when present' do
+      expect(build(:user, first_name: 'Freya').display_name).to eq('Freya')
+    end
+
+    it 'falls back to the email local part when the first name is blank' do
+      expect(build(:user, first_name: '', email: 'freya.t@example.com').display_name).to eq('freya.t')
+    end
+
+    it 'falls back to the email local part when the first name is nil' do
+      expect(build(:user, first_name: nil, email: 'freya.t@example.com').display_name).to eq('freya.t')
+    end
+  end
+
+  describe '#subscription_for_plot' do
+    let(:other_polygon) { 'POLYGON ((0.01 51.5, 0.011 51.5, 0.011 51.501, 0.01 51.5))' }
+    let(:user) { create(:user) }
+    let(:plot) { create(:plot) }
+    let(:tile) { create(:tile, plot:) }
+
+    it 'returns the latest usable subscription in the plot, whether subscribed or redeemed' do
+      create(:subscription, subscriber: user, tile:, stripe_status: 'canceled')
+      latest = create(:subscription, redeemer: user, tile: create(:tile, plot:))
+
+      expect(user.subscription_for_plot(plot)).to eq(latest)
+    end
+
+    it 'ignores subscriptions in other plots and unusable ones' do
+      create(:subscription, subscriber: user, tile: create(:tile, plot: create(:plot, polygon: other_polygon)))
+      create(:subscription, subscriber: user, tile:, stripe_status: 'canceled')
+
+      expect(user.subscription_for_plot(plot)).to be_nil
+    end
+
+    it 'returns nil without a plot' do
+      expect(user.subscription_for_plot(nil)).to be_nil
+    end
+  end
+
+  describe '#subscription_for_project' do
+    let(:other_polygon) { 'POLYGON ((0.01 51.5, 0.011 51.5, 0.011 51.501, 0.01 51.5))' }
+    let(:user) { create(:user) }
+    let(:project) { create(:project) }
+    let(:tile) { create(:tile, plot: create(:plot, project:)) }
+
+    it 'returns the latest usable subscription in any plot of the project' do
+      create(:subscription, subscriber: user, tile:, stripe_status: 'paused')
+      latest = create(:subscription, subscriber: user, tile: create(:tile, plot: create(:plot, project:, polygon: other_polygon)))
+
+      expect(user.subscription_for_project(project)).to eq(latest)
+    end
+
+    it 'ignores subscriptions in other projects' do
+      create(:subscription, subscriber: user, tile: create(:tile, plot: create(:plot, polygon: other_polygon)))
+
+      expect(user.subscription_for_project(project)).to be_nil
+    end
+
+    it 'returns nil without a project' do
+      expect(user.subscription_for_project(nil)).to be_nil
+    end
+  end
+
+  describe '#viewed_post_ids' do
+    it 'returns the distinct ids of posts the user has viewed' do
+      user = create(:user)
+      viewed = create(:post)
+      create(:post)
+      2.times { PostView.create!(user:, post: viewed) }
+
+      expect(user.viewed_post_ids).to eq([viewed.id])
+    end
+
+    it 'is empty when nothing has been viewed' do
+      expect(create(:user).viewed_post_ids).to eq([])
+    end
+  end
+
   describe '#generate_referral_token' do
     it 'assigns a referral token on create' do
       user = create(:user)
