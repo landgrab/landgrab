@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class RedemptionInvitesController < ApplicationController
+  include SubscriptionRedemptionGuard
+
   skip_before_action :authenticate_user!, only: %i[redeem]
   before_action :set_redemption_invite, only: %i[update redeem]
 
@@ -58,11 +60,7 @@ class RedemptionInvitesController < ApplicationController
                          flash: { danger: "That link doesn't look quite right; please contact us." }
     end
 
-    if @subscription.redeemed?
-      return redirect_to @subscription, flash: { notice: 'This subscription is already linked to your account' } if @subscription.redeemed_by?(current_user)
-
-      return redirect_to support_path, flash: { danger: 'Oh! This subscription is already connected to a different account. Have you got two accounts? Please reach out to us and we can help.' }
-    end
+    return if redirect_if_already_redeemed(@subscription)
 
     return redirect_to @subscription, flash: { notice: 'This link is for sharing, not for clicking yourself!' } if @subscription.subscribed_by?(current_user)
 
