@@ -42,21 +42,11 @@
         <h2 class="mt-3">
           Share This
         </h2>
-        <script>
-          function showSharedAccessLinkDetails() {
-            var short = document.getElementById('shared-access-link-short');
-            var long = document.getElementById('shared-access-link-long');
-            short.style.display = "none";
-            long.style.display = "inline";
-          }
-        </script>
         <p>
           Share a personal link to let anyone read this;
-          <span id="shared-access-link-short">
-            <%= link_to '?', "javascript:showSharedAccessLinkDetails();" %>
-          </span>
+          <button type="button" class="btn btn-link p-0 align-baseline" data-bs-toggle="collapse" data-bs-target="#shared-access-link-long" aria-expanded="false" aria-controls="shared-access-link-long">?</button>
         </p>
-        <p id="shared-access-link-long" style="display: none;">
+        <p id="shared-access-link-long" class="collapse">
           Your link provides access to the post without
           the visitor needing to login or subscribe.
           We'll show them your first name when they read the post,
