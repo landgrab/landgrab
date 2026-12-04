@@ -62,7 +62,7 @@ module Admin
       unknown = PostAssociationSyncService.unknown_w3w_addresses(w3w_list)
       if unknown.any?
         return redirect_to bulk_association_edit_admin_post_path(@post, plot: params[:plot].presence),
-                           flash: { error: PostAssociationSyncService.unknown_w3w_message(unknown) }
+                           flash: { danger: PostAssociationSyncService.unknown_w3w_message(unknown) }
       end
 
       Post.transaction { PostAssociationSyncService.call(@post, tile_w3w_list: w3w_list) }
@@ -70,7 +70,7 @@ module Admin
       redirect_to admin_post_path(@post), flash: { success: 'Associations updated.' }
     rescue ActiveRecord::RecordInvalid => e
       redirect_to bulk_association_edit_admin_post_path(@post, plot: params[:plot].presence),
-                  flash: { error: e.record.errors.full_messages.to_sentence }
+                  flash: { danger: e.record.errors.full_messages.to_sentence }
     end
 
     helper_method :selected_associations

@@ -69,7 +69,7 @@ RSpec.describe Admin::PostsController do
         post :bulk_association_update, params: params
 
         expect(response).to redirect_to(bulk_association_edit_admin_post_path(post_record, plot: 'abc'))
-        expect(flash[:error]).to include('no.such.place')
+        expect(flash[:danger]).to include('no.such.place')
       end
     end
   end

@@ -65,7 +65,7 @@ module Admin
                     notice: "Bulletin confirmed. #{helpers.pluralize(@bulletin.deliveries.count, 'email')} queued for sending."
       else
         redirect_to admin_bulletin_path(@bulletin),
-                    flash: { error: "Not confirmed: #{@bulletin.errors.full_messages.to_sentence}" }
+                    flash: { danger: "Not confirmed: #{@bulletin.errors.full_messages.to_sentence}" }
       end
     end
 
@@ -80,14 +80,14 @@ module Admin
     def require_draft
       return unless @bulletin.confirmed?
 
-      redirect_to admin_bulletin_path(@bulletin), flash: { error: 'A confirmed bulletin cannot be changed.' }
+      redirect_to admin_bulletin_path(@bulletin), flash: { danger: 'A confirmed bulletin cannot be changed.' }
     end
 
     def require_simple_content
       problems = @bulletin.content_problems
       return if problems.empty?
 
-      redirect_to admin_bulletin_path(@bulletin), flash: { error: problems.join(' ') }
+      redirect_to admin_bulletin_path(@bulletin), flash: { danger: problems.join(' ') }
     end
 
     # Posts are swapped in the same transaction as the other fields, so an invalid bulletin changes nothing

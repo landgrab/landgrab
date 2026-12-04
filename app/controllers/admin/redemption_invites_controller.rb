@@ -22,7 +22,7 @@ module Admin
         redirect_to admin_subscription_path(@redemption_invite.subscription), notice: 'Invite was successfully created.'
       else
         redirect_to admin_subscription_path(@redemption_invite.subscription),
-                    alert: "Failed: #{@redemption_invite.errors.full_messages.join(', ')}"
+                    danger: "Failed: #{@redemption_invite.errors.full_messages.join(', ')}"
       end
     end
 

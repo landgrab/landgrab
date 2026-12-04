@@ -136,7 +136,7 @@ RSpec.describe Admin::BulletinsController do
       get(:preview, params: { id: bulletin.hashid })
 
       expect(response).to redirect_to(admin_bulletin_path(bulletin))
-      expect(flash[:error]).to include('a table')
+      expect(flash[:danger]).to include('a table')
     end
   end
 
@@ -169,7 +169,7 @@ RSpec.describe Admin::BulletinsController do
       post(:confirm, params: { id: bulletin.hashid })
 
       expect(bulletin.reload).not_to be_confirmed
-      expect(flash[:error]).to include('is not published yet')
+      expect(flash[:danger]).to include('is not published yet')
     end
 
     it 'cannot confirm twice' do
