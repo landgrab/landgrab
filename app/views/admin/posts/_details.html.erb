@@ -26,7 +26,7 @@
       <td>
         <% if LandgrabService.attachments_enabled? %>
           <% if post.hero_image.attached? %>
-            <%= image_tag post.hero_image, height: '250px', class: 'rounded' %>
+            <%= image_tag post.hero_image, alt: post.title, height: '250px', class: 'rounded' %>
           <% else %>
             <p>None</p>
           <% end %>
@@ -41,7 +41,7 @@
       <td>
         <% if LandgrabService.attachments_enabled? %>
           <% if post.images.each do |image| %>
-            <%= image_tag image, height: '100px', class: 'rounded' %>
+            <%= image_tag image, alt: image.filename.to_s, height: '100px', class: 'rounded' %>
           <% end.empty? %>
             <p>None</p>
           <% end %>

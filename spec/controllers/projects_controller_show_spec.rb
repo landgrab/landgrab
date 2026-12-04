@@ -223,4 +223,21 @@ RSpec.describe ProjectsController do
       end
     end
   end
+
+  describe 'GET projects#show image alt text' do
+    let(:project) { create(:project, title: 'Wild Meadow') }
+
+    it 'describes the hero image and logo with the project title' do
+      get :show, params: { id: project.slug }
+
+      alts = response.parsed_body.css('img').pluck('alt')
+      expect(alts).to include('Wild Meadow', 'Wild Meadow logo')
+    end
+
+    it 'leaves no image without alt text' do
+      get :show, params: { id: project.slug }
+
+      expect(response.parsed_body.css('img:not([alt])')).to be_empty
+    end
+  end
 end

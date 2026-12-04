@@ -70,4 +70,12 @@ RSpec.describe TeamsController do
       expect(response.body).not_to include('tile-legend')
     end
   end
+
+  describe 'GET teams#show image alt text' do
+    it 'describes the logo with the team title' do
+      get :show, params: { id: team.slug }
+
+      expect(response.parsed_body.css('img').pluck('alt')).to include('Acme logo')
+    end
+  end
 end
