@@ -18,13 +18,13 @@ class ProjectsController < ApplicationController
 
   def explore
     log_event_mixpanel('Projects: Explore', { authed: user_signed_in?, project: @project.hashid })
-    @plot = @project.plots.with_available_tiles.sample
+    @plot = @project.plots.with_available_tiles.reorder(Arel.sql('RANDOM()')).first
 
     return redirect_to project_path(@project), flash: { danger: 'There are no available tiles to explore in this project' } if @plot.nil?
 
-    @available_limit = 200
-    @available_tiles = @plot.tiles.available.includes(:latest_subscription).sample(@available_limit)
-    @unavailable_tiles = @plot.tiles.unavailable.includes(:latest_subscription).distinct.sample(250 - @available_tiles.size)
+    @available_limit = Plot::MAP_TILE_LIMIT
+    @available_tiles = @plot.tiles.available.random_sample(@available_limit).to_a
+    @unavailable_tiles = @plot.tiles.unavailable.random_sample(Plot::MAP_UNAVAILABLE_TILE_LIMIT).to_a
   end
 
   def welcome
