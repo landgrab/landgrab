@@ -1,7 +1,8 @@
 <%# Flash keys: notice/alert are Devise's (shown as success/warning); success/danger/warning/info are Bootstrap alert styles. %>
+<% devise_styles = { 'notice' => 'success', 'alert' => 'warning' } %>
 <% flash.each do |key, value|
   next if key == 'a' # analytics handled separately
-  alert_class = { 'notice' => 'success', 'alert' => 'warning' }.fetch(key.to_s, key.to_s)
+  alert_class = devise_styles.fetch(key.to_s, key.to_s)
   %>
   <div class="alert alert-<%= alert_class %> m-3" role="alert">
     <%= value %>
