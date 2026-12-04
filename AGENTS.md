@@ -26,6 +26,7 @@ This file provides guidance to AI agents (Claude, Copilot etc) when working with
 - Do not write test-specific code in production code.
 - Styling: Use standard Bootstrap 5 classes and components (utilities, grid, cards, buttons etc.) wherever possible. Only write custom CSS when Bootstrap genuinely can't achieve the result, and keep it minimal.
 - **No Turbo or rails-ujs:** the layout loads neither, so `link_to ..., method:` and `data-turbo-*` attributes (e.g. `turbo_confirm`) do nothing. Use `button_to` for non-GET actions and an `onsubmit`/`onclick` `confirm(...)` for confirmation prompts.
+- **Flash messages:** use `notice` (success) and `alert` (warning) as Devise does, or `success`/`danger`/`warning`/`info` for explicit Bootstrap alert styles. Don't use `error:` (it is not a Bootstrap style); use `danger:`.
 
 ## Architecture Guidelines
 

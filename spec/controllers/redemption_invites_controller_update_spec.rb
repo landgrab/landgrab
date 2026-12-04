@@ -64,8 +64,8 @@ RSpec.describe RedemptionInvitesController do
         do_patch
 
         expect(response).to have_http_status(:redirect)
-        expect(flash[:error]).to be_present
-        expect(flash[:error]).to include('Please wait')
+        expect(flash[:danger]).to be_present
+        expect(flash[:danger]).to include('Please wait')
       end
 
       it 'allows a quick change if wiping email' do
@@ -179,9 +179,9 @@ RSpec.describe RedemptionInvitesController do
         do_patch
 
         expect(response).to have_http_status(:redirect)
-        expect(flash[:error]).to be_present
-        expect(flash[:error]).to include('name is too long')
-        expect(flash[:error]).to include('email must be a valid email address')
+        expect(flash[:danger]).to be_present
+        expect(flash[:danger]).to include('name is too long')
+        expect(flash[:danger]).to include('email must be a valid email address')
       end
     end
 
