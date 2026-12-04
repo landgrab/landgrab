@@ -25,6 +25,7 @@ This file provides guidance to AI agents (Claude, Copilot etc) when working with
 - Don't ever test private methods directly. Specs should test behavior, not implementation.
 - Do not write test-specific code in production code.
 - Styling: Use standard Bootstrap 5 classes and components (utilities, grid, cards, buttons etc.) wherever possible. Only write custom CSS when Bootstrap genuinely can't achieve the result, and keep it minimal.
+- **No Turbo or rails-ujs:** the layout loads neither, so `link_to ..., method:` and `data-turbo-*` attributes (e.g. `turbo_confirm`) do nothing. Use `button_to` for non-GET actions and an `onsubmit`/`onclick` `confirm(...)` for confirmation prompts.
 
 ## Architecture Guidelines
 
