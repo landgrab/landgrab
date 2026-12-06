@@ -3,10 +3,17 @@
 module ApplicationHelper
   # A provider's button only appears once its OAuth credentials are configured
   def enabled_login_providers
-    { 'google_oauth2' => 'GOOGLE', 'linkedin' => 'LINKEDIN' }.filter_map do |provider, env_prefix|
-      next if ENV["#{env_prefix}_CLIENT_ID"].blank? || ENV["#{env_prefix}_CLIENT_SECRET"].blank?
+    AuthIdentity::PROVIDER_NAMES.select { |provider, _name| login_provider_configured?(provider) }
+  end
 
-      [provider, AuthIdentity::PROVIDER_NAMES.fetch(provider)]
+  def login_provider_configured?(provider)
+    case provider
+    when 'google_oauth2'
+      ENV['GOOGLE_CLIENT_ID'].present? && ENV['GOOGLE_CLIENT_SECRET'].present?
+    when 'linkedin'
+      ENV['LINKEDIN_CLIENT_ID'].present? && ENV['LINKEDIN_CLIENT_SECRET'].present?
+    else
+      false
     end
   end
 
