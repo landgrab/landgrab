@@ -3,6 +3,7 @@
 class Plot < ApplicationRecord
   include StoredImage
   include MediaLibrary
+  include TileViewable
 
   MAP_TILE_LIMIT = 200
   MAP_UNAVAILABLE_TILE_LIMIT = 99 # leaves room for 101 available tiles, so maps can say "over 100"
@@ -97,10 +98,6 @@ class Plot < ApplicationRecord
       .where('ST_Intersects(plots.polygon, ST_GeomFromText(?, 0))', polygon.as_json)
       .where.not(id:)
       .distinct
-  end
-
-  def viewable_by?(user)
-    tiles_viewable_by(user).any?
   end
 
   delegate :viewable_by, to: :tiles, prefix: true

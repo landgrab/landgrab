@@ -22,9 +22,11 @@ class Subscription < ApplicationRecord
 
   enum :recurring_interval, { month: 0, year: 1 }, prefix: :recurring_interval
 
-  # Entitles the holder to a tile (see #usable_stripe_status?). past_due is included as a grace period
-  # while Stripe retries a failed payment.
-  scope :usable, -> { where(stripe_status: %i[active trialing past_due]) }
+  # The statuses that entitle the holder to a tile: the single rule behind .usable and #usable_stripe_status?.
+  # past_due is included as a grace period while Stripe retries a failed payment.
+  USABLE_STRIPE_STATUSES = %w[active trialing past_due].freeze
+
+  scope :usable, -> { where(stripe_status: USABLE_STRIPE_STATUSES) }
 
   # Usable subscriptions whose redeemer has not yet chosen a tile
   scope :awaiting_tile, -> { usable.where.not(redeemer_id: nil).where(tile_id: nil) }
@@ -95,7 +97,7 @@ class Subscription < ApplicationRecord
   end
 
   def usable_stripe_status?
-    stripe_status_active? || stripe_status_trialing? || stripe_status_past_due?
+    USABLE_STRIPE_STATUSES.include?(stripe_status)
   end
 
   # Instance form of the .viewable_by scope

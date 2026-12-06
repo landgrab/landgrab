@@ -3,6 +3,7 @@
 class Project < ApplicationRecord
   include StoredImage
   include MediaLibrary
+  include TileViewable
 
   has_many :plots, dependent: :restrict_with_exception
   has_many :post_associations, as: :postable, inverse_of: :postable, dependent: :restrict_with_exception
@@ -62,10 +63,6 @@ class Project < ApplicationRecord
   # Use the saved slug so a form that is re-rendered with an unsaved slug edit still posts to the right URL
   def to_param
     slug_in_database.presence || super
-  end
-
-  def viewable_by?(user)
-    tiles_viewable_by(user).any?
   end
 
   def tiles_viewable_by(user)
