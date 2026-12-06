@@ -36,6 +36,10 @@ Access the Rails console (for any other changes);
 docker compose exec app bin/rails c
 ```
 
+## Optional: Google login
+
+To enable "Continue with Google", create a Google OAuth client and set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; see [GOOGLE_LOGIN.md](GOOGLE_LOGIN.md).
+
 ## Troubleshooting
 
 ### Crash when trying to view plots
