@@ -24,6 +24,7 @@ This file provides guidance to AI agents (Claude, Copilot etc) when working with
 - Define class methods inside `class << self; end` declarations.
 - Don't ever test private methods directly. Specs should test behavior, not implementation.
 - Do not write test-specific code in production code.
+- Keep environment variables discoverable in the source: reference each `ENV['NAME']` by its literal name (grep-able). Never build names via interpolation (e.g. `ENV["#{prefix}_CLIENT_ID"]`); use a `case` statement or explicit lookups instead.
 - Styling: Use standard Bootstrap 5 classes and components (utilities, grid, cards, buttons etc.) wherever possible. Only write custom CSS when Bootstrap genuinely can't achieve the result, and keep it minimal.
 - **No Turbo or rails-ujs:** the layout loads neither, so `link_to ..., method:` and `data-turbo-*` attributes (e.g. `turbo_confirm`) do nothing. Use `button_to` for non-GET actions and an `onsubmit`/`onclick` `confirm(...)` for confirmation prompts.
 - **Flash messages:** use `notice` (success) and `alert` (warning) as Devise does, or `success`/`danger`/`warning`/`info` for explicit Bootstrap alert styles. Don't use `error:` (it is not a Bootstrap style); use `danger:`.
