@@ -205,7 +205,7 @@ RSpec.describe Plot do
     it 'returns nil when no plot has available tiles' do
       create(:subscription, tile: create(:tile, plot: create(:plot, project:)))
 
-      expect(described_class.with_available_tiles.random).to be_nil
+      expect(project.plots.with_available_tiles.random).to be_nil
     end
 
     it 'only returns plots that have available tiles' do

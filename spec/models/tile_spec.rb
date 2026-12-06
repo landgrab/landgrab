@@ -137,14 +137,14 @@ RSpec.describe Tile do
     it 'returns nil when no tiles are available' do
       create(:subscription, tile: create(:tile, plot:))
 
-      expect(described_class.available.random).to be_nil
+      expect(plot.tiles.available.random).to be_nil
     end
 
     it 'only ever returns available tiles' do
       create(:subscription, tile: create(:tile, plot:))
       available = create(:tile, plot:)
 
-      expect(Array.new(5) { described_class.available.random }).to all(eq(available))
+      expect(Array.new(5) { plot.tiles.available.random }).to all(eq(available))
     end
 
     it 'respects the scope it is called on' do
@@ -158,7 +158,7 @@ RSpec.describe Tile do
     it 'can return any available tile' do
       tiles = create_list(:tile, 3, plot:)
 
-      expect(Array.new(60) { described_class.available.random }.uniq).to match_array(tiles)
+      expect(Array.new(60) { plot.tiles.available.random }.uniq).to match_array(tiles)
     end
   end
 end

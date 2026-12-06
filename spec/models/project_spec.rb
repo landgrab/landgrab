@@ -195,13 +195,13 @@ RSpec.describe Project do
 
   describe '.random' do
     it 'returns nil when there are no projects' do
-      expect(described_class.random).to be_nil
+      expect(described_class.where(slug: 'no-such-project').random).to be_nil
     end
 
     it 'returns one of the projects' do
       projects = create_list(:project, 2)
 
-      expect(Array.new(40) { described_class.random }.uniq).to match_array(projects)
+      expect(Array.new(40) { described_class.where(id: projects).random }.uniq).to match_array(projects)
     end
   end
 
