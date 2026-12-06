@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  class UsersController < ApplicationController
-    before_action :check_admin
+  class UsersController < BaseController
     before_action :set_user, only: %i[show edit update]
 
     has_scope :with_first_name, as: :first_name

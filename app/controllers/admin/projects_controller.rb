@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  class ProjectsController < ApplicationController
-    before_action :check_admin
+  class ProjectsController < BaseController
     before_action :set_project, only: %i[show edit update]
 
     def index

@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  class CommentsController < ApplicationController
-    before_action :check_admin
+  class CommentsController < BaseController
     before_action :set_comment, only: %i[show]
 
     def index

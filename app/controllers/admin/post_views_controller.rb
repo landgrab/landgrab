@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  class PostViewsController < ApplicationController
-    before_action :check_admin
-
+  class PostViewsController < BaseController
     def index
       @post_views = apply_scopes(PostView).all
       @post_views = @post_views.where(user_id: User.decode_id(params[:user])) if params[:user].present?

@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  class BulletinsController < ApplicationController
-    before_action :check_admin
+  class BulletinsController < BaseController
     before_action :set_bulletin, only: %i[show edit update destroy preview send_test confirm]
     before_action :require_draft, only: %i[edit update destroy confirm]
     before_action :require_simple_content, only: %i[preview send_test]

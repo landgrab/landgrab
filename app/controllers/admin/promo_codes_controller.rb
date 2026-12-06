@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  class PromoCodesController < ApplicationController
-    before_action :check_admin
+  class PromoCodesController < BaseController
     before_action :set_promo_code, only: %i[show edit update]
 
     def index

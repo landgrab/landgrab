@@ -2,8 +2,7 @@
 
 module Admin
   # Immediate uploads for the admin media library, ahead of the owning record being saved.
-  class MediaImagesController < ApplicationController
-    before_action :check_admin
+  class MediaImagesController < BaseController
     before_action :check_attachments_enabled
 
     rescue_from ActiveSupport::MessageVerifier::InvalidSignature, with: :render_not_found

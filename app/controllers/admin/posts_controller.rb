@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  class PostsController < ApplicationController
-    before_action :check_admin
+  class PostsController < BaseController
     before_action :set_post, only: %i[show edit update bulk_association_edit bulk_association_update]
 
     has_scope :title
