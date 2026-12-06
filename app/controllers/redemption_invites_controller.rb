@@ -14,7 +14,7 @@ class RedemptionInvitesController < ApplicationController
       return
     end
 
-    validate_user_ownership!
+    return render_not_found unless user_owns_subscription?
 
     @redemption_invite.save!
 
@@ -25,7 +25,7 @@ class RedemptionInvitesController < ApplicationController
   end
 
   def update
-    validate_user_ownership!
+    return render_not_found unless user_owns_subscription?
 
     @redemption_invite.assign_attributes(redemption_invite_params_for_update)
 
@@ -49,8 +49,7 @@ class RedemptionInvitesController < ApplicationController
     unless user_signed_in?
       # Only pre-fill registration form from a valid invite
       prefill_params = { first_name: @redemption_invite.recipient_name, email: @redemption_invite.recipient_email } if valid_token
-      return redirect_to new_user_registration_path(prefill_params),
-                         flash: { notice: 'Please register in order to redeem an invite/gift' }
+      return redirect_to new_user_registration_path(prefill_params), flash: unauthenticated_redeem_flash(valid_token)
     end
 
     @subscription = @redemption_invite.subscription
@@ -88,14 +87,18 @@ class RedemptionInvitesController < ApplicationController
     @redemption_invite = RedemptionInvite.find_by_hashid!(params[:id])
   end
 
+  def unauthenticated_redeem_flash(valid_token)
+    return { notice: 'Please register in order to redeem an invite/gift' } if valid_token
+
+    { danger: "That link doesn't look quite right, so we couldn't match it to an invite/gift. Please check you copied the whole link, or contact us." }
+  end
+
   def queue_redemption_invite_email
     RedemptionInviteMailer.invite(@redemption_invite).deliver_later
   end
 
-  def validate_user_ownership!
-    return if @redemption_invite.subscription&.subscribed_by?(current_user)
-
-    raise "User##{current_user.hashid} does not own Subscription##{@redemption_invite.subscription.hashid}"
+  def user_owns_subscription?
+    @redemption_invite.subscription&.subscribed_by?(current_user) || false
   end
 
   def reset_token_and_send_email_if_changed

@@ -46,6 +46,28 @@ RSpec.describe RedemptionInvitesController do
       expect(RedemptionInviteMailer).to have_received(:invite)
     end
 
+    context 'when the subscription belongs to another user' do
+      let(:subscription) { create(:subscription, subscriber: create(:user)) }
+
+      it 'responds with not found' do
+        do_post
+
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it 'does not create an invite' do
+        expect { do_post }.not_to(change { RedemptionInvite.where(subscription_id: subscription.id).count })
+      end
+
+      it 'does not send an email' do
+        allow(RedemptionInviteMailer).to receive(:invite)
+
+        do_post
+
+        expect(RedemptionInviteMailer).not_to have_received(:invite)
+      end
+    end
+
     context 'when logged out' do
       before do
         sign_out(user)
