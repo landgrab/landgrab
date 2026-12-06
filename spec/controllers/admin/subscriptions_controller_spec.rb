@@ -166,4 +166,55 @@ RSpec.describe Admin::SubscriptionsController do
       end
     end
   end
+
+  describe 'GET subscriptions#index filters' do
+    let(:subscriber) { create(:user) }
+    let(:redeemer) { create(:user) }
+    let!(:active_subscription) { create(:subscription, subscriber:, redeemer:, stripe_status: :active) }
+    let!(:canceled_subscription) { create(:subscription, subscriber: create(:user), redeemer: create(:user), stripe_status: :canceled) }
+    let!(:blank_subscription) do
+      create(:subscription, subscriber: create(:user), redeemer: create(:user)).tap { |sub| sub.update_column(:stripe_status, nil) } # rubocop:disable Rails/SkipsModelValidations
+    end
+
+    before do
+      sign_in(create(:user, admin: true), scope: :user)
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with('STRIPE_DASHBOARD_URL').and_return('https://dashboard.stripe.com/test')
+    end
+
+    it 'filters by stripe_status' do
+      get :index, params: { stripe_status: %w[active] }
+
+      expect(response.body).to include(active_subscription.hashid)
+      expect(response.body).not_to include(canceled_subscription.hashid, blank_subscription.hashid)
+    end
+
+    it 'filters by several stripe_status values, ignoring the empty option' do
+      get :index, params: { stripe_status: ['', 'active', 'canceled'] }
+
+      expect(response.body).to include(active_subscription.hashid, canceled_subscription.hashid)
+      expect(response.body).not_to include(blank_subscription.hashid)
+    end
+
+    it 'filters by a BLANK stripe_status' do
+      get :index, params: { stripe_status: %w[BLANK] }
+
+      expect(response.body).to include(blank_subscription.hashid)
+      expect(response.body).not_to include(active_subscription.hashid, canceled_subscription.hashid)
+    end
+
+    it 'filters by subscriber' do
+      get :index, params: { subscriber_id: subscriber.hashid }
+
+      expect(response.body).to include(active_subscription.hashid)
+      expect(response.body).not_to include(canceled_subscription.hashid)
+    end
+
+    it 'filters by redeemer' do
+      get :index, params: { redeemer_id: redeemer.hashid }
+
+      expect(response.body).to include(active_subscription.hashid)
+      expect(response.body).not_to include(canceled_subscription.hashid)
+    end
+  end
 end

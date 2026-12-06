@@ -5,8 +5,15 @@ module Admin
     before_action :check_admin
     before_action :set_subscription, only: %i[show edit refresh update]
 
+    HASHID_PARAM_MODELS = { subscriber_id: User, redeemer_id: User, tile_id: Tile, project_id: Project }.freeze
+
+    has_scope :with_stripe_status, as: :stripe_status, type: :array, allow_blank: true
+    has_scope :with_stripe_id, as: :stripe_id
+    has_scope :with_subscriber, as: :subscriber_id
+    has_scope :with_redeemer, as: :redeemer_id
+
     def index
-      @subscriptions = filtered_subscriptions
+      @subscriptions = apply_scopes(Subscription)
 
       respond_to do |format|
         format.html do
@@ -57,16 +64,12 @@ module Admin
       @subscription = Subscription.find_by_hashid!(params[:id])
     end
 
-    def subscription_params_parsed
-      temp = params.dup
-      { subscriber_id: User, redeemer_id: User, tile_id: Tile, project_id: Project }.each do |key, klass|
-        temp[:subscription][key] = klass.decode_id(temp[:subscription][key]) if temp[:subscription][key].present?
-      end
-      temp
-    end
-
     def subscription_params
-      subscription_params_parsed.require(:subscription).permit(:subscriber_id, :redeemer_id, :tile_id, :project_id)
+      permitted = params.expect(subscription: HASHID_PARAM_MODELS.keys).to_h
+      HASHID_PARAM_MODELS.each do |key, klass|
+        permitted[key] = klass.decode_id(permitted[key]) if permitted[key].present?
+      end
+      permitted
     end
 
     def reset_previous_tile_latest_subscription
@@ -83,34 +86,6 @@ module Admin
       return if @subscription.tile.available?(allow_cancelled: true)
 
       @subscription.errors.add(:tile, 'is unavailable; unlink other subscriptions from it first')
-    end
-
-    def filtered_subscriptions
-      subs = Subscription.all
-      subs = filter_by_stripe_status(subs)
-      subs = filter_by_stripe_id(subs)
-      subs = filter_by_subscriber(subs)
-      filter_by_redeemer(subs)
-    end
-
-    def filter_by_stripe_status(subs)
-      subs = subs.where(stripe_status: params[:stripe_status].compact_blank.map { |x| x == 'BLANK' ? nil : Subscription.stripe_statuses.fetch(x) }) if params[:stripe_status]
-      subs
-    end
-
-    def filter_by_stripe_id(subs)
-      subs = subs.where('stripe_id LIKE ?', Subscription.contains_pattern(params[:stripe_id])) if params[:stripe_id].present?
-      subs
-    end
-
-    def filter_by_subscriber(subs)
-      subs = subs.joins(:subscriber).where(users: { id: User.decode_id(params[:subscriber_id]) }) if params[:subscriber_id].present?
-      subs
-    end
-
-    def filter_by_redeemer(subs)
-      subs = subs.joins(:redeemer).where(users: { id: User.decode_id(params[:redeemer_id]) }) if params[:redeemer_id].present?
-      subs
     end
   end
 end

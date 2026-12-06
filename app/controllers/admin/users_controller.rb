@@ -5,8 +5,17 @@ module Admin
     before_action :check_admin
     before_action :set_user, only: %i[show edit update]
 
+    has_scope :with_first_name, as: :first_name
+    has_scope :with_last_name, as: :last_name
+    has_scope :with_email, as: :email
+    has_scope :with_stripe_customer_id, as: :stripe_customer_id
+    has_scope :with_team, as: :team
+    has_scope :with_referrer, as: :referrer
+    has_scope :can_view_post
+    has_scope :redeemed_subscription_to_plot, type: :array, allow_blank: true
+
     def index
-      @users = filtered_users.includes(:team)
+      @users = apply_scopes(User).includes(:team)
 
       respond_to do |format|
         format.html do
@@ -58,59 +67,6 @@ module Admin
           @user.referrer = referrer
         end
       end
-    end
-
-    def filtered_users
-      users = User.all
-      users = filter_by_name(users)
-      users = filter_by_email(users)
-      users = filter_by_stripe_id(users)
-      users = filter_by_team(users)
-      users = filter_by_referrer(users)
-      users = filter_by_post_viewer(users)
-      filter_by_redeemed_subscription_to_plot(users)
-    end
-
-    def filter_by_name(users)
-      users = users.where('users.first_name ILIKE ?', User.contains_pattern(params[:first_name])) if params[:first_name].present?
-      users = users.where('users.last_name ILIKE ?', User.contains_pattern(params[:last_name])) if params[:last_name].present?
-      users
-    end
-
-    def filter_by_email(users)
-      users = users.where('users.email ILIKE ?', User.contains_pattern(params[:email])) if params[:email].present?
-      users
-    end
-
-    def filter_by_stripe_id(users)
-      users = users.where(users: { stripe_customer_id: params[:stripe_customer_id] }) if params[:stripe_customer_id].present?
-      users
-    end
-
-    def filter_by_team(users)
-      users = users.where(team_id: Team.find_by_hashid!(params[:team]).id) if params[:team].present?
-      users
-    end
-
-    def filter_by_referrer(users)
-      users = users.where(referrer_id: User.decode_id(params[:referrer])) if params[:referrer].present?
-      users
-    end
-
-    def filter_by_post_viewer(users)
-      return users if params[:can_view_post].blank?
-
-      users.where(id: Post.find_by_hashid!(params[:can_view_post]).viewers.select(:id))
-    end
-
-    def filter_by_redeemed_subscription_to_plot(users)
-      return users if params[:redeemed_subscription_to_plot].nil?
-
-      plot_ids = params[:redeemed_subscription_to_plot].map { |x| Plot.decode_id(x) }
-      users.joins(subscriptions_redeemed: { tile: :plot })
-           .where(subscriptions_redeemed: { stripe_status: %i[active trialing] })
-           .where(plots: { id: plot_ids })
-           .distinct
     end
   end
 end
