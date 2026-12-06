@@ -1,10 +1,7 @@
-<% available_tiles = Tile.where(id: post.associated_tiles.map(&:id)).includes(:latest_subscription, :plot).select(&:available?) %>
-<% available_tiles = Tile.joins(:plot).where(plot: post.associated_plots).includes(:latest_subscription, :plot).select(&:available?) if available_tiles.empty? %>
-<% available_tiles = Tile.joins(plot: :project).where(plot: { project: post.associated_projects }).includes(:latest_subscription, :plot).select(&:available?) if available_tiles.empty? %>
-
-<% if available_tiles.any? %>
+<% available_tile = post.random_available_associated_tile %>
+<% if available_tile %>
   <%= bootstrap_alert 'You need to be subscribed to an associated tile before you can view and interact with the full post.' %>
-  <%= render 'tiles/subscription_info', tile: available_tiles.sample %>
+  <%= render 'tiles/subscription_info', tile: available_tile %>
 <% else %>
   <%= bootstrap_alert "There are no available tiles associated with this post so you can't subscribe right now! Preview the post below." %>
 <% end %>

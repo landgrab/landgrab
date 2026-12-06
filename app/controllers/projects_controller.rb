@@ -18,7 +18,7 @@ class ProjectsController < ApplicationController
 
   def explore
     log_event_mixpanel('Projects: Explore', { authed: user_signed_in?, project: @project.hashid })
-    @plot = @project.plots.with_available_tiles.reorder(Arel.sql('RANDOM()')).first
+    @plot = @project.plots.with_available_tiles.random
 
     return redirect_to project_path(@project), flash: { danger: 'There are no available tiles to explore in this project' } if @plot.nil?
 

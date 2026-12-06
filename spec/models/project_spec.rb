@@ -192,4 +192,35 @@ RSpec.describe Project do
       expect(project.logo_for_display).to eq 'https://placehold.co/400x400?text=Logo'
     end
   end
+
+  describe '.random' do
+    it 'returns nil when there are no projects' do
+      expect(described_class.where(slug: 'no-such-project').random).to be_nil
+    end
+
+    it 'returns one of the projects' do
+      projects = create_list(:project, 2)
+
+      expect(Array.new(40) { described_class.where(id: projects).random }.uniq).to match_array(projects)
+    end
+  end
+
+  describe '#random_available_tile' do
+    let(:project) { create(:project) }
+    let(:full_plot) { create(:plot, project:) }
+    let(:open_plot) { create(:plot, project:, polygon: 'POLYGON ((0.01 51.5, 0.011 51.5, 0.011 51.501, 0.01 51.501, 0.01 51.5))') }
+
+    it 'returns nil when no tile in the project is available' do
+      create(:subscription, tile: create(:tile, plot: full_plot))
+
+      expect(project.random_available_tile).to be_nil
+    end
+
+    it 'returns an available tile from the project' do
+      create(:subscription, tile: create(:tile, plot: full_plot))
+      available = create(:tile, plot: open_plot)
+
+      expect(project.random_available_tile).to eq(available)
+    end
+  end
 end

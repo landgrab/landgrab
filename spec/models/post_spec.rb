@@ -165,4 +165,46 @@ RSpec.describe Post do
       end
     end
   end
+
+  describe '#random_available_associated_tile' do
+    let(:post) { create(:post) }
+    let(:project) { create(:project) }
+    let(:plot) { create(:plot, project:) }
+    let!(:project_tile) { create(:tile, plot:) }
+
+    it 'returns nil when the post has no associations' do
+      expect(post.random_available_associated_tile).to be_nil
+    end
+
+    it 'returns nil when no associated tile is available' do
+      create(:subscription, tile: project_tile)
+      create(:post_association, post:, postable: project)
+
+      expect(post.random_available_associated_tile).to be_nil
+    end
+
+    it 'falls back to the associated plots, then the associated projects' do
+      create(:post_association, post:, postable: project)
+      expect(post.random_available_associated_tile).to eq(project_tile)
+
+      create(:post_association, post:, postable: plot)
+      expect(post.random_available_associated_tile).to eq(project_tile)
+    end
+
+    it 'prefers directly associated available tiles' do
+      direct = create(:tile, plot:)
+      create(:post_association, post:, postable: project)
+      create(:post_association, post:, postable: direct)
+
+      expect(Array.new(5) { post.random_available_associated_tile }).to all(eq(direct))
+    end
+
+    it 'skips directly associated tiles that are unavailable' do
+      taken = create(:subscription, tile: create(:tile, plot:)).tile
+      create(:post_association, post:, postable: taken)
+      create(:post_association, post:, postable: plot)
+
+      expect(Array.new(5) { post.random_available_associated_tile }).to all(eq(project_tile))
+    end
+  end
 end

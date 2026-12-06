@@ -74,9 +74,7 @@ class Project < ApplicationRecord
   end
 
   def random_available_tile
-    random_plot = plots.with_available_tiles.sample
-    avail_tiles = random_plot&.tiles&.available
-    avail_tiles&.sample
+    plots.with_available_tiles.random&.random_available_tile
   end
 
   private
