@@ -144,3 +144,6 @@ gem 'web-console', group: :development
 
 # Mock web requests during tests
 gem 'webmock', group: :test
+
+gem 'omniauth-google-oauth2', '~> 1.2'
+gem 'omniauth-rails_csrf_protection', '~> 2.0'

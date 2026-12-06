@@ -4,7 +4,8 @@ class User < ApplicationRecord
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable
+         :recoverable, :rememberable, :validatable,
+         :omniauthable, omniauth_providers: %i[google_oauth2]
 
   belongs_to :team, optional: true
   belongs_to :referrer, class_name: 'User', optional: true
@@ -15,6 +16,7 @@ class User < ApplicationRecord
   has_many :posts_authored, class_name: 'Post', foreign_key: 'author_id', inverse_of: :author, dependent: :restrict_with_exception
   has_many :post_views, class_name: 'PostView', inverse_of: :user, dependent: :destroy
   has_many :bulletins_authored, class_name: 'Bulletin', foreign_key: 'author_id', inverse_of: :author, dependent: :restrict_with_exception
+  has_many :auth_identities, dependent: :destroy
   has_many :email_deliveries, dependent: :nullify
   has_many :comments_authored, class_name: 'Comment', inverse_of: :author, dependent: :restrict_with_exception
 
@@ -122,7 +124,13 @@ class User < ApplicationRecord
   def normalize_names
     # Normalize names that are all lowercase or all uppercase (e.g., 'john' or 'JOHN' -> 'John')
     # Don't touch names with mixed case (e.g., 'de Santos')
-    self.first_name = first_name.capitalize if first_name == first_name.downcase || first_name == first_name.upcase
-    self.last_name = last_name.capitalize if last_name == last_name.downcase || last_name == last_name.upcase
+    self.first_name = normalize_name(first_name)
+    self.last_name = normalize_name(last_name)
+  end
+
+  def normalize_name(name)
+    return name if name.blank?
+
+    name == name.downcase || name == name.upcase ? name.capitalize : name
   end
 end

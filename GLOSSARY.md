@@ -164,6 +164,10 @@ _Avoid_: Screenshot, poster, video preview
 A registered person who can subscribe to tiles, redeem gifts, view posts and comment.
 _Avoid_: Member, account
 
+**Auth identity**:
+A user's sign-in with an external provider, such as Google, which lets them log in without a password. A user can have several, and each belongs to exactly one user.
+_Avoid_: Social login, linked account, social account
+
 **Admin**:
 A user who manages projects, plots, tiles and posts.
 _Avoid_: Staff, moderator

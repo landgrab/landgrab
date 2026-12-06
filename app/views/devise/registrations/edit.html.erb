@@ -28,6 +28,20 @@
 
 <hr>
 
+<h3>Sign-in methods</h3>
+<% if current_user.auth_identities.any? %>
+  <ul>
+    <% current_user.auth_identities.each do |identity| %>
+      <li>Signed in with <%= identity.provider_name %> (connected <%= l identity.created_at.to_date, format: :long %>)</li>
+    <% end %>
+  </ul>
+  <p class="text-muted">To disconnect a sign-in method, please <%= link_to 'contact us', support_path %>.</p>
+<% else %>
+  <p class="text-muted">You sign in with your email and password. To connect Google, log out and choose "Continue with Google" with the same email address.</p>
+<% end %>
+
+<hr>
+
 <h3>Referral link</h3>
 <p class="text-muted">Share this link with friends. When they register using it, they'll be associated with your account.</p>
 <% if current_user.referral_token.present? %>
