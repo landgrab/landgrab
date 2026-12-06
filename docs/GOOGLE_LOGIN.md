@@ -6,7 +6,7 @@ The button is hidden unless both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` a
 
 ## How it works
 
-Each Google sign-in is stored as an **auth identity**: a provider plus the provider's user id. A user can have one per provider. Only Google is supported at the moment, but nothing in the model is specific to it. Password login is unchanged.
+Each Google sign-in is stored as an **auth identity**: a provider plus the provider's user id. A user can have one per provider. Google and [LinkedIn](LINKEDIN_LOGIN.md) are supported, and nothing in the model is specific to either. Password login is unchanged.
 
 ### Signing in
 

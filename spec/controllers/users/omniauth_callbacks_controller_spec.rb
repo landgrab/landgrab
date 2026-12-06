@@ -73,4 +73,32 @@ RSpec.describe Users::OmniauthCallbacksController do
       end
     end
   end
+
+  describe 'GET #linkedin' do
+    let(:auth) do
+      OmniAuth::AuthHash.new(
+        provider: 'linkedin',
+        uid: 'linkedin-uid-1',
+        info: { email: 'freya@example.com', email_verified:, first_name: 'Freya', last_name: 'Stark' }
+      )
+    end
+
+    it 'signs the user in and names LinkedIn' do
+      get :linkedin
+
+      expect(controller.current_user.email).to eq 'freya@example.com'
+      expect(flash[:notice]).to eq 'Signed in with LinkedIn.'
+    end
+
+    context 'when LinkedIn does not give a verified email' do
+      let(:email_verified) { false }
+
+      it 'does not sign anyone in, and names LinkedIn in the reason' do
+        get :linkedin
+
+        expect(controller.current_user).to be_nil
+        expect(flash[:danger]).to start_with("LinkedIn didn't give us a verified email")
+      end
+    end
+  end
 end

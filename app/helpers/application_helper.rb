@@ -1,9 +1,13 @@
 # frozen_string_literal: true
 
 module ApplicationHelper
-  # The Google button only appears once the OAuth credentials are configured
-  def google_login_enabled?
-    ENV['GOOGLE_CLIENT_ID'].present? && ENV['GOOGLE_CLIENT_SECRET'].present?
+  # A provider's button only appears once its OAuth credentials are configured
+  def enabled_login_providers
+    { 'google_oauth2' => 'GOOGLE', 'linkedin' => 'LINKEDIN' }.filter_map do |provider, env_prefix|
+      next if ENV["#{env_prefix}_CLIENT_ID"].blank? || ENV["#{env_prefix}_CLIENT_SECRET"].blank?
+
+      [provider, AuthIdentity::PROVIDER_NAMES.fetch(provider)]
+    end
   end
 
   def title(text)

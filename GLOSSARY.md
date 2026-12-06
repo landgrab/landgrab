@@ -165,7 +165,7 @@ A registered person who can subscribe to tiles, redeem gifts, view posts and com
 _Avoid_: Member, account
 
 **Auth identity**:
-A user's sign-in with an external provider, such as Google, which lets them log in without a password. A user can have several, and each belongs to exactly one user.
+A user's sign-in with an external provider, such as Google or LinkedIn, which lets them log in without a password. A user can have several, and each belongs to exactly one user.
 _Avoid_: Social login, linked account, social account
 
 **Admin**:

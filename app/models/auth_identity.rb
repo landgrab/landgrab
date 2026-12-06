@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class AuthIdentity < ApplicationRecord
-  PROVIDER_NAMES = { 'google_oauth2' => 'Google' }.freeze
+  PROVIDER_NAMES = { 'google_oauth2' => 'Google', 'linkedin' => 'LinkedIn' }.freeze
 
   belongs_to :user
 
