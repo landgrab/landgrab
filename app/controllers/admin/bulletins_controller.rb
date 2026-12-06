@@ -24,9 +24,8 @@ module Admin
     def create
       @bulletin = Bulletin.new(bulletin_params)
       @bulletin.author = current_user
-      @bulletin.posts = selected_posts
 
-      if @bulletin.save
+      if save_with_posts
         redirect_to admin_bulletin_path(@bulletin), notice: 'Bulletin was successfully created.'
       else
         render :new, status: :unprocessable_content
@@ -89,25 +88,38 @@ module Admin
       redirect_to admin_bulletin_path(@bulletin), flash: { danger: problems.join(' ') }
     end
 
-    # Posts are swapped in the same transaction as the other fields, so an invalid bulletin changes nothing
+    # Posts are swapped in the same transaction as the other fields, so an invalid bulletin changes nothing.
+    # Chosen posts that no longer exist make the bulletin invalid rather than being silently dropped.
     def save_with_posts
       saved = false
       Bulletin.transaction do
         @bulletin.assign_attributes(bulletin_params)
-        @bulletin.posts = selected_posts
-        saved = @bulletin.save
+        posts, unknown_ids = selected_posts
+        @bulletin.posts = posts
+        saved = unknown_ids.empty? && @bulletin.save
+        add_unknown_posts_error(unknown_ids) unless unknown_ids.empty?
         raise ActiveRecord::Rollback unless saved
       end
       saved
     end
 
+    # Returns the chosen posts and the chosen ids that match no post
     def selected_posts
-      Array(params.dig(:bulletin, :post_ids)).compact_blank.filter_map { |hashid| Post.find_by_hashid(hashid) }
+      hashids = Array(params.dig(:bulletin, :post_ids)).compact_blank.uniq
+      found = hashids.index_with { |hashid| Post.find_by_hashid(hashid) }
+      [found.values.compact, found.select { |_, post| post.nil? }.keys]
     end
 
-    # The most recent posts, plus any already chosen, for the form's post picker
+    # Runs the other validations too, so every problem shows at once
+    def add_unknown_posts_error(unknown_ids)
+      @bulletin.valid?
+      @bulletin.errors.add(:base, "#{helpers.pluralize(unknown_ids.size, 'selected post')} could not be found " \
+                                  '(deleted since the form was loaded?). Reload the page and choose the posts again.')
+    end
+
+    # Every post, newest first, for the form's post picker (which can filter them by title)
     def selectable_posts
-      (Post.order(id: :desc).limit(200).to_a + @bulletin.posts.to_a).uniq
+      Post.order(id: :desc).select(:id, :title, :published_at)
     end
 
     def delivery_counts(bulletins)
