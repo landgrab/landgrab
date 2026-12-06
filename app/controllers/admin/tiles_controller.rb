@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  class TilesController < ApplicationController
-    before_action :check_admin
+  class TilesController < BaseController
     before_action :set_tile, only: %i[show]
 
     def index

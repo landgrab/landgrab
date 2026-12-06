@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  class PricesController < ApplicationController
-    before_action :check_admin
+  class PricesController < BaseController
     before_action :set_price, only: %i[show edit update]
 
     def index

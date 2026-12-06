@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  class EmailDeliveriesController < ApplicationController
-    before_action :check_admin
-
+  class EmailDeliveriesController < BaseController
     TYPES = %w[BulletinDelivery TileReminderDelivery].freeze
     STATUSES = %w[sent failed pending].freeze
 

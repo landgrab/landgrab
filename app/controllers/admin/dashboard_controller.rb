@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  class DashboardController < ApplicationController
-    before_action :check_admin
-
+  class DashboardController < BaseController
     def dashboard
       render 'admin/dashboard'
     end

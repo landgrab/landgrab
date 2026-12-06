@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  class PlotsController < ApplicationController
-    before_action :check_admin
+  class PlotsController < BaseController
     before_action :set_plot, only: %i[show edit update]
 
     def index

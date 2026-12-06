@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  class RedemptionInvitesController < ApplicationController
-    before_action :check_admin
-
+  class RedemptionInvitesController < BaseController
     def index
       @redemption_invites = RedemptionInvite.includes(subscription: %i[subscriber redeemer])
 

@@ -2,8 +2,7 @@
 
 module Admin
   # Immediate thumbnail uploads for the admin media library, ahead of the owning record being saved.
-  class VideoThumbnailsController < ApplicationController
-    before_action :check_admin
+  class VideoThumbnailsController < BaseController
     before_action :check_attachments_enabled
 
     def create

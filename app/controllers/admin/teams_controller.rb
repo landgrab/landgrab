@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  class TeamsController < ApplicationController
-    before_action :check_admin
+  class TeamsController < BaseController
     before_action :set_team, only: %i[show edit update]
 
     def index

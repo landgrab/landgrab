@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  class SubscriptionsController < ApplicationController
-    before_action :check_admin
+  class SubscriptionsController < BaseController
     before_action :set_subscription, only: %i[show edit refresh update]
 
     def index
