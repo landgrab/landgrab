@@ -56,6 +56,20 @@ RSpec.describe SubscriptionsController do
       end
     end
 
+    context 'when the subscription belongs to another user' do
+      let(:subscription) { create(:subscription, subscriber: create(:user), redeemer: create(:user)) }
+
+      it 'does not set the tile' do
+        expect { do_post }.not_to(change { subscription.reload.tile_id })
+      end
+
+      it 'explains why rather than returning a 404' do
+        do_post
+
+        expect(flash[:danger]).to include('only choose tiles for your own subscriptions')
+      end
+    end
+
     context 'when logged out' do
       before do
         sign_out(user)
