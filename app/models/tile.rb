@@ -17,8 +17,10 @@ class Tile < ApplicationRecord
 
   default_scope { order(:id) }
 
+  # A tile is unavailable once it has any latest subscription, whatever its Stripe status (cancelled included);
+  # available is the exact complement. Matches #available? / #unavailable? with their default allow_cancelled: false.
   scope :available, -> { where.missing(:latest_subscription) }
-  scope :unavailable, -> { joins(:latest_subscription) } # TODO: where latest_subscription is active?
+  scope :unavailable, -> { joins(:latest_subscription) }
   # Tiles whose latest subscription the user may view (see Subscription.viewable_by)
   scope :viewable_by, ->(user) { unavailable.merge(Subscription.viewable_by(user)) }
   # Up to `limit` tiles picked at random by the database, with their latest subscriptions
@@ -55,6 +57,8 @@ class Tile < ApplicationRecord
     }
   end
 
+  # Mirrors the .available scope, except that an unsaved latest subscription (the 'new' screen) doesn't count, and
+  # allow_cancelled: true additionally treats a cancelled latest subscription as available (no scope equivalent).
   def available?(allow_cancelled: false)
     return true if latest_subscription.nil?
     return true if latest_subscription.new_record? # handle display on 'new' screen

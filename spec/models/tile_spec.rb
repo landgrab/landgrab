@@ -37,6 +37,42 @@ RSpec.describe Tile do
     end
   end
 
+  describe 'availability' do
+    let!(:free_tile) { create(:tile) }
+    let!(:active_tile) { create(:tile) }
+    let!(:cancelled_tile) { create(:tile) }
+
+    before do
+      create(:subscription, tile: active_tile, subscriber: create(:user))
+      create(:subscription, tile: cancelled_tile, subscriber: create(:user), stripe_status: 'canceled')
+      [free_tile, active_tile, cancelled_tile].each(&:reload)
+    end
+
+    it 'scopes unsubscribed tiles as available and any subscribed tile, cancelled included, as unavailable' do
+      created = described_class.where(id: [free_tile, active_tile, cancelled_tile].map(&:id))
+
+      expect([created.available.to_a, created.unavailable.to_a])
+        .to eq([[free_tile], [active_tile, cancelled_tile]])
+    end
+
+    it 'has predicates that agree with the scopes by default' do
+      expect([free_tile, active_tile, cancelled_tile].map(&:available?)).to eq([true, false, false])
+      expect([free_tile, active_tile, cancelled_tile].map(&:unavailable?)).to eq([false, true, true])
+    end
+
+    it 'treats only a cancelled tile as available with allow_cancelled' do
+      expect([free_tile, active_tile, cancelled_tile].map { |t| t.available?(allow_cancelled: true) }).to eq([true, false, true])
+      expect(cancelled_tile.unavailable?(allow_cancelled: true)).to be false
+    end
+
+    it 'treats an unsaved latest subscription as available' do
+      tile = create(:tile)
+      tile.latest_subscription = build(:subscription, tile:)
+
+      expect(tile.available?).to be true
+    end
+  end
+
   describe '#viewable_by?' do
     subject(:viewable) { tile.viewable_by?(user) }
 
