@@ -25,6 +25,47 @@ RSpec.describe PostsHelper do
     end
   end
 
+  describe '#markdown_excerpt' do
+    it 'returns nil for blank text' do
+      expect(helper.markdown_excerpt('', length: 100)).to be_nil
+    end
+
+    it 'renders normal markdown, without links' do
+      html = helper.markdown_excerpt("Hello **bold** and [a link](https://example.com)\n\n- one\n- two", length: 1000)
+
+      expect(html).to include('<strong>bold</strong>')
+      expect(html).to include('<li>one</li>')
+      expect(html).not_to include('<a ')
+    end
+
+    it 'keeps YouTube embeds' do
+      html = helper.markdown_excerpt('https://youtu.be/abc-123', length: 1000)
+
+      expect(html).to include('src="https://www.youtube.com/embed/abc-123"')
+    end
+
+    it 'strips script tags, event handlers and javascript: URLs' do
+      markup = %(<script>alert(1)</script><img src="x" onerror="alert(2)"><a href="javascript:alert(3)">x</a>)
+      html = helper.markdown_excerpt(markup, length: 1000)
+
+      expect(html).not_to include('<script', 'onerror', 'javascript:')
+    end
+
+    it 'truncates long text without leaving broken markup' do
+      html = helper.markdown_excerpt("#{'word ' * 10}<b>#{'bold ' * 300}</b> <div class=\"unterminated", length: 100)
+
+      expect(Nokogiri::HTML5.fragment(html).text.strip.length).to be <= 100
+      expect(html.scan('<b>').size).to eq(html.scan('</b>').size)
+      expect(html).not_to include('unterminated')
+    end
+
+    it 'does not double-escape or mark the input safe' do
+      html = helper.markdown_excerpt("Fish & chips < 5\n", length: 1000)
+
+      expect(html).to include('Fish &amp; chips &lt; 5')
+    end
+  end
+
   describe '#post_og_image_url' do
     let(:post_record) { create(:post) }
     let(:site_default) { 'https://example.com/site.png' }

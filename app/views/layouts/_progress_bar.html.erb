@@ -2,19 +2,19 @@
 steps = case journey
         when :pay_first
           [
-            { id: 1, text: 'Choose<br>Subscription', done: step >= 1 },
+            { id: 1, text: "Choose\nSubscription", done: step >= 1 },
             { id: 2, text: 'Pay', done: step >= 2 },
-            { id: 3, text: 'Create<br>Profile', done: step >= 3 },
-            { id: 4, text: 'Choose<br>Tile', done: step >= 4 },
-            { id: 5, text: "You're<br>Rewilding!", done: step >= 5 }
+            { id: 3, text: "Create\nProfile", done: step >= 3 },
+            { id: 4, text: "Choose\nTile", done: step >= 4 },
+            { id: 5, text: "You're\nRewilding!", done: step >= 5 }
           ]
         when :register_first
           [
-            { id: 1, text: 'Choose<br>Tile', done: step >= 1 },
-            { id: 2, text: 'Create<br>Profile', done: step >= 2 },
-            { id: 3, text: 'Choose<br>Subscription', done: step >= 3 },
+            { id: 1, text: "Choose\nTile", done: step >= 1 },
+            { id: 2, text: "Create\nProfile", done: step >= 2 },
+            { id: 3, text: "Choose\nSubscription", done: step >= 3 },
             { id: 4, text: 'Pay', done: step >= 4 },
-            { id: 5, text: "You're<br>Rewilding!", done: step >= 5 }
+            { id: 5, text: "You're\nRewilding!", done: step >= 5 }
           ]
         else
           raise "Unexpected journey: #{journey}"
@@ -27,7 +27,7 @@ steps = case journey
     <% klass ||= 'active' if step.fetch(:id) == step %>
     <div class="stepper-item <%= klass %>">
       <div class="step-blob"></div>
-      <div class="step-text"><%= step.fetch(:text).html_safe %></div>
+      <div class="step-text"><%= safe_join(step.fetch(:text).split("\n"), tag.br) %></div>
     </div>
   <% end %>
 </div>

@@ -17,6 +17,14 @@ module ApplicationHelper
     end
   end
 
+  # Serialises a value as a JavaScript literal that is safe to place inside an inline <script>:
+  # quotes are escaped by to_json, and json_escape turns <, > and & into \u escapes so the value
+  # cannot close the script tag or start an HTML comment.
+  def script_json(value)
+    # rubocop:disable-next Rails/OutputSafety
+    json_escape(value.to_json).html_safe
+  end
+
   def title(text)
     content_for :title, text
 
