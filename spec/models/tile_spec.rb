@@ -49,7 +49,9 @@ RSpec.describe Tile do
     end
 
     it 'scopes unsubscribed tiles as available and any subscribed tile, cancelled included, as unavailable' do
-      expect([described_class.available.to_a, described_class.unavailable.to_a])
+      created = described_class.where(id: [free_tile, active_tile, cancelled_tile].map(&:id))
+
+      expect([created.available.to_a, created.unavailable.to_a])
         .to eq([[free_tile], [active_tile, cancelled_tile]])
     end
 
