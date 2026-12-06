@@ -4,6 +4,7 @@ ignore_unreachable_actions:
 - devise/confirmations#show
 - devise/omniauth_callbacks#failure
 - devise/omniauth_callbacks#passthru
+- users/omniauth_callbacks#failure
 - devise/passwords#new
 - devise/passwords#update
 - devise/passwords#create

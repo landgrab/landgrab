@@ -137,6 +137,13 @@ RSpec.describe User do
       expect(john.last_name).to eq 'Smith'
     end
 
+    it 'copes with a missing first or last name' do
+      user = create(:user, first_name: '', last_name: nil)
+
+      expect(user).to be_persisted
+      expect(user.full_name.strip).to eq ''
+    end
+
     it 'does not modify any already-capitalized first and last names' do
       gertrude = create(:user, first_name: 'gerTrüde', last_name: 'van Dyk')
 

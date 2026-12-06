@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 
 module ApplicationHelper
+  # The Google button only appears once the OAuth credentials are configured
+  def google_login_enabled?
+    ENV['GOOGLE_CLIENT_ID'].present? && ENV['GOOGLE_CLIENT_SECRET'].present?
+  end
+
   def title(text)
     content_for :title, text
 

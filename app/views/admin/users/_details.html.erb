@@ -14,6 +14,15 @@
 </p>
 
 <p>
+  <strong>Auth Identities:</strong>
+  <% if user.auth_identities.any? %>
+    <%= safe_join(user.auth_identities.map { |identity| "#{identity.provider_name} (connected #{identity.created_at.strftime('%e %b %Y').strip})" }, ', ') %>
+  <% else %>
+    -
+  <% end %>
+</p>
+
+<p>
   <strong>Username:</strong>
   <% if user.username.present? %>
     <%= link_to user.username, user_profile_path(user.username) %>

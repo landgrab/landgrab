@@ -4,7 +4,8 @@ Rails.application.routes.draw do
   devise_for :users,
              controllers: {
                registrations: 'registrations',
-               passwords: 'passwords'
+               passwords: 'passwords',
+               omniauth_callbacks: 'users/omniauth_callbacks'
              }
   as :user do
     get '/settings/profile' => 'registrations#edit', as: 'edit_profile'

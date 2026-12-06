@@ -34,6 +34,14 @@
       "description": "Postal address of the organisation sending bulletin emails, shown in their footer (required by UK PECR). Defaults to a placeholder address, so set it in production.",
       "required": false
     },
+    "GOOGLE_CLIENT_ID": {
+      "description": "Google OAuth client ID for \"Continue with Google\". The button only appears when both this and GOOGLE_CLIENT_SECRET are set.",
+      "required": false
+    },
+    "GOOGLE_CLIENT_SECRET": {
+      "description": "Google OAuth client secret for \"Continue with Google\".",
+      "required": false
+    },
     "POSTMARK_SERVER_API_TOKEN": {
       "description": "Postmark server API token for sending email. Defaults to Postmark's test token, which accepts sends without delivering them (e.g. for review apps).",
       "value": "POSTMARK_API_TEST"
