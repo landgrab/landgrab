@@ -146,4 +146,5 @@ gem 'web-console', group: :development
 gem 'webmock', group: :test
 
 gem 'omniauth-google-oauth2', '~> 1.2'
+gem 'omniauth-linkedin-openid', '~> 2.0'
 gem 'omniauth-rails_csrf_protection', '~> 2.0'

@@ -42,6 +42,14 @@
       "description": "Google OAuth client secret for \"Continue with Google\".",
       "required": false
     },
+    "LINKEDIN_CLIENT_ID": {
+      "description": "LinkedIn OAuth client ID for \"Continue with LinkedIn\". The button only appears when both this and LINKEDIN_CLIENT_SECRET are set.",
+      "required": false
+    },
+    "LINKEDIN_CLIENT_SECRET": {
+      "description": "LinkedIn OAuth client secret for \"Continue with LinkedIn\".",
+      "required": false
+    },
     "POSTMARK_SERVER_API_TOKEN": {
       "description": "Postmark server API token for sending email. Defaults to Postmark's test token, which accepts sends without delivering them (e.g. for review apps).",
       "value": "POSTMARK_API_TEST"
