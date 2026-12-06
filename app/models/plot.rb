@@ -56,16 +56,10 @@ class Plot < ApplicationRecord
   end
 
   def area
-    # See https://gis.stackexchange.com/questions/153192
-    query = ActiveRecord::Base.sanitize_sql(['SELECT
-      ST_Area(
-        geography(
-          ST_GeomFromText(?, 4326)
-        )
-      ) AS area;
-    ', polygon.as_json])
-
-    ActiveRecord::Base.connection.execute(query)[0]['area'].to_f
+    wkt = polygon.as_json
+    @area_memo = nil unless @area_memo&.first == wkt
+    @area_memo ||= [wkt, calculate_area(wkt)]
+    @area_memo.last
   end
 
   def area_formatted_metric
@@ -115,6 +109,14 @@ class Plot < ApplicationRecord
   end
 
   private
+
+  # See https://gis.stackexchange.com/questions/153192
+  def calculate_area(wkt)
+    bind = ActiveRecord::Relation::QueryAttribute.new('polygon', wkt, ActiveModel::Type::String.new)
+    self.class.connection.select_value(
+      'SELECT ST_Area(geography(ST_GeomFromText($1::text, 4326)))', 'Plot Area', [bind]
+    ).to_f
+  end
 
   def validate_bounding_box_dimensions
     return if polygon.nil?
