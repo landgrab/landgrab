@@ -31,13 +31,15 @@ class SubscriptionsController < ApplicationController
   end
 
   def choose_tile
+    # Deliberately not scoped to current_user.associated_subscriptions (unlike set_subscription): users
+    # unrelated to the subscription get the "only your own subscriptions" message rather than a 404.
     @subscription = Subscription.find_by_hashid!(params[:id])
+    scope_to_project(@subscription.project)
 
     log_event_mixpanel('Subscriptions: Choose Tile')
     @tile = Tile.find_by_hashid!(params[:tile_hashid])
 
-    flash = apply_tile_choice
-    redirect_back_or_to(tile_path(@tile), flash:)
+    redirect_back_or_to(tile_path(@tile), flash: apply_tile_choice)
   end
 
   def manage_billing
