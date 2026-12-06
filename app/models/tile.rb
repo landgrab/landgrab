@@ -107,8 +107,7 @@ class Tile < ApplicationRecord
   end
 
   def populate_coords
-    x = W3wApiService.convert_to_coordinates(w3w)
-    populate_coords_from_w3w_response(x)
+    populate_coords_from_w3w_response(W3wApiService.convert_to_coordinates(w3w))
   end
 
   def populate_coords_from_w3w_response(w3w_response)
