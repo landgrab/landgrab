@@ -6,25 +6,36 @@ The button is hidden unless both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` a
 
 ## How it works
 
-Each Google sign-in is stored as an **auth identity** (a provider plus the provider's user id), and a user can have several. The rules are deliberate and not all obvious, so they are written down here.
+Each Google sign-in is stored as an **auth identity**: a provider plus the provider's user id. A user can have one per provider. Only Google is supported at the moment, but nothing in the model is specific to it. Password login is unchanged.
 
-- **Google only for now, alongside passwords.** The model is provider-agnostic, but only Google is built. Password login is unchanged.
-- **Sign-in looks up the auth identity by provider and uid first.** Only when none exists does it fall back to the email Google reports. The uid lookup always wins, so a later email change on either side never breaks an existing link.
-- **Auto-link on verified email.** If there is no auth identity and Google reports a *verified* email that matches an existing user's email (case-insensitive), the Google sign-in is attached to that user. Without a verified email, sign-in is refused. We never create a second user with an email that already exists.
-- **No match means a new user.** A Google sign-in whose email matches no user creates a separate user. There is no merge tooling, so someone with two emails can end up with two users and must contact support.
-- **Auto-link takes over unverified password users.** Password sign-up does not verify email ownership (there is no `:confirmable`), so anyone could have registered `victim@example.com` with a password they know. When Google auto-links to an existing user, their password is therefore replaced with a random unusable one and their remember-me sessions are ended. Only the Google-verified owner can get in, and they can set a new password through "Forgot password". This is intentional.
-- **Google-created users have an unusable random password.** "Forgot password" doubles as "add a password".
-- **Google prefills the name once, at sign-up.** It never overwrites the name later; the email is taken as-is.
-- **Same side effects as normal sign-up.** The referral token survives the round trip to Google, and gift redemption already returns to the stored location after sign-in, so a Google sign-up produces the same user as an email sign-up.
-- **Admins can sign in with Google** like any other user.
-- **There is no "link while signed in" flow.** A user whose email matches signs out and uses "Continue with Google", which auto-links. A Google account with a *different* email creates a separate user rather than linking, which avoids one person's Google email belonging to another user, or a Google uid already linked elsewhere. The profile settings page and the admin user page only *list* a user's auth identities. Unlinking is a manual task for support, which also means a Google-only user can't lock themselves out.
-- **Failures** (cancelled, provider error, no verified email) go back to the sign-in page with a `danger:` flash.
+### Signing in
 
-### Alternatives we rejected
+When someone chooses "Continue with Google", the app first looks for an auth identity matching Google's user id.
 
-- **Refusing to auto-link and asking the user to log in first** is safer against account takeover but makes the common case (same email) clumsy. We chose auto-link plus the password replacement above.
-- **Adding `:confirmable`** would let us trust password users' emails, but is a much larger change to registration and to existing users.
-- **Linking a Google account with a different email while signed in** was rejected for the reasons above.
+- **Found:** that user is signed in, whatever email Google now reports. Changing the email on either side doesn't break the link.
+- **Not found:** the app looks at the email Google reports, which must be marked verified. Without a verified email, sign-in is refused.
+  - If a user already has that email (compared case-insensitively), the Google sign-in is linked to them. See [Linking and passwords](#linking-and-passwords).
+  - Otherwise a new user is created.
+
+Cancelling at Google, a Google error, or a missing verified email all return to the sign-in page with a `danger:` flash.
+
+### New users
+
+A user created through Google gets their email and name from Google. The name is filled in once, at sign-up, and never overwritten afterwards. They are given a random password they don't know, so "Forgot password" works as a way to add a real one.
+
+Google sign-up behaves like email sign-up in other respects: the referral token survives the round trip to Google, a gift redemption link returns to the right page after sign-in, and an admin can sign in with Google like anyone else.
+
+### Linking and passwords
+
+A person with an existing email-and-password user links Google by signing out and choosing "Continue with Google" with the same email address. There is no way to link while signed in.
+
+Password sign-up doesn't check that someone owns the email they register with, so an existing password can't be trusted. When Google links to an existing user, that user's password is replaced with a random one and their remember-me sessions are ended. The person who owns the Google account is the only one who can get in, and they can set a new password with "Forgot password". Anyone who knew the old password is locked out.
+
+A Google account whose email differs from every user's email creates a separate user; accounts are never merged automatically. Someone with two emails can therefore end up with two users, and needs to contact support.
+
+### Managing auth identities
+
+The profile settings page lists the signed-in user's auth identities, and the admin user page lists any user's. Unlinking is done by support.
 
 ## Set up
 
@@ -79,7 +90,7 @@ The host you're using isn't in the client's **Authorised redirect URIs**, or the
 
 ### "Google didn't give us a verified email address"
 
-Sign-in is refused when Google doesn't report the email as verified. There is no way around this by design; the person can use email and password instead.
+Sign-in is refused when Google doesn't report the email as verified. The person can use email and password instead.
 
 ### Someone signed up with Google and wants to use a different Google account
 
