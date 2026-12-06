@@ -72,15 +72,34 @@ RSpec.describe CheckoutController do
       end
     end
 
-    context 'when the session never gets a subscription' do
+    context 'when the session has no subscription yet' do
       before do
         cs_body[:subscription] = nil
         stub_stripe_api(:get, 200, 'checkout/sessions/cs_test_abc123', cs_body)
-        allow(controller).to receive(:sleep)
       end
 
-      it 'raises an error naming the Stripe session' do
-        expect { do_get }.to raise_error(/Stripe session 'cs_test_abc123' has no sub ID/)
+      it 'redirects to the subscriptions list with a waiting message' do
+        do_get
+
+        expect(response).to redirect_to(subscriptions_path)
+        expect(flash[:info]).to include('still setting up your subscription')
+      end
+
+      it 'does not run the subscription job' do
+        do_get
+
+        expect(StripeSubscriptionCreateOrRefreshJob).not_to have_received(:perform_now)
+      end
+    end
+
+    context 'when the session belongs to another customer' do
+      before do
+        cs_body[:customer] = 'cus_someone_else'
+        stub_stripe_api(:get, 200, 'checkout/sessions/cs_test_abc123', cs_body)
+      end
+
+      it 'raises' do
+        expect { do_get }.to raise_error(/Customer mismatch/)
       end
     end
 

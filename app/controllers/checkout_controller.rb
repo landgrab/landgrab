@@ -11,6 +11,9 @@ class CheckoutController < ApplicationController
   before_action :set_redemption_mode, only: %i[checkout]
   before_action :set_promo_code, only: %i[checkout]
 
+  SUBSCRIPTION_PENDING_MESSAGE = "Thanks! We're still setting up your subscription, which can take a minute. " \
+                                 'Please refresh this page shortly and it will appear here.'
+
   # See docs/CHECKOUT.md
   def checkout
     unless user_signed_in?
@@ -37,21 +40,14 @@ class CheckoutController < ApplicationController
   def success
     log_event_mixpanel('Checkout: Success')
 
-    session = nil
-    subscription_id = nil
-    5.times do # allow for delay in the subscription being linked to session
-      session = retrieve_authorised_checkout_session
+    session = retrieve_authorised_checkout_session
 
-      return redirect_to checkout_checkout_path, flash: { danger: 'Subscription not completed.' } unless session.status == 'complete'
+    return redirect_to checkout_checkout_path, flash: { danger: 'Subscription not completed.' } unless session.status == 'complete'
 
-      subscription_id = session.subscription
-      break if subscription_id.present?
+    # Stripe can take a moment to link the subscription to a completed session; the webhook creates it regardless
+    return redirect_to subscriptions_path, flash: { info: SUBSCRIPTION_PENDING_MESSAGE } if session.subscription.blank?
 
-      sleep 1
-    end
-
-    raise "Stripe session '#{session.id}' has no sub ID (after 5 attempts)" if subscription_id.nil?
-
+    subscription_id = session.subscription
     @subscription = StripeSubscriptionCreateOrRefreshJob.perform_now(subscription_id)
 
     redirect_to after_subscription_success_location, flash: { success: 'Subscription created successfully!' }
