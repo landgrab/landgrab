@@ -115,6 +115,24 @@ RSpec.describe Admin::UsersController do
       end
     end
 
+    context 'with referrer filter' do
+      let(:referrer) { create(:user) }
+
+      before do
+        user.update!(referrer: referrer)
+      end
+
+      it 'includes user with matching referrer' do
+        get(:index, params: { referrer: referrer.hashid })
+        expect(response.body).to include(user.hashid)
+      end
+
+      it 'excludes user without matching referrer' do
+        get(:index, params: { referrer: create(:user).hashid })
+        expect(response.body).not_to include(user.hashid)
+      end
+    end
+
     context 'with redeemed_subscription_to_plot' do
       let(:plot) { create(:plot) }
       let(:tile) { create(:tile, plot: plot) }

@@ -32,6 +32,14 @@ class Subscription < ApplicationRecord
   # Usable subscriptions that the user pays for or redeems: the single rule for who may view posts
   scope :viewable_by, ->(user) { usable.where(subscriber_id: user.id).or(usable.where(redeemer_id: user.id)) }
 
+  # Admin filters. A 'BLANK' stripe status matches subscriptions with no status.
+  scope :with_stripe_status, lambda { |statuses|
+    where(stripe_status: Array(statuses).compact_blank.map { |status| status == 'BLANK' ? nil : stripe_statuses.fetch(status) })
+  }
+  scope :with_stripe_id, ->(value) { where('stripe_id LIKE ?', contains_pattern(value)) }
+  scope :with_subscriber, ->(user_hashid) { joins(:subscriber).where(users: { id: User.decode_id(user_hashid) }) }
+  scope :with_redeemer, ->(user_hashid) { joins(:redeemer).where(users: { id: User.decode_id(user_hashid) }) }
+
   # TODO: Migrate to prices table (subscription.price.amount_display)
   monetize :price_pence, as: :price, numericality: { greater_than: 0 }, allow_nil: true
 
