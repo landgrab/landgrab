@@ -3,6 +3,7 @@
 class ApplicationRecord < ActiveRecord::Base
   self.abstract_class = true
   include Hashid::Rails
+  include RandomPick
 
   class << self
     # LIKE/ILIKE pattern matching +value+ anywhere, with %, _ and \ in +value+ matched literally.

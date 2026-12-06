@@ -42,6 +42,20 @@ class Post < ApplicationRecord
     body.scan(W3W_REGEX).uniq.map(&:first)
   end
 
+  # A random available tile for subscribing to see this post: from its associated tiles if any of
+  # them are available, else from its associated plots, else from its associated projects
+  def random_available_associated_tile
+    [
+      Tile.where(id: associated_tiles.select(:id)),
+      Tile.where(plot_id: associated_plots.select(:id)),
+      Tile.where(plot_id: Plot.where(project_id: associated_projects.select(:id)).select(:id))
+    ].each do |tiles|
+      tile = tiles.available.random
+      return tile if tile
+    end
+    nil
+  end
+
   def mentioned_tiles
     Tile.where(w3w: mentioned_w3w)
   end

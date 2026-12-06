@@ -130,4 +130,35 @@ RSpec.describe Tile do
       expect(orphan.relevant_posts).to eq [post]
     end
   end
+
+  describe '.random' do
+    let(:plot) { create(:plot) }
+
+    it 'returns nil when no tiles are available' do
+      create(:subscription, tile: create(:tile, plot:))
+
+      expect(described_class.available.random).to be_nil
+    end
+
+    it 'only ever returns available tiles' do
+      create(:subscription, tile: create(:tile, plot:))
+      available = create(:tile, plot:)
+
+      expect(Array.new(5) { described_class.available.random }).to all(eq(available))
+    end
+
+    it 'respects the scope it is called on' do
+      other_plot = create(:plot, polygon: 'POLYGON ((0.01 51.5, 0.011 51.5, 0.011 51.501, 0.01 51.501, 0.01 51.5))')
+      create(:tile, plot: other_plot)
+      in_plot = create(:tile, plot:)
+
+      expect(Array.new(5) { plot.tiles.available.random }).to all(eq(in_plot))
+    end
+
+    it 'can return any available tile' do
+      tiles = create_list(:tile, 3, plot:)
+
+      expect(Array.new(60) { described_class.available.random }.uniq).to match_array(tiles)
+    end
+  end
 end

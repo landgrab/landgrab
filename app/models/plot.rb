@@ -36,6 +36,10 @@ class Plot < ApplicationRecord
 
   scope :with_available_tiles, -> { left_joins(tiles: :latest_subscription).where(latest_subscription: { id: nil }) }
 
+  def random_available_tile
+    tiles.available.random
+  end
+
   def centroid_coords
     RGeo::Cartesian::PointImpl.new(RGeo::Cartesian::Factory.new, polygon.centroid.x, polygon.centroid.y)
   end
