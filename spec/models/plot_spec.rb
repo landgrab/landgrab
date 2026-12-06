@@ -46,11 +46,39 @@ RSpec.describe Plot do
     end
   end
 
+  def area_queries(&)
+    count = 0
+    counter = ->(*, payload) { count += 1 if payload[:name] == 'Plot Area' }
+    ActiveSupport::Notifications.subscribed(counter, 'sql.active_record', &)
+    count
+  end
+
   describe 'area formatting' do
     it 'measures the area in square metres' do
       plot.polygon = 'POLYGON ((0 0, 0.001 0, 0.001 0.001, 0 0.001, 0 0))'
 
       expect(plot.area).to be_within(1).of(12_309.07)
+    end
+
+    it 'updates the area when the polygon changes' do
+      plot.polygon = 'POLYGON ((0 0, 0.001 0, 0.001 0.001, 0 0.001, 0 0))'
+      small = plot.area
+      plot.polygon = 'POLYGON ((0 0, 0.002 0, 0.002 0.002, 0 0.002, 0 0))'
+
+      expect(plot.area).to be_within(10).of(small * 4)
+    end
+
+    it 'queries the area once for repeated calls with the same polygon' do
+      plot.polygon = 'POLYGON ((0 0, 0.001 0, 0.001 0.001, 0 0.001, 0 0))'
+
+      expect(area_queries { [plot.area, plot.area_formatted_metric, plot.area_formatted_acres] }).to eq 1
+    end
+
+    it 'formats the area in square metres and acres' do
+      plot.polygon = 'POLYGON ((0 0, 0.001 0, 0.001 0.001, 0 0.001, 0 0))'
+
+      expect(plot.area_formatted_metric).to eq '12309.1 m²'
+      expect(plot.area_formatted_acres).to eq '3.042 acres'
     end
 
     it 'formats small areas in square metres' do
