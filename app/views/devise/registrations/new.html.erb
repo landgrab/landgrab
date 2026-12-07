@@ -1,6 +1,11 @@
-<% project = Project.random %>
+<% journey = sign_up_journey %>
+<% project = journey.project || Project.random %>
 
-<h1><%= title "Register for #{ENV.fetch('SITE_TITLE', 'LandGrab')}" %></h1>
+<h1><%= title sign_up_heading(journey) %></h1>
+
+<% if journey.invited? %>
+  <p class="lead">Create an account so your tile is saved to you.</p>
+<% end %>
 
 <% if project %>
   <%= markdown(project.subscriber_benefits) %>

@@ -4,6 +4,8 @@
 class RegistrationsController < Devise::RegistrationsController
   skip_before_action :authenticate_user!, only: %i[referral]
 
+  helper_method :sign_up_journey
+
   def referral
     session[:referral_token] = params[:referral_token]
     redirect_to new_user_registration_path, flash: { notice: "You've been invited! Create an account to get started." }
@@ -25,6 +27,11 @@ class RegistrationsController < Devise::RegistrationsController
   end
 
   private
+
+  # Read from the page they will be sent to after signing up, so it follows whatever link they last followed
+  def sign_up_journey
+    @sign_up_journey ||= SignUpJourney.from_location(session[stored_location_key_for(:user)])
+  end
 
   def after_update_path_for(_resource)
     edit_profile_path

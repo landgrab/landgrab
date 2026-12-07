@@ -1,4 +1,4 @@
-<h1><%= title 'Checkout' %></h1>
+<h1><%= title(@promo_code&.free_trial? ? 'Start your free trial – no card needed' : 'Checkout') %></h1>
 
 <% if @stripe_err.present? %>
   <%= bootstrap_alert @stripe_err %>

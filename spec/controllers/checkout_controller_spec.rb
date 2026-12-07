@@ -102,6 +102,19 @@ RSpec.describe CheckoutController do
 
         expect(Stripe::Checkout::Session).to have_received(:create).with(hash_not_including(:discounts))
       end
+
+      it 'headlines the page as a free trial needing no card' do
+        get :checkout, params: { price: price.hashid, code: promo_code.code }
+
+        expect(response.body).to include('Start your free trial – no card needed')
+      end
+    end
+
+    it 'headlines the page as a checkout for ordinary promo codes' do
+      get :checkout, params: { price: price.hashid, code: promo_code.code }
+
+      expect(response.body).to include('<h1>Checkout</h1>')
+      expect(response.body).not_to include('no card needed')
     end
 
     it 'does not start a trial for ordinary promo codes' do
