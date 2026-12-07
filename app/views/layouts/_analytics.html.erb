@@ -18,7 +18,7 @@
     <% end %>
 
     <% flash.to_h.dig('a', 'mixpanel')&.each do |event| %>
-      mixpanel.track('<%= event['event_type']%>', <%= event['event_data'].to_json.html_safe %>);
+      mixpanel.track(<%= script_json(event['event_type']) %>, <%= script_json(event['event_data']) %>);
     <% end %>
   </script>
 <% end %>

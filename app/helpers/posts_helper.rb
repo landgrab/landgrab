@@ -1,6 +1,14 @@
 # frozen_string_literal: true
 
 module PostsHelper
+  EXCERPT_ALLOWED_TAGS = (
+    Rails::HTML5::SafeListSanitizer.allowed_tags.to_a + %w[table thead tbody tr th td iframe]
+  ).freeze
+  EXCERPT_ALLOWED_ATTRIBUTES = (
+    Rails::HTML5::SafeListSanitizer.allowed_attributes.to_a +
+    %w[width height frameborder allow allowfullscreen title]
+  ).freeze
+
   def markdown(text)
     return nil if text.blank?
 
@@ -13,6 +21,16 @@ module PostsHelper
 
     # rubocop:disable-next Rails/OutputSafety
     MarkdownUnlinkedRenderer.render_unlinked(text).html_safe
+  end
+
+  # A short preview of markdown for list cards. The markdown source is truncated (as a plain,
+  # unsafe string) before rendering, and the rendered HTML is sanitised afterwards, so a cut that
+  # lands mid-tag cannot leave broken markup behind or let a script through.
+  def markdown_excerpt(text, length:)
+    return nil if text.blank?
+
+    html = MarkdownUnlinkedRenderer.render_unlinked(text.to_s.truncate(length))
+    sanitize(html, tags: EXCERPT_ALLOWED_TAGS, attributes: EXCERPT_ALLOWED_ATTRIBUTES)
   end
 
   def linkify_tiles(string)
