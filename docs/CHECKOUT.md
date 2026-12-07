@@ -20,6 +20,13 @@ After checkout completes, the user is returned to the
 template variable substituted by Stripe), and the subscription is
 retrieved and its status checked.
 
+If the session is complete but Stripe hasn't yet attached the subscription
+to it, we don't wait (no blocking sleep): the user is redirected to their
+subscriptions list with a flash asking them to refresh in a minute. The
+Stripe webhook (`checkout.session.completed` / `customer.subscription.created`)
+creates the subscription in the background regardless, so it will appear
+even if they never return to the success page.
+
 The user is redirected to the tile or project page, as appropriate.
 They will subsequently be prompted to claim the chosen tile,
 or any other within the project.
