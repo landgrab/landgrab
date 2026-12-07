@@ -1,5 +1,19 @@
-<% enabled_login_providers.each do |provider, name| %>
-  <div class="mt-3">
-    <%= button_to "Continue with #{name}", public_send("user_#{provider}_omniauth_authorize_path"), class: 'btn btn-outline-secondary' %>
+<% providers = enabled_login_providers %>
+<% if providers.any? %>
+  <div class="d-flex align-items-center gap-3 my-4 text-muted">
+    <hr class="flex-grow-1 m-0">
+    <span>or</span>
+    <hr class="flex-grow-1 m-0">
+  </div>
+
+  <div class="d-grid gap-2">
+    <% providers.each do |provider, name| %>
+      <%= button_to public_send("user_#{provider}_omniauth_authorize_path"),
+                    class: 'btn btn-outline-secondary d-flex align-items-center justify-content-center gap-2 w-100',
+                    form_class: 'd-grid' do %>
+        <%= render "devise/shared/logos/#{provider}" %>
+        <span>Continue with <%= name %></span>
+      <% end %>
+    <% end %>
   </div>
 <% end %>
