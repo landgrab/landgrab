@@ -32,6 +32,8 @@
       <%= label_tag 'bulletin_post_ids', 'Posts', class: 'col-form-label' %>
     </div>
     <div class="col-sm-5">
+      <input type="search" id="bulletin_post_filter" class="form-control mb-2" placeholder="Filter posts by title"
+             aria-label="Filter posts by title" autocomplete="off">
       <%= select_tag 'bulletin[post_ids][]',
                      options_for_select(selectable_posts.map { |post| ["#{post.title}#{' (not published)' unless post.published_at&.past?}", post.hashid] },
                                         bulletin.posts.map(&:hashid)),
@@ -44,6 +46,24 @@
       </span>
     </div>
   </div>
+
+  <script>
+    (function () {
+      var filter = document.getElementById('bulletin_post_filter');
+      var select = document.getElementById('bulletin_post_ids');
+      // Hidden options keep their selection, so the choice survives filtering. Chosen posts always stay visible.
+      filter.addEventListener('input', function () {
+        var term = filter.value.trim().toLowerCase();
+        Array.prototype.forEach.call(select.options, function (option) {
+          option.hidden = !option.selected && option.text.toLowerCase().indexOf(term) === -1;
+        });
+      });
+      // Enter would submit the form, which is never what someone typing in a filter box wants
+      filter.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') event.preventDefault();
+      });
+    })();
+  </script>
 
   <%= render 'admin/shared/markdown_editors', library: (bulletin if LandgrabService.attachments_enabled?) %>
 

@@ -57,7 +57,54 @@ RSpec.describe Admin::BulletinsController do
     end
   end
 
+  describe 'POST create with an unknown post' do
+    it 're-renders with an error and saves nothing' do
+      expect do
+        post(:create, params: { bulletin: { subject: 'Unknown post bulletin', post_ids: [post_record.hashid, 'nope'] } })
+      end.not_to(change { Bulletin.where(subject: 'Unknown post bulletin').count })
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include('1 selected post could not be found')
+    end
+  end
+
+  describe 'GET new post picker' do
+    it 'offers posts older than the newest 200' do
+      old_post = create(:post, title: 'Ancient oak survey')
+      create_pair(:post)
+
+      get(:new)
+
+      expect(response.body).to include('Ancient oak survey')
+      expect(response.body).to include(old_post.hashid)
+    end
+
+    it 'has a filter box for finding posts by title' do
+      get(:new)
+
+      expect(response.body).to include('Filter posts by title')
+    end
+  end
+
   describe 'PATCH update' do
+    context 'when a chosen post no longer exists' do
+      let(:original) { create(:post, :viewed_by_subscriber) }
+      let(:bulletin) { create(:bulletin, posts: [original]) }
+
+      before do
+        patch(:update, params: { id: bulletin.hashid, bulletin: { subject: 'Renamed', post_ids: [post_record.hashid, 'nope'] } })
+      end
+
+      it 'says why' do
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('1 selected post could not be found')
+      end
+
+      it 'changes nothing' do
+        expect(bulletin.reload).to have_attributes(subject: 'Spring news', posts: [original])
+      end
+    end
+
     it 'changes the subject and posts' do
       bulletin = create(:bulletin, posts: [create(:post, :viewed_by_subscriber)])
 
