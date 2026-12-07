@@ -38,6 +38,15 @@ RSpec.describe RedemptionInvitesController do
 
         expect(response).to redirect_to(new_user_registration_path)
       end
+
+      it 'tells the visitor the link looks wrong if token invalid' do
+        params[:token] = 'garbage'
+
+        do_get
+
+        expect(flash[:danger]).to include "link doesn't look quite right"
+        expect(flash[:notice]).to be_nil
+      end
     end
 
     it 'assigns current user as the redeemer' do

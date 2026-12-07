@@ -37,6 +37,20 @@ RSpec.describe RedemptionInvitesController do
       expect(response).to redirect_to(subscription_path(subscription))
     end
 
+    context 'when the invite belongs to another user' do
+      let(:subscription) { create(:subscription, subscriber: create(:user)) }
+
+      it 'responds with not found' do
+        do_patch
+
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it 'does not change the invite' do
+        expect { do_patch }.not_to(change { redemption_invite.reload.attributes })
+      end
+    end
+
     context 'when recipient_email is changed' do
       it 'resets the token' do
         expect { do_patch }.to change { redemption_invite.reload.token }.from('original_token_123')
@@ -190,8 +204,14 @@ RSpec.describe RedemptionInvitesController do
       let(:other_subscription) { create(:subscription, subscriber: other_user) }
       let(:redemption_invite) { create(:redemption_invite, subscription: other_subscription) }
 
-      it 'raises an authorization error' do
-        expect { do_patch }.to raise_error(/does not own Subscription/)
+      it 'responds with not found' do
+        do_patch
+
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it 'does not change the invite' do
+        expect { do_patch }.not_to(change { redemption_invite.reload.attributes })
       end
     end
 
