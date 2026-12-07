@@ -187,3 +187,14 @@ _Avoid_: Inviter, affiliate
 **Referee**:
 A user who has a referrer; each user has at most one, fixed when they first sign up via a referral link or redeem a gift.
 _Avoid_: Referral, invitee, recruit
+
+**Journey**:
+How a user arrives at registration, which decides the welcome they see: either direct or invited.
+_Avoid_: Funnel, source, flow
+
+**Direct journey**:
+A visitor who registers without having been sent a link by anyone, usually to subscribe to a tile themselves.
+
+**Invited journey**:
+A visitor who registers because they were sent a link: a redemption invite, a free-trial link or a referral link. It describes how someone arrives, not who they are, so an invited user is not necessarily a referee.
+_Avoid_: Referred buyer
