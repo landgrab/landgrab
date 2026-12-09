@@ -41,6 +41,8 @@ Make the polygon **slightly larger than the plots** (about 20-30 m of margin). E
 
 Copy the KML to the controller (USB or the controller's storage) so Pilot 2 can import it.
 
+> **Planned:** an admin button on the plot page that downloads this KML for you (the plot polygon plus a margin), so you don't need to draw it by hand. The drone can't take a pasted script: Pilot 2 imports files, and it works out the actual flight path itself from the polygon and the settings below.
+
 ## 2. Plan the mission
 
 In DJI Pilot 2, create a new **Mapping** (area route) mission rather than a hand-placed waypoint route. It generates the lawnmower pattern for you from a polygon, which is what orthomosaic processing needs. Plain waypoint missions suit inspecting one object, not covering an area.
@@ -105,6 +107,16 @@ If you can't do this, the map will still line up with itself, but expect it to s
 1. Create a project and upload all the photos (and the GCP file if you have one).
 2. Use an **orthophoto** preset suited to the area. High-resolution presets need a lot of RAM; if it fails, use a lower quality preset or process in chunks.
 3. Download the **orthophoto** (`odm_orthophoto.tif`). That GeoTIFF is the survey.
+
+### How the photos become tiles
+
+The location in each photo's EXIF data is only a starting point, and there's no direct conversion from one photo to a tile. Three steps do the work:
+
+1. **WebODM** uses each photo's position (very accurate with RTK) to know which photos overlap, then matches features between them to work out the camera positions and a 3D model of the ground. It then projects every photo flat onto that surface (orthorectification) and blends them into one large image, an orthomosaic. The GeoTIFF is georeferenced, so each pixel has a real-world coordinate, normally in a local projection such as UTM.
+2. **`gdalwarp`** reprojects it into Web Mercator (EPSG:3857), the projection Leaflet's tile grid uses.
+3. **`gdal2tiles`** slices it along that grid. At zoom `z` the world is split into 2^z by 2^z squares, so a position gives a tile number (`x`, `y`) with a fixed formula, and each pixel lands in exactly one tile. It writes a 256 px image for each square the survey touches, at every zoom from the finest down, shrinking the image for each coarser level.
+
+Leaflet then asks for `{z}/{x}/{y}` for whatever the map is showing, which is why the files only need to sit at the right path on a web server.
 
 ### Making tiles
 
