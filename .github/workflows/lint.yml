@@ -11,6 +11,11 @@ permissions:
 
 on: [push]
 
+# A newer push to the same branch supersedes any run still in progress
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,7 +24,7 @@ jobs:
       DEVISE_SECRET_KEY: devise-ci-secret-key
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
 
     - name: Set up Ruby # https://github.com/ruby/setup-ruby#usage
       uses: ruby/setup-ruby@v1 # reads version from .ruby-version file
@@ -35,8 +40,7 @@ jobs:
     - name: Run Brakeman
       run: bin/brakeman
 
-    - name: Install system dependencies
-      run: sudo apt-get update && sudo apt-get install -y libgeos-dev libvips-dev
+    - uses: ./.github/actions/install-system-deps
 
     - name: Run Traceroute (detect unused actions/routes)
       env:

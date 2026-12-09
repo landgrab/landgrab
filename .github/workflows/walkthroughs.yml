@@ -43,8 +43,7 @@ jobs:
       with:
         bundler-cache: true
 
-    - name: Install system dependencies
-      run: sudo apt-get update && sudo apt-get install -y libgeos-dev libvips-dev
+    - uses: ./.github/actions/install-system-deps
 
     - name: Install Playwright browser
       # The Playwright version that the Ruby client is compatible with is the single source of truth

@@ -1,0 +1,14 @@
+name: Install system dependencies
+description: Installs the native libraries the app needs (GEOS for rgeo, libvips for ruby-vips) as cheaply as possible.
+
+runs:
+  using: composite
+  steps:
+    - name: Install system dependencies
+      shell: bash
+      # The runtime library (libvips42, as in the Dockerfile) is enough: libvips-dev drags in ~100 packages and was the
+      # slowest step in CI. Slow or stale mirrors are the other cost, so fail fast and retry rather than hang for minutes.
+      run: |
+        apt_opts="-o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20"
+        sudo apt-get $apt_opts update
+        sudo apt-get $apt_opts install -y --no-install-recommends libgeos-dev libvips42
