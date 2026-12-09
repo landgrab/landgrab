@@ -70,6 +70,6 @@ class TileHighlightService
   end
 
   def referee_ids
-    @referee_ids ||= subject.referees.pluck(:id).to_set
+    @referee_ids ||= subject.referees.ids.to_set
   end
 end

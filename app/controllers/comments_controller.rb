@@ -17,7 +17,7 @@ class CommentsController < ApplicationController
   end
 
   def destroy
-    @comment.destroy
+    @comment.destroy!
 
     redirect_to post_path(@comment.post), notice: 'Comment was deleted.'
   end

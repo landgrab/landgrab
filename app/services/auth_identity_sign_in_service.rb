@@ -8,7 +8,7 @@
 #    that they own the email.
 # 3. Otherwise a new user is created.
 class AuthIdentitySignInService
-  Result = Struct.new(:user, :outcome, keyword_init: true) do
+  Result = Struct.new(:user, :outcome) do
     def success?
       user.present?
     end

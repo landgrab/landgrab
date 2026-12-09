@@ -59,15 +59,14 @@ RSpec.describe Project do
       first = create(:project)
       create(:project, slug: described_class.encode_id(first.id + 2).downcase)
       unlucky = build(:project)
-      unlucky.save
-
+      expect(unlucky.save).to be false
       expect(unlucky.errors[:base]).to include(a_string_including('try again'))
     end
 
     it 'can be created on retry' do
       first = create(:project)
       create(:project, slug: described_class.encode_id(first.id + 2).downcase)
-      build(:project).save
+      expect(build(:project).save).to be false
 
       expect(build(:project).save).to be true
     end
@@ -119,7 +118,7 @@ RSpec.describe Project do
     end
 
     it 'returns false if tile unsubscribed' do
-      subscription.destroy
+      subscription.destroy!
       tile.reload
 
       expect(viewable).to be false
@@ -151,7 +150,7 @@ RSpec.describe Project do
     end
 
     it 'returns false if tile assigned to different plot' do
-      tile.plot.destroy # avoid new plot conflicting with old plot's polygon
+      tile.plot.destroy! # avoid new plot conflicting with old plot's polygon
       tile.update!(plot: create(:plot))
       tile.reload
 

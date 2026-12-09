@@ -104,7 +104,7 @@ class CheckoutController < ApplicationController
   def set_redemption_mode
     @redemption_mode = params[:redemption_mode] if params[:redemption_mode].present?
 
-    raise "Invalid redemption mode: #{@redemption_mode}" unless [nil, CheckoutService::REDEMPTION_MODE_SELF, CheckoutService::REDEMPTION_MODE_GIFT].include?(@redemption_mode)
+    raise "Invalid redemption mode: #{@redemption_mode}" if [nil, CheckoutService::REDEMPTION_MODE_SELF, CheckoutService::REDEMPTION_MODE_GIFT].exclude?(@redemption_mode)
   end
 
   # An unknown code is warned about but doesn't stop the checkout

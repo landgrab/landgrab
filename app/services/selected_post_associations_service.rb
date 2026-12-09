@@ -42,7 +42,7 @@ class SelectedPostAssociationsService
     end
 
     def from_preset(type, id)
-      return empty unless PRESETTABLE_TYPES.include?(type) && id.present?
+      return empty if PRESETTABLE_TYPES.exclude?(type) || id.blank?
 
       postable = type.constantize.find_by_hashid(id)
       return empty if postable.nil?

@@ -9,7 +9,7 @@ class StripeWebhookSetupService
   ENABLED_EVENTS = Webhook::StripeController::EVENT_HANDLERS.keys.freeze
 
   # `secret` is only present when the endpoint was newly created (Stripe never returns it again)
-  Result = Struct.new(:endpoint, :created, :secret, keyword_init: true)
+  Result = Struct.new(:endpoint, :created, :secret)
 
   def initialize(base_url)
     @url = "#{base_url.to_s.chomp('/')}#{WEBHOOK_PATH}"

@@ -13,7 +13,7 @@ module Admin
       return render_error(source.error) if source.error
 
       blob = store(source)
-      return render_error(invalid_type_message, blob) unless ImageAttachmentValidator::CONTENT_TYPES.include?(blob.content_type)
+      return render_error(invalid_type_message, blob) if ImageAttachmentValidator::CONTENT_TYPES.exclude?(blob.content_type)
 
       render json: helpers.media_image_json(blob), status: :created
     end

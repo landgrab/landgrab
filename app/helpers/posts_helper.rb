@@ -10,14 +10,14 @@ module PostsHelper
   ).freeze
 
   def markdown(text)
-    return nil if text.blank?
+    return if text.blank?
 
     # rubocop:disable-next Rails/OutputSafety
     MarkdownRenderer.render(text).html_safe
   end
 
   def markdown_unlinked(text)
-    return nil if text.blank?
+    return if text.blank?
 
     # rubocop:disable-next Rails/OutputSafety
     MarkdownUnlinkedRenderer.render_unlinked(text).html_safe
@@ -27,7 +27,7 @@ module PostsHelper
   # unsafe string) before rendering, and the rendered HTML is sanitised afterwards, so a cut that
   # lands mid-tag cannot leave broken markup behind or let a script through.
   def markdown_excerpt(text, length:)
-    return nil if text.blank?
+    return if text.blank?
 
     html = MarkdownUnlinkedRenderer.render_unlinked(text.to_s.truncate(length))
     sanitize(html, tags: EXCERPT_ALLOWED_TAGS, attributes: EXCERPT_ALLOWED_ATTRIBUTES)

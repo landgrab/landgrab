@@ -2,7 +2,7 @@
 
 module SubscriptionsHelper
   def render_subscription_price(subscription)
-    return nil if subscription.price.nil?
+    return if subscription.price.nil?
 
     if subscription.recurring_interval.present?
       "#{subscription.price.format} / #{subscription.recurring_interval}"

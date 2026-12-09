@@ -13,7 +13,7 @@ class VideoThumbnailService
     def store(url, alt: nil)
       video = YoutubeVideo.from_url(url) || raise(Error, 'must be a YouTube video link')
       download = download_thumbnail(video)
-      raise Error, 'must be a PNG, JPEG, WebP or GIF image' unless ImageAttachmentValidator::CONTENT_TYPES.include?(download.content_type)
+      raise Error, 'must be a PNG, JPEG, WebP or GIF image' if ImageAttachmentValidator::CONTENT_TYPES.exclude?(download.content_type)
 
       MediaImageStorageService.store(
         io: download.io,

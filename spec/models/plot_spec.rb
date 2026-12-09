@@ -137,7 +137,7 @@ RSpec.describe Plot do
     end
 
     it 'excludes unsubscribed tiles' do
-      subscription.destroy
+      subscription.destroy!
 
       expect(tiles_subscribed.ids).to be_empty
     end

@@ -149,7 +149,7 @@ RSpec.describe Admin::UsersController do
       end
 
       it 'excludes users not subscribed' do
-        subscription.destroy
+        subscription.destroy!
 
         get(:index, params: { redeemed_subscription_to_plot: [plot.hashid] })
 

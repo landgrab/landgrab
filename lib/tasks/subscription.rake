@@ -12,7 +12,7 @@ namespace :subscription do
 
   desc 'Create fake subscription for testing'
   task fake_subscription: :environment do
-    n = ENV.fetch('COUNT', '3').to_i
+    n = Integer(ENV.fetch('COUNT', '3'), 10)
     Tile.available.sample(n).each do |tile|
       fake_id = Array.new(8) { rand(0..9) }.join
       Subscription.create!(
@@ -25,7 +25,7 @@ namespace :subscription do
 
   desc 'Create externally paid subscriptions'
   task create_external: :environment do
-    n = ENV.fetch('COUNT', '3').to_i
+    n = Integer(ENV.fetch('COUNT', '3'), 10)
     n.times do
       fake_id = Array.new(8) { rand(0..9) }.join
       Subscription.create!(
