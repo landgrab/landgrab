@@ -42,6 +42,39 @@ RSpec.describe RegistrationsController do
       end
     end
 
+    context 'when the stored location is a trial referral link' do
+      let(:price) { create(:price, project:) }
+      let(:promo_code) { create(:promo_code, :free_trial) }
+      let(:referrer) { create(:user, first_name: 'Janine') }
+      let(:referrer_token) { referrer.referral_token }
+
+      before do
+        stored_location(checkout_checkout_path(price: price.hashid, code: promo_code.code, referrer: referrer_token))
+        get :new
+      end
+
+      it 'presents it as a free trial from the referrer' do
+        expect(response.body).to include('Free trial from Janine – no card needed')
+        expect(response.body).to include('Benefits of <strong>Wild Mosaic</strong>')
+      end
+    end
+
+    context 'when the stored location is a trial referral link from an unknown referrer' do
+      let(:price) { create(:price, project:) }
+      let(:promo_code) { create(:promo_code, :free_trial) }
+
+      before do
+        stored_location(checkout_checkout_path(price: price.hashid, code: promo_code.code, referrer: 'doesnotexist'))
+        get :new
+      end
+
+      it 'warns, but still offers the free trial' do
+        expect(response.body).to include('alert-warning')
+        expect(response.body).to include('We couldn&#39;t tell who sent this link')
+        expect(response.body).to include('You&#39;ve been given a free trial')
+      end
+    end
+
     context 'when the stored location is a redemption invite link from an unknown subscriber' do
       let(:subscription) { create(:subscription, project:, subscriber: nil) }
       let(:invite) { create(:redemption_invite, subscription:) }

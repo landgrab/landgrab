@@ -4,6 +4,7 @@ class Subscription < ApplicationRecord
   belongs_to :subscriber, class_name: 'User', inverse_of: :subscriptions_subscribed, optional: true
   belongs_to :redeemer, class_name: 'User', inverse_of: :subscriptions_redeemed, optional: true
   belongs_to :tile, optional: true
+  belongs_to :trial_referrer, class_name: 'User', inverse_of: :subscriptions_trial_referred, optional: true
   belongs_to :project
 
   has_many :redemption_invites, dependent: :restrict_with_exception
@@ -53,6 +54,11 @@ class Subscription < ApplicationRecord
 
   # redeemed_at records when the current redeemer took over, so it follows the redeemer: set when one is
   # assigned, wiped when removed. An explicitly assigned value (e.g. a back-fill) is left alone.
+  # Whether the subscription began as a free trial, which stays true after the trial ends
+  def free_trial?
+    trial_started_at.present?
+  end
+
   def sync_redeemed_at
     return if will_save_change_to_redeemed_at?
 

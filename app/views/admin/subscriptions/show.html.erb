@@ -27,6 +27,16 @@
       </td>
     </tr>
     <tr>
+      <th>Trial referrer</th>
+      <td>
+        <% if @subscription.trial_referrer.present? %>
+          <%= link_to @subscription.trial_referrer.full_name, admin_user_path(@subscription.trial_referrer) %>
+        <% else %>
+          <%= @subscription.free_trial? ? 'Free trial, not from a trial referral' : '-' %>
+        <% end %>
+      </td>
+    </tr>
+    <tr>
       <th>Tile</th>
       <td>
         <% if @subscription.tile.present? %>

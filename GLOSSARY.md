@@ -91,7 +91,7 @@ A code applied at checkout that either gives a Stripe discount or starts a free 
 _Avoid_: Coupon, voucher, discount code
 
 **Free trial**:
-A card-free introductory period granted by a promo code, after which an unpaid subscription is paused.
+A card-free introductory period granted by a promo code, after which an unpaid subscription is paused. A user can have only one free trial, whichever promo code or trial referral it came from.
 _Avoid_: Trial period
 
 **Usable subscription**:
@@ -188,6 +188,14 @@ _Avoid_: Inviter, affiliate
 A user who has a referrer; each user has at most one, fixed when they first sign up via a referral link or redeem a gift.
 _Avoid_: Referral, invitee, recruit
 
+**Trial referral**:
+A link an admin issues for a referrer, combining a price, a free-trial promo code and that referrer, so whoever follows it sees "free trial from <referrer>" and is referred by them. Users cannot create these themselves; their own referral link never carries a trial. One link can be followed by any number of people, each of whom can use it for only one free trial.
+_Avoid_: Trial gift, trial invite
+
+**Trial referrer**:
+The referrer a free-trial subscription came from, recorded on the subscription so it can still say "free trial from <referrer>" after the trial ends, even if the subscriber's own referrer changes later.
+_Avoid_: Trial sender
+
 **Journey**:
 How a user arrives at registration, which decides the welcome they see: either direct or invited.
 _Avoid_: Funnel, source, flow
@@ -196,7 +204,7 @@ _Avoid_: Funnel, source, flow
 A visitor who registers without having been sent a link by anyone, usually to subscribe to a tile themselves.
 
 **Invited journey**:
-A visitor who registers because they were sent a link: a redemption invite, a free-trial link or a referral link. It describes how someone arrives, not who they are, so an invited user is not necessarily a referee.
+A visitor who registers because they were sent a link: a redemption invite, a free-trial link, a referral link or a trial referral. It describes how someone arrives, not who they are, so an invited user is not necessarily a referee.
 _Avoid_: Referred buyer
 
 ## Testing

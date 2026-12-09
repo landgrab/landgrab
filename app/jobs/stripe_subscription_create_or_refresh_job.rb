@@ -17,6 +17,8 @@ class StripeSubscriptionCreateOrRefreshJob < ApplicationJob
 
       @subscription.project ||= metadata_project
       @subscription.tile ||= metadata_tile
+      @subscription.trial_referrer ||= metadata_trial_referrer
+      @subscription.trial_started_at ||= extract_trial_started_at
 
       @subscription.update!(
         stripe_status: extract_status,
@@ -38,6 +40,11 @@ class StripeSubscriptionCreateOrRefreshJob < ApplicationJob
 
   def extract_recurring_interval
     stripe_subscription.fetch(:items).fetch(:data).fetch(0).fetch(:price).fetch(:recurring).fetch(:interval)
+  end
+
+  def extract_trial_started_at
+    trial_start = stripe_subscription[:trial_start]
+    Time.zone.at(trial_start) if trial_start.present?
   end
 
   def extract_status
@@ -75,6 +82,12 @@ class StripeSubscriptionCreateOrRefreshJob < ApplicationJob
     return if tile.unavailable?
 
     tile
+  end
+
+  def metadata_trial_referrer
+    return unless subscription_metadata.key?(CheckoutService::TRIAL_REFERRER_KEY)
+
+    User.find_by_hashid(subscription_metadata.fetch(CheckoutService::TRIAL_REFERRER_KEY))
   end
 
   def metadata_redemption_mode

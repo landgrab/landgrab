@@ -90,5 +90,37 @@ RSpec.describe SubscriptionsController do
         expect(response.body).to include('subscription is cancelled') # EN-GB spelling :party:
       end
     end
+
+    context 'with a running free trial from a trial referrer' do
+      let(:subscription) do
+        create(:subscription, subscriber: user, redeemer: user, trial_referrer: create(:user, first_name: 'Janine'),
+                              trial_started_at: 1.week.ago, stripe_status: 'trialing')
+      end
+
+      it 'says it is a free trial from them' do
+        do_get
+
+        expect(response.body).to match(/Free trial\s+from Janine/)
+      end
+    end
+
+    context 'with a paid subscription that started as a free trial from a trial referrer' do
+      let(:subscription) do
+        create(:subscription, subscriber: user, redeemer: user, trial_referrer: create(:user, first_name: 'Janine'),
+                              trial_started_at: 1.month.ago, stripe_status: 'active')
+      end
+
+      it 'says it started as a free trial from them' do
+        do_get
+
+        expect(response.body).to match(/Started as a free trial\s+from Janine/)
+      end
+    end
+
+    it 'says nothing about a trial for an ordinary subscription' do
+      do_get
+
+      expect(response.body).not_to include('free trial from')
+    end
   end
 end

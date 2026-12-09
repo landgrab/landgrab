@@ -3,3 +3,5 @@
 <% end %>
 
 <%= render 'details', user: @user %>
+
+<%= render 'trial_referral_link', user: @user, prices: @trial_prices, promo_codes: @trial_promo_codes, url: @trial_referral_url %>
