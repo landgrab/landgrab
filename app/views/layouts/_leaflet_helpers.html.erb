@@ -39,6 +39,34 @@
       });
     <% end %>
 
+    <% if ENV['MAPTILER_API_KEY'].present? %>
+      // MapTiler satellite imagery (https://docs.maptiler.com/leaflet/examples/raster-tiles-in-leaflet-js/)
+      // MapTiler's free plan requires their logo on the map, so it's shown whenever this layer is active, whatever
+      // the plan. See docs/MAPS.md
+      const layer_maptiler = L.tileLayer('https://api.maptiler.com/maps/satellite-v4/256/{z}/{x}/{y}.jpg?key={key}', {
+        key: <%= raw json_escape(ENV['MAPTILER_API_KEY'].to_json) %>,
+        attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank">&copy; MapTiler</a>',
+        maxNativeZoom: 19,
+        maxZoom: 20,
+        crossOrigin: true // so the browser sends the Origin header that MapTiler's allowed-origins key restriction checks
+      });
+      baseMaps['MapTiler Satellite'] = layer_maptiler;
+
+      const maptilerLogo = L.control({ position: 'bottomright' });
+      maptilerLogo.onAdd = () => {
+        const logo = L.DomUtil.create('div');
+        logo.innerHTML = '<a href="https://www.maptiler.com/" target="_blank"><img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler logo" width="80"></a>';
+        return logo;
+      };
+      map.on('baselayerchange', (event) => {
+        if (event.layer === layer_maptiler) {
+          maptilerLogo.addTo(map);
+        } else {
+          maptilerLogo.remove();
+        }
+      });
+    <% end %>
+
     L.control.layers(baseMaps, {}, { position: 'bottomleft' }).addTo(map);
   };
 
