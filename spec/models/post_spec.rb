@@ -80,7 +80,7 @@ RSpec.describe Post do
       context "when associated with the #{level}" do
         before do
           subscribe
-          post.post_associations.create!(postable: send(level))
+          post.post_associations.create!(postable: public_send(level))
         end
 
         it 'is viewable by the subscriber and the redeemer, but not a stranger' do

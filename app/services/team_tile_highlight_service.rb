@@ -37,6 +37,6 @@ class TeamTileHighlightService
   private
 
   def member_ids
-    @member_ids ||= team.users.pluck(:id).to_set
+    @member_ids ||= team.users.ids.to_set
   end
 end

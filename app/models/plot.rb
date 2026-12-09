@@ -50,8 +50,8 @@ class Plot < ApplicationRecord
   end
 
   def bounding_box
-    x_coords = polygon.coordinates[0].pluck(0)
-    y_coords = polygon.coordinates[0].pluck(1)
+    x_coords = polygon.coordinates.first.pluck(0)
+    y_coords = polygon.coordinates.first.pluck(1)
 
     northeast = RGeo::Cartesian::PointImpl.new(RGeo::Cartesian::Factory.new, x_coords.max, y_coords.max)
     southwest = RGeo::Cartesian::PointImpl.new(RGeo::Cartesian::Factory.new, x_coords.min, y_coords.min)
@@ -80,7 +80,7 @@ class Plot < ApplicationRecord
   end
 
   def coordinates_display
-    "POLYGON ((#{polygon.coordinates[0].map { |coord| coord.map { |x| format('%.6f', x) }.join(' ') }.join(', ')}))"
+    "POLYGON ((#{polygon.coordinates.first.map { |coord| coord.map { |x| format('%.6f', x) }.join(' ') }.join(', ')}))"
   end
 
   def non_subscribed_tiles
@@ -88,7 +88,7 @@ class Plot < ApplicationRecord
   end
 
   def overlapping_polygons
-    return nil if polygon.nil?
+    return if polygon.nil?
 
     Plot
       .select('plots.id, plots.title, plots.polygon')
@@ -117,9 +117,7 @@ class Plot < ApplicationRecord
   # See https://gis.stackexchange.com/questions/153192
   def calculate_area(wkt)
     bind = ActiveRecord::Relation::QueryAttribute.new('polygon', wkt, ActiveModel::Type::String.new)
-    self.class.connection.select_value(
-      'SELECT ST_Area(geography(ST_GeomFromText($1::text, 4326)))', 'Plot Area', [bind]
-    ).to_f
+    Float(self.class.connection.select_value('SELECT ST_Area(geography(ST_GeomFromText($1::text, 4326)))', 'Plot Area', [bind]))
   end
 
   def validate_bounding_box_dimensions

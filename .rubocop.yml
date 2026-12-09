@@ -91,3 +91,43 @@ Metrics/MethodLength:
 # Allow short (2-letter) param names
 Naming/MethodParameterName:
   Enabled: false
+
+# Extra cops that are disabled by default but suit this codebase.
+Rails/PluckId:
+  Enabled: true
+
+Style/ReturnNil:
+  Enabled: true
+
+# Guardfile's `m` is a MatchData, which has no `first`.
+Style/ArrayFirstLast:
+  Enabled: true
+  Exclude:
+    - Guardfile
+
+Style/Send:
+  Enabled: true
+
+Style/RedundantStructKeywordInit:
+  Enabled: true
+
+Style/InvertibleUnlessCondition:
+  Enabled: true
+
+# Class methods go inside `class << self` (see AGENTS.md).
+Style/ClassMethodsDefinitions:
+  Enabled: true
+  EnforcedStyle: self_class
+
+# Stripe's `create` already raises on failure and has no bang variant.
+Rails/SaveBang:
+  Enabled: true
+  Exclude:
+    - db/seeds.rb
+  AllowedReceivers:
+    - Stripe::BillingPortal::Session
+    - Stripe::Customer
+    - Stripe::WebhookEndpoint
+
+Lint/NumberConversion:
+  Enabled: true

@@ -8,7 +8,7 @@ class ImageAttachmentValidator < ActiveModel::EachValidator
     return unless value.attached?
 
     blob = value.blob
-    record.errors.add(attribute, 'must be a PNG, JPEG, WebP or GIF image') unless CONTENT_TYPES.include?(blob.content_type)
+    record.errors.add(attribute, 'must be a PNG, JPEG, WebP or GIF image') if CONTENT_TYPES.exclude?(blob.content_type)
     return if blob.byte_size <= MAX_SIZE
 
     record.errors.add(attribute, "must be smaller than #{ActiveSupport::NumberHelper.number_to_human_size(MAX_SIZE)}")

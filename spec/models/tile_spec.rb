@@ -87,7 +87,7 @@ RSpec.describe Tile do
     end
 
     it 'returns false if tile unsubscribed' do
-      subscription.destroy
+      subscription.destroy!
       tile.reload
 
       expect(viewable).to be false

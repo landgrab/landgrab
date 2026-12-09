@@ -26,7 +26,7 @@ module Webhook
       handler = EVENT_HANDLERS[@event.type]
 
       if handler
-        send(handler)
+        __send__(handler)
       else
         # Acknowledge events we don't act on: erroring makes Stripe retry and eventually disable the endpoint
         Rails.logger.info("Ignoring unhandled Stripe event type: #{@event.type}")
