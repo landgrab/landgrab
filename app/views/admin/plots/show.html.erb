@@ -1,5 +1,6 @@
 <%= admin_page_header(admin_title(@plot)) do %>
   <%= admin_edit_button(@plot) %>
+  <%= link_to 'Download flight area (KML)', flight_area_admin_plot_path(@plot), class: 'btn btn-secondary' %>
   <%= render 'admin/posts/new_post_link', postable: @plot, class: 'btn btn-primary' %>
 <% end %>
 

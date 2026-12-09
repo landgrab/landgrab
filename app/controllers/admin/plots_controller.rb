@@ -2,7 +2,7 @@
 
 module Admin
   class PlotsController < BaseController
-    before_action :set_plot, only: %i[show edit update]
+    before_action :set_plot, only: %i[show edit update flight_area]
 
     def index
       @project = Project.find_by_hashid!(params[:project]) if params[:project].present?
@@ -18,6 +18,12 @@ module Admin
     end
 
     def show; end
+
+    def flight_area
+      send_data PlotFlightAreaKmlService.call(@plot),
+                type: 'application/vnd.google-earth.kml+xml',
+                filename: "#{@plot.title.parameterize}-flight-area.kml"
+    end
 
     def new
       project = Project.find_by_hashid(params[:project_id]) if params[:project_id].present?

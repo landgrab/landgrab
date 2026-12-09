@@ -24,6 +24,10 @@ _Avoid_: Parcel, field, area
 A single What3Words square of land, normally within a plot, which can belong to only one subscription at a time. A tile without a plot is orphaned and has no project scope.
 _Avoid_: Square, lot, parcel
 
+**Drone survey**:
+Aerial imagery of one plot captured by drone on a single date, shown on maps in place of the usual satellite imagery wherever it covers the land. A plot can have many, so its history is kept as the land changes.
+_Avoid_: Survey, flight, capture, orthophoto
+
 **What3Words address**:
 The three-word identifier of a tile's square (written `///a.b.c`).
 _Avoid_: W3W code, location
