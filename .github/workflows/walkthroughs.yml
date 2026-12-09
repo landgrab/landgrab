@@ -1,0 +1,107 @@
+# Runs the browser-driven walkthroughs (spec/walkthroughs) and attaches their screenshots and videos to the run,
+# so reviewers can see what a change does. See docs/WALKTHROUGHS.md.
+
+name: Walkthroughs
+
+permissions:
+  contents: read
+
+on: [pull_request]
+
+concurrency:
+  group: walkthroughs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  walkthroughs:
+    runs-on: ubuntu-latest
+
+    env:
+      RAILS_ENV: test
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432
+      DEVISE_SECRET_KEY: devise-ci-secret-key
+      STRIPE_SECRET_KEY: sk_test_abc123
+      STRIPE_PUBLISHABLE_KEY: pk_test_abc123
+      WHAT3WORDS_API_KEY: some-what3words-api-key
+
+    services:
+      postgres:
+        image: postgis/postgis
+        ports:
+          - 5432:5432
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+    - uses: actions/checkout@v4
+    - uses: ruby/setup-ruby@v1
+      with:
+        bundler-cache: true
+
+    - name: Install system dependencies
+      run: sudo apt-get update && sudo apt-get install -y libgeos-dev libvips-dev
+
+    - name: Install Playwright browser
+      # The Playwright version that the Ruby client is compatible with is the single source of truth
+      run: |
+        version=$(bundle exec ruby -e 'require "playwright"; puts Playwright::COMPATIBLE_PLAYWRIGHT_VERSION')
+        npx --yes "playwright@${version}" install --with-deps chromium
+
+    - name: Create database
+      run: bundler exec rails db:setup
+
+    - name: Run walkthroughs
+      run: bin/rspec --tag walkthrough
+
+    - name: Upload screenshots
+      id: screenshots
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: walkthrough-screenshots
+        path: tmp/walkthroughs/**/*.png
+        if-no-files-found: ignore
+
+    - name: Upload videos
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: walkthrough-videos
+        path: tmp/walkthroughs/**/*.webm
+        if-no-files-found: ignore
+
+    - name: Summarise walkthroughs
+      if: always()
+      run: |
+        {
+          echo "### Walkthroughs"
+          for dir in tmp/walkthroughs/*/; do
+            [ -d "$dir" ] && echo "- $(basename "$dir"): $(ls "$dir"*.png 2>/dev/null | wc -l) screenshots"
+          done
+          echo
+          echo "Download the \`walkthrough-screenshots\` and \`walkthrough-videos\` artifacts from this run (kept for 90 days)."
+        } >> "$GITHUB_STEP_SUMMARY"
+
+  comment:
+    # Posts (and on later pushes, updates) one comment linking to the run's artifacts. Fork PRs only get a read-only
+    # token so are skipped; their artifacts are still on the run page.
+    needs: walkthroughs
+    if: always() && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+    - name: Comment on the pull request
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        RESULT: ${{ needs.walkthroughs.result }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        gh pr comment "$PR_NUMBER" --edit-last --create-if-none --body "**Walkthroughs: ${RESULT}.** Screenshots and videos of the key user flows are attached to [this run](${RUN_URL}#artifacts) as the \`walkthrough-screenshots\` and \`walkthrough-videos\` artifacts (kept for 90 days; re-run the workflow to regenerate them)."

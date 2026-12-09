@@ -198,3 +198,9 @@ A visitor who registers without having been sent a link by anyone, usually to su
 **Invited journey**:
 A visitor who registers because they were sent a link: a redemption invite, a free-trial link or a referral link. It describes how someone arrives, not who they are, so an invited user is not necessarily a referee.
 _Avoid_: Referred buyer
+
+## Testing
+
+**Walkthrough**:
+A named, end-to-end run through one key user flow (such as subscribing to a tile), recorded as screenshots and a video so reviewers can see what a change does.
+_Avoid_: Journey (already means how a user arrives at registration), scenario, flow test
