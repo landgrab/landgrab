@@ -210,7 +210,7 @@ _Avoid_: Referred buyer
 ## Maps
 
 **Map layer**:
-One of the alternative backgrounds a person can switch between on a map, such as Google satellite imagery, OpenStreetMap or Esri Satellite. Tiles and plots are drawn on top of whichever layer is chosen.
+One of the alternative backgrounds a person can switch between on a map, such as Google satellite imagery, OpenStreetMap, Esri Satellite or an Ordnance Survey map (OS Road, OS Outdoor, OS Light). Tiles and plots are drawn on top of whichever layer is chosen.
 _Avoid_: Basemap, base layer, map style
 
 ## Testing

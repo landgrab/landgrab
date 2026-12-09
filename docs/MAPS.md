@@ -7,6 +7,7 @@ Landgrab's maps use [Leaflet](https://leafletjs.com/), with a [What3Words](https
 | Google | Nothing | Shown by default. Loaded from an unofficial tile URL rather than a licensed Google API, so it could stop working at any time. |
 | OpenStreetMap | Nothing | Street map. |
 | Esri Satellite | `ARCGIS_API_KEY` | Esri World Imagery satellite and aerial photography. Hidden when the key isn't set. |
+| OS Road, OS Outdoor, OS Light | `OS_DATA_HUB_API_KEY` | Ordnance Survey maps of Great Britain (not imagery). Hidden when the key isn't set. |
 
 The What3Words grid and tile data need `WHAT3WORDS_API_KEY`, which is required; see [SETUP.md](SETUP.md).
 
@@ -70,7 +71,47 @@ Esri's [pricing](https://location.arcgis.com/pricing/) lists basemap tiles at 2 
 
 The layer is set to the same zoom limits as the others (native tiles to zoom 19, scaled up to 20). In some rural areas Esri may not have imagery that deep and show a "map data not yet available" tile. Lowering `maxNativeZoom` in `_leaflet_helpers.html.erb` avoids that at the cost of a blurrier image.
 
+## Ordnance Survey layers
+
+The OS layers use the [OS Maps API](https://docs.os.uk/os-apis/accessing-os-apis/os-maps-api) from the [OS Data Hub](https://osdatahub.os.uk). They are maps, not photography: **OS Road**, **OS Outdoor** (contours and paths, good for land projects) and **OS Light** (a muted style). OS also offers a Leisure style, which only comes in the British National Grid projection, so it isn't included.
+
+Without `OS_DATA_HUB_API_KEY` set the three layers are left out. Google stays the default layer.
+
+### Free data only, so zoom stops at 16
+
+OS's free **OpenData plan** covers zoom levels 7 to 16. At zoom 17 and beyond OS serves paid MasterMap data, which the OpenData plan can't use. The layers therefore ask OS for tiles only up to zoom 16 and Leaflet scales those up when zooming further in, so the map gets blurry close up. Below zoom 7 the layers show nothing.
+
+If sharper detail matters, OS's Premium plan includes up to £1,000 of premium data a month (about £0.033 per map view of 15 tiles beyond that), but it's meant for providers serving third parties, so check eligibility first. Raising `maxNativeZoom` in `_leaflet_helpers.html.erb` to 20 then switches the layers to premium detail, and the attribution wording changes to include a licence number. Don't do that on the free plan: the requests would fail.
+
+### Coverage
+
+Great Britain only. Northern Ireland and places abroad show no OS tiles.
+
+### 1. Create an API key
+
+Steps from OS's [getting started guide](https://docs.os.uk/os-apis/core-concepts/getting-started-with-an-api-project):
+
+1. Sign up for the **OS OpenData Plan** at [osdatahub.os.uk](https://osdatahub.os.uk/plans) and log in.
+2. Go to **Data > APIs > API Projects** and click **Create a new project**. Give it a name such as "Landgrab maps".
+3. Click **Add an API to this project**, search for **OS Maps API**, add it and click **Done**.
+4. The project page shows the **API key** (and a secret, which this app doesn't use). Copy the key.
+
+OS recommend using a separate project for each environment so you can watch usage separately. To replace a leaked or old key, use **Actions > Regenerate API Key** on the project page; the old key stops working immediately.
+
+### 2. Add the key to the app
+
+Set `OS_DATA_HUB_API_KEY` the same ways as the Esri key above (`.env` locally, `heroku config:set OS_DATA_HUB_API_KEY=... --app your-app-name` on Heroku, and the review app config vars for review apps).
+
+### Key security
+
+The key sits in the tile URL, so anyone can read it from the page. I couldn't find any way to restrict an OS key to our domains. On the free plan that's low risk, since free OpenData is unlimited and OS only throttles projects to 600 transactions a minute. It becomes a cost risk if the project ever uses premium data.
+
+### Attribution
+
+The layers show "Contains OS data © Crown copyright and database right" followed by the current year, which is OS's wording for OpenData. This wording is only right while the layers stay on OpenData zoom levels.
+
 ## Troubleshooting
 
-- **The layer isn't in the control.** `ARCGIS_API_KEY` isn't set in the running environment. Restart the app after changing `.env`.
-- **The layer is blank, or tiles return 401, 403 or a "Token Required" error.** Open your browser's network tab and look at a tile request. The usual causes are a key that has expired, a key without the **Static basemap tiles** privilege, or a page whose domain isn't in the key's referrers.
+- **A layer isn't in the control.** `ARCGIS_API_KEY` (Esri) or `OS_DATA_HUB_API_KEY` (OS) isn't set in the running environment. Restart the app after changing `.env`.
+- **An Esri layer is blank, or tiles return 401, 403 or a "Token Required" error.** Open your browser's network tab and look at a tile request. The usual causes are a key that has expired, a key without the **Static basemap tiles** privilege, or a page whose domain isn't in the key's referrers.
+- **An OS layer is blank.** Look at a tile request in the network tab. A 401 or 403 means the key is wrong, or the project doesn't have the OS Maps API added. Tiles that fail only when zoomed in past 16 mean `maxNativeZoom` has been raised beyond what the free plan allows. The layer is also blank outside Great Britain and below zoom 7.

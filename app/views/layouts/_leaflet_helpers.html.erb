@@ -39,6 +39,22 @@
       });
     <% end %>
 
+    <% if ENV['OS_DATA_HUB_API_KEY'].present? %>
+      // Ordnance Survey maps, Great Britain only (https://docs.os.uk/os-apis/accessing-os-apis/os-maps-api).
+      // Only OS OpenData is free: zoom 7 to 16. Beyond that OS serves paid MasterMap data, so native tiles stop
+      // at 16 and Leaflet scales them up. See docs/MAPS.md
+      const osLayer = (style) => L.tileLayer('https://api.os.uk/maps/raster/v1/zxy/' + style + '_3857/{z}/{x}/{y}.png?key={key}', {
+        key: <%= raw json_escape(ENV['OS_DATA_HUB_API_KEY'].to_json) %>,
+        attribution: 'Contains OS data &copy; Crown copyright and database right <%= Time.current.year %>',
+        minZoom: 7,
+        maxNativeZoom: 16,
+        maxZoom: 20
+      });
+      baseMaps['OS Road'] = osLayer('Road');
+      baseMaps['OS Outdoor'] = osLayer('Outdoor');
+      baseMaps['OS Light'] = osLayer('Light');
+    <% end %>
+
     L.control.layers(baseMaps, {}, { position: 'bottomleft' }).addTo(map);
   };
 
