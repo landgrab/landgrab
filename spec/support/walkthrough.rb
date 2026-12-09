@@ -78,12 +78,45 @@ module Walkthrough
 
   # Helpers available inside a walkthrough
   module Helpers
-    # Saves a numbered, named screenshot of the current page, e.g. `capture 'project page'` => 01-project-page.png
-    def capture(label)
+    # Saves a numbered, named screenshot of the current page, e.g. `capture 'project page'` => 01-project-page.png.
+    # Pass `full: true` to capture the whole page rather than just the window.
+    def capture(label, full: false)
+      path = next_capture_path(label)
+      page.driver.with_playwright_page { |playwright_page| playwright_page.screenshot(path:, fullPage: full) }
+    end
+
+    # Saves a screenshot of how an email looks when opened, from the `Mail::Message` it was delivered as
+    def capture_email(mail, label)
+      html = (mail.html_part || mail).body.decoded
+      path = next_capture_path(label)
+      page.driver.with_playwright_page do |playwright_page|
+        email_page = playwright_page.context.new_page
+        email_page.set_viewport_size(width: 720, height: 800)
+        email_page.set_content(html)
+        email_page.screenshot(path:, fullPage: true)
+        email_page.close
+      end
+    end
+
+    # Waits for the email to a recipient to be delivered (mail is sent from a background job)
+    def delivered_email_to(address, timeout: 5)
+      deadline = Time.current + timeout
+      loop do
+        mail = ActionMailer::Base.deliveries.reverse.find { |delivery| delivery.to.include?(address) }
+        return mail if mail
+        raise "No email delivered to #{address}" if Time.current > deadline
+
+        sleep 0.1
+      end
+    end
+
+    private
+
+    def next_capture_path(label)
       @capture_count = (@capture_count || 0) + 1
       dir = Walkthrough.directory_for(Walkthrough.current_name)
       FileUtils.mkdir_p(dir)
-      page.save_screenshot(dir.join(format('%<n>02d-%<label>s.png', n: @capture_count, label: label.parameterize)).to_s) # rubocop:disable Lint/Debugger
+      dir.join(format('%<n>02d-%<label>s.png', n: @capture_count, label: label.parameterize)).to_s
     end
   end
 end
@@ -107,6 +140,9 @@ end
 
 Capybara.server = :puma, { Silent: true }
 
+# Pages load Bootstrap and Leaflet from their CDNs, which can be slow on a busy network or CI runner
+Capybara.default_max_wait_time = 10
+
 RSpec.configure do |config|
   config.include Walkthrough::Helpers, :walkthrough
 
@@ -122,6 +158,9 @@ RSpec.configure do |config|
     # The browser talks to the app over localhost; everything else stays blocked (or stubbed) as in other specs
     WebMock.disable_net_connect!(allow_localhost: true)
     driven_by :walkthrough
+    # Emails and other background jobs run straight away, as the flow in the browser would expect them to
+    @previous_queue_adapter = ActiveJob::Base.queue_adapter
+    ActiveJob::Base.queue_adapter = :inline
     Walkthrough.current_name = example.metadata[:walkthrough_name] || example.example_group.description.parameterize
     FileUtils.rm_rf(Walkthrough.directory_for(Walkthrough.current_name))
     page.driver.with_playwright_page { |playwright_page| Walkthrough.stub_external_services(playwright_page) }
@@ -129,5 +168,8 @@ RSpec.configure do |config|
 end
 
 RSpec.configure do |config|
-  config.after(:each, :walkthrough) { WebMock.disable_net_connect! }
+  config.after(:each, :walkthrough) do
+    WebMock.disable_net_connect!
+    ActiveJob::Base.queue_adapter = @previous_queue_adapter
+  end
 end

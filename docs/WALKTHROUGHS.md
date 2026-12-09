@@ -25,7 +25,9 @@ A comment on the PR links to the run. A failing walkthrough fails the check. For
 
 ## Writing one
 
-- Add `spec/walkthroughs/<flow>_spec.rb`; call `capture 'step name'` at each moment a reviewer should see.
+- Add `spec/walkthroughs/<flow>_spec.rb`; call `capture 'step name'` at each moment a reviewer should see (`full: true` for the whole page).
+- `capture_email(delivered_email_to('someone@example.com'), 'invitation email')` screenshots an email as the recipient would see it.
+  Background jobs run inline during walkthroughs, so emails are delivered by the time the page responds.
 - Assert on the page before each `capture`, so a screenshot is never taken mid-load.
 - Everything external is stubbed so runs are fast and offline (see `spec/support/walkthrough.rb`): map tiles,
   Stripe.js, the what3words SDK and analytics are answered in the browser, and Stripe's API with WebMock
