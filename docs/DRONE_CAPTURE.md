@@ -37,11 +37,11 @@ Draw the area to fly as a polygon and export it as KML:
 - Easiest: draw it in Google Earth or [geojson.io](https://geojson.io) and export KML.
 - Or take the plot polygons from the `plots` table (PostGIS) and export them with `ogr2ogr`.
 
-Make the polygon **slightly larger than the plots** (about 20-30 m of margin). Edge pixels are the least reliable in an orthomosaic, and the margin means the plots sit in the good part of the map.
+Make the polygon **slightly larger than the plots** (about 10 m of margin). Edge pixels are the least reliable in an orthomosaic, and the margin means the plots sit in the good part of the map.
 
 Copy the KML to the controller (USB or the controller's storage) so Pilot 2 can import it.
 
-> **Planned:** an admin button on the plot page that downloads this KML for you (the plot polygon plus a margin), so you don't need to draw it by hand. The drone can't take a pasted script: Pilot 2 imports files, and it works out the actual flight path itself from the polygon and the settings below.
+> **Planned:** an admin button on the plot page that downloads this KML for you (the plot polygon plus a 10 m margin), so you don't need to draw it by hand. The drone can't take a pasted script: Pilot 2 imports files, and it works out the actual flight path itself from the polygon and the settings below.
 
 ## 2. Plan the mission
 
@@ -77,6 +77,16 @@ Roughly, the wide camera gives these results (check Pilot 2's own estimate befor
 | 120 m | ~3.3 cm | Largest area per battery, the legal limit in many places |
 
 Pick the altitude from the finest detail you need. If people only need to find their tile and see the habitat, 100 m is plenty. Higher resolution multiplies photos, flight time and tile storage.
+
+### Trees and obstacles
+
+A Mapping mission flies a fixed pattern at a set height. It doesn't plan a route around trees, so **you** avoid them by planning:
+
+- Do a walk or a low manual flight first and note the **tallest tree, pole or wire** on or near the site. Set the mission altitude at least 20-30 m above it. If that is too high for the resolution you want, split the site into separate missions at different heights.
+- The Mavic 3 Enterprise has obstacle sensing in all directions, and you can set it to brake or bypass. Treat it as a last line of defence: it can miss thin branches, wires, bare winter twigs and anything in poor light, and it works less well at higher speeds. Check what Pilot 2 does in mapping missions in the current manual rather than assuming.
+- **Terrain follow** keeps a constant height above the model you give it. If that model is a bare-ground one, the drone will descend towards the tree tops on wooded slopes. Use a surface model that includes the trees, or leave terrain follow off and fly at a safe fixed height.
+- Set the return-to-home height above the tallest object too.
+- Keep the drone in sight, hold the controller ready to pause or take over, and stay clear of the tree line on the first pass.
 
 ### Light and weather
 
