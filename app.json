@@ -65,6 +65,10 @@
     "WHAT3WORDS_API_KEY": {
       "description": "What3Words.com API key for converting coords to 3 word addresses (e.g. to generate tiles for a plot)"
     },
+    "ARCGIS_API_KEY": {
+      "description": "Optional. ArcGIS Location Platform API key (Static basemap tiles privilege) that adds the Esri Satellite map layer. See docs/MAPS.md",
+      "required": false
+    },
     "GDAL_VERSION": "3.12.3",
     "GEOS_VERSION": "3.14.1",
     "PROJ_VERSION": "9.8.1"

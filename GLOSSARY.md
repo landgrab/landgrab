@@ -207,6 +207,12 @@ A visitor who registers without having been sent a link by anyone, usually to su
 A visitor who registers because they were sent a link: a redemption invite, a free-trial link, a referral link or a trial referral. It describes how someone arrives, not who they are, so an invited user is not necessarily a referee.
 _Avoid_: Referred buyer
 
+## Maps
+
+**Map layer**:
+One of the alternative backgrounds a person can switch between on a map, such as Google satellite imagery, OpenStreetMap or Esri Satellite. Tiles and plots are drawn on top of whichever layer is chosen.
+_Avoid_: Basemap, base layer, map style
+
 ## Testing
 
 **Walkthrough**:
