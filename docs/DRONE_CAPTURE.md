@@ -41,7 +41,7 @@ Make the polygon **slightly larger than the plots** (about 10 m of margin). Edge
 
 Copy the KML to the controller (USB or the controller's storage) so Pilot 2 can import it.
 
-> **Planned:** an admin button on the plot page that downloads this KML for you (the plot polygon plus a 10 m margin), so you don't need to draw it by hand. The drone can't take a pasted script: Pilot 2 imports files, and it works out the actual flight path itself from the polygon and the settings below.
+> **Easiest:** on the admin plot page, click **Download flight area (KML)**. It gives you the plot polygon plus a 10 m margin, so you don't need to draw it by hand. The drone can't take a pasted script: Pilot 2 imports files, and it works out the actual flight path itself from the polygon and the settings below.
 
 ## 2. Plan the mission
 
