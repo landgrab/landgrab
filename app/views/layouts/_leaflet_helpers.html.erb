@@ -28,6 +28,17 @@
       'OpenStreetMap': layer_osm
     };
 
+    <% if ENV['ARCGIS_API_KEY'].present? %>
+      // Esri World Imagery (https://developers.arcgis.com/esri-leaflet/maps/raster-tile-basemaps/display-multiple-basemap-layers/)
+      // Esri require their attribution to stay visible: see docs/MAPS.md
+      baseMaps['Esri Satellite'] = L.tileLayer('https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token={token}', {
+        token: <%= raw json_escape(ENV['ARCGIS_API_KEY'].to_json) %>,
+        attribution: 'Powered by <a href="https://www.esri.com" target="_blank">Esri</a> | Esri, Vantor, Earthstar Geographics, and the GIS User Community',
+        maxNativeZoom: 19,
+        maxZoom: 20
+      });
+    <% end %>
+
     L.control.layers(baseMaps, {}, { position: 'bottomleft' }).addTo(map);
   };
 
