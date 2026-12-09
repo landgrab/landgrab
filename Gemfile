@@ -148,3 +148,7 @@ gem 'webmock', group: :test
 gem 'omniauth-google-oauth2', '~> 1.2'
 gem 'omniauth-linkedin-openid', '~> 2.0'
 gem 'omniauth-rails_csrf_protection', '~> 2.0'
+
+# End-to-end walkthroughs: browser-driven system specs that record screenshots and video (see spec/walkthroughs)
+gem 'capybara', group: :test
+gem 'capybara-playwright-driver', group: :test
