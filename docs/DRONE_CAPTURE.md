@@ -14,7 +14,7 @@ Plot boundary (KML)  ->  Mapping mission  ->  Fly  ->  Photos (JPEG, geotagged)
 Static tiles on object storage  <-  gdal2tiles  <-  Orthomosaic (GeoTIFF)  <-  WebODM
 ```
 
-A **survey** (one orthomosaic of the site on one date) is the output. Everything up to the GeoTIFF happens on your computer, not in the Rails app.
+A **drone survey** (one orthomosaic of a plot on one date) is the output. Everything up to the GeoTIFF happens on your computer, not in the Rails app.
 
 ## 1. Before you fly
 
@@ -150,9 +150,11 @@ const survey = L.tileLayer('https://<bucket-or-cdn>/<site>/<yyyy-mm>/{z}/{x}/{y}
 
 Adding it to the app means putting it in the shared layer list in `app/views/layouts/_leaflet_helpers.html.erb`, alongside the layers described in [MAPS.md](MAPS.md). Things still to decide when doing that:
 
-- Where a survey's details (URL template, bounds, zoom range, date) are stored, and whether a survey belongs to a project (it probably does, because one flight covers several plots).
-- Whether it becomes the default layer where it exists, falling back to Google, Esri or OSM elsewhere.
-- Whether to keep older surveys when you re-fly the site, with a date picker.
+Decided so far:
+
+- A drone survey belongs to a **plot**, because a project's plots can be far apart. A plot can have many, dated, so history is kept.
+- It is a map layer that is the default wherever a drone survey covers the view, falling back to the existing layers elsewhere. The existing Google layer is left alone.
+- Tiles are pre-generated and registered by hand (URL template, bounds, zoom range, capture date) rather than uploaded and processed by the app.
 
 ## Repeating a survey
 
