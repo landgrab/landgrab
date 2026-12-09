@@ -72,3 +72,23 @@ isn't asked for card details and the subscription is paused (Stripe status
 See the [Stripe docs](https://docs.stripe.com/payments/checkout/free-trials#free-trials-without-payment-method).
 
 Create one from the Rails console: `PromoCode.create!(code: 'FREETRIAL', free_trial_days: 14)`.
+
+## Trial referrals
+
+An admin can give a user a link that offers a free trial in that user's name (a "trial referral"): the free-trial
+checkout link above plus `referrer=<the user's referral token>`:
+
+`/checkout/checkout?price=<price>&code=<code>&referrer=<referral_token>`
+
+The admin generates it on the user's admin page by choosing a price (of a public project) and a free-trial
+`PromoCode`; nothing is stored, and users can't create these themselves. Whoever follows it sees "Free trial from
+<referrer>" on the sign-up page, at checkout and on the subscription, and is referred by that user (unless they already
+have a referrer).
+
+- The referrer is carried on the Stripe subscription metadata as `trial_referrer`, and
+  `StripeSubscriptionCreateOrRefreshJob` stores it as `Subscription#trial_referrer`, along with
+  `trial_started_at` from Stripe's `trial_start`.
+- A user can only ever have one free trial (any free-trial code): anyone who has already had one is warned and
+  checks out at the full price.
+- Anything wrong with the link (unknown referrer or code, a code that isn't a free trial, the user following their own
+  link) is shown as a warning, and the rest of the link still applies.

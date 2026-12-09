@@ -215,4 +215,30 @@ RSpec.describe User do
       expect(user.subscriptions_without_tile_in(project)).to contain_exactly(mine)
     end
   end
+
+  describe '#used_free_trial?' do
+    let(:user) { create(:user) }
+
+    it 'is false with no subscriptions' do
+      expect(user).not_to be_used_free_trial
+    end
+
+    it 'is false when they have only paid subscriptions' do
+      create(:subscription, subscriber: user)
+
+      expect(user).not_to be_used_free_trial
+    end
+
+    it 'is true when a subscription they pay for began as a free trial, even once it is paid' do
+      create(:subscription, subscriber: user, trial_started_at: 1.month.ago, stripe_status: 'active')
+
+      expect(user).to be_used_free_trial
+    end
+
+    it 'is false for someone who only redeems a trial subscription' do
+      create(:subscription, redeemer: user, subscriber: create(:user), trial_started_at: 1.month.ago)
+
+      expect(user).not_to be_used_free_trial
+    end
+  end
 end

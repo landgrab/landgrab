@@ -105,6 +105,46 @@ RSpec.describe SignUpJourney do
     end
   end
 
+  context 'when the stored location is a trial referral link' do
+    let(:price) { create(:price) }
+    let(:promo_code) { create(:promo_code, :free_trial) }
+    let(:referrer) { create(:user, first_name: 'Janine') }
+    let(:referrer_token) { referrer.referral_token }
+    let(:code) { promo_code.code }
+    let(:location) { routes.checkout_checkout_path(price: price.hashid, code:, referrer: referrer_token) }
+
+    it 'is an invited trial referral journey naming the referrer and the price’s project' do
+      expect(journey).to have_attributes(kind: :trial_referral, invited?: true, sender_name: 'Janine', project: price.project, warnings: [])
+    end
+
+    context 'when the referrer is unknown' do
+      let(:referrer_token) { 'doesnotexist' }
+
+      it 'is still a trial journey, with a warning' do
+        expect(journey).to have_attributes(kind: :trial, sender_name: nil, project: price.project)
+        expect(journey.warnings).to contain_exactly(/couldn't tell who sent this link/)
+      end
+    end
+
+    context 'when the code is not a free trial' do
+      let(:promo_code) { create(:promo_code) }
+
+      it 'is only a referral, with a warning' do
+        expect(journey).to have_attributes(kind: :referral, sender_name: 'Janine')
+        expect(journey.warnings).to contain_exactly(/doesn't include a free trial/)
+      end
+    end
+
+    context 'when the code is unknown' do
+      let(:code) { 'NOPE' }
+
+      it 'is only a referral, with a warning' do
+        expect(journey).to have_attributes(kind: :referral, sender_name: 'Janine')
+        expect(journey.warnings).to contain_exactly(/doesn't include a free trial/)
+      end
+    end
+  end
+
   context 'when the stored location is a checkout link with a discount code' do
     let(:price) { create(:price) }
     let(:promo_code) { create(:promo_code) }

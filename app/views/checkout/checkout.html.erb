@@ -1,4 +1,11 @@
-<h1><%= title(@promo_code&.free_trial? ? 'Start your free trial – no card needed' : 'Checkout') %></h1>
+<% heading = if @trial_referrer.present?
+                "Your free trial from #{@trial_referrer.display_name} – no card needed"
+              elsif @promo_code&.free_trial?
+                'Start your free trial – no card needed'
+              else
+                'Checkout'
+              end %>
+<h1><%= title heading %></h1>
 
 <% if @stripe_err.present? %>
   <%= bootstrap_alert @stripe_err %>

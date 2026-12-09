@@ -48,6 +48,37 @@ RSpec.describe StripeSubscriptionCreateOrRefreshJob do
       end
     end
 
+    context 'when the subscription started as a free trial from a trial referrer' do
+      let(:referrer) { create(:user) }
+
+      before do
+        subscription_body[:metadata][:trial_referrer] = referrer.hashid
+        subscription_body[:trial_start] = 1_700_000_000
+        stub_stripe_api(:get, 200, "subscriptions/#{subscription_stripe_id}", subscription_body)
+      end
+
+      it 'records when the trial started and who it was from' do
+        subscription = perform
+
+        expect(subscription).to have_attributes(trial_referrer: referrer, trial_started_at: Time.zone.at(1_700_000_000), free_trial?: true)
+      end
+
+      it 'keeps the trial referrer when the subscription is refreshed' do
+        perform
+        subscription_body[:metadata][:trial_referrer] = create(:user).hashid
+
+        expect(job.class.new.perform(subscription_stripe_id).trial_referrer).to eq referrer
+      end
+    end
+
+    context 'when the subscription did not start as a free trial' do
+      before { stub_stripe_api(:get, 200, "subscriptions/#{subscription_stripe_id}", subscription_body) }
+
+      it 'records no trial' do
+        expect(perform).to have_attributes(trial_referrer: nil, trial_started_at: nil, free_trial?: false)
+      end
+    end
+
     context 'with no project in metadata' do
       before do
         create(:project) # a project that must not be guessed

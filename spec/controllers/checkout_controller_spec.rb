@@ -110,6 +110,122 @@ RSpec.describe CheckoutController do
       end
     end
 
+    shared_context 'with a trial referral link' do
+      let(:promo_code) { create(:promo_code, :free_trial, code: 'FREETRIAL') }
+      let(:referrer) { create(:user, first_name: 'Janine') }
+      let(:referrer_token) { referrer.referral_token }
+
+      def follow_link
+        get :checkout, params: { price: price.hashid, code: promo_code.code, referrer: referrer_token }
+      end
+    end
+
+    context 'with a trial referral link' do
+      include_context 'with a trial referral link'
+
+      it 'headlines the page as a free trial from the referrer' do
+        follow_link
+
+        expect(response.body).to include('Your free trial from Janine – no card needed')
+      end
+
+      it 'records the referrer on the subscription metadata' do
+        follow_link
+
+        expect(Stripe::Checkout::Session).to have_received(:create).with(
+          hash_including(subscription_data: hash_including(metadata: hash_including(trial_referrer: referrer.hashid)))
+        )
+      end
+
+      it 'refers the user to them' do
+        expect { follow_link }.to change { user.reload.referrer }.from(nil).to(referrer)
+      end
+
+      it 'keeps a referrer the user already has' do
+        other = create(:user)
+        user.update!(referrer: other)
+
+        follow_link
+
+        expect(user.reload.referrer).to eq other
+      end
+    end
+
+    context 'with a trial referral link from the user themselves' do
+      include_context 'with a trial referral link'
+
+      let(:referrer_token) { user.referral_token }
+
+      it 'warns and offers the trial without a referrer' do
+        follow_link
+
+        expect(flash.now[:warning]).to include("can't be referred by yourself")
+        expect(response.body).to include('Start your free trial – no card needed')
+        expect(user.reload.referrer).to be_nil
+      end
+    end
+
+    context 'with a trial referral link from an unknown referrer' do
+      include_context 'with a trial referral link'
+
+      let(:referrer_token) { 'doesnotexist' }
+
+      it 'warns but still starts the trial' do
+        follow_link
+
+        expect(flash.now[:warning]).to include("couldn't tell who sent this link")
+        expect(Stripe::Checkout::Session).to have_received(:create).with(hash_including(subscription_data: hash_including(trial_period_days: 14)))
+      end
+    end
+
+    context 'with a trial referral link whose code is not a free trial' do
+      include_context 'with a trial referral link'
+
+      let(:promo_code) { create(:promo_code) }
+
+      it 'warns, refers the user and applies the code as usual' do
+        follow_link
+
+        expect(flash.now[:warning]).to include("doesn't include a free trial")
+        expect(user.reload.referrer).to eq referrer
+        expect(Stripe::Checkout::Session).to have_received(:create).with(hash_including(discounts: [{ promotion_code: promo_code.stripe_id }]))
+      end
+    end
+
+    context 'with a trial referral link when the user has already had a free trial' do
+      include_context 'with a trial referral link'
+
+      before { create(:subscription, subscriber: user, trial_started_at: 1.year.ago) }
+
+      it 'warns and checks out at the full price' do
+        follow_link
+
+        expect(flash.now[:warning]).to include('already used a free trial')
+        expect(Stripe::Checkout::Session).to have_received(:create).with(hash_including(subscription_data: { metadata: anything }))
+        expect(response.body).to include('<h1>Checkout</h1>')
+      end
+
+      it 'still refers them' do
+        expect { follow_link }.to change { user.reload.referrer }.to(referrer)
+      end
+    end
+
+    it 'warns about an unknown promo code and carries on' do
+      get :checkout, params: { price: price.hashid, code: 'NOPE' }
+
+      expect(response).to be_successful
+      expect(flash.now[:warning]).to include("couldn't find the code 'NOPE'")
+    end
+
+    it 'stops a second free trial from any free-trial code' do
+      create(:subscription, subscriber: user, trial_started_at: 1.year.ago)
+
+      get :checkout, params: { price: price.hashid, code: create(:promo_code, :free_trial, code: 'FREETRIAL').code }
+
+      expect(flash.now[:warning]).to include('already used a free trial')
+      expect(Stripe::Checkout::Session).to have_received(:create).with(hash_including(allow_promotion_codes: true))
+    end
+
     it 'headlines the page as a checkout for ordinary promo codes' do
       get :checkout, params: { price: price.hashid, code: promo_code.code }
 

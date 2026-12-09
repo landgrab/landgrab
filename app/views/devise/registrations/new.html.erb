@@ -3,6 +3,10 @@
 
 <h1><%= title sign_up_heading(journey) %></h1>
 
+<% journey.warnings.each do |warning| %>
+  <%= bootstrap_alert warning, 'warning' %>
+<% end %>
+
 <% if journey.invited? %>
   <p class="lead">Create an account so your tile is saved to you.</p>
 <% end %>

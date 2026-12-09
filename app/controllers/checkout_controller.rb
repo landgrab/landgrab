@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class CheckoutController < ApplicationController
+  include TrialReferralCheckout
+
   skip_before_action :authenticate_user!, only: %i[checkout generate]
 
   before_action :ensure_stripe_enrollment, only: %i[checkout]
@@ -10,6 +12,7 @@ class CheckoutController < ApplicationController
   before_action :set_project, only: %i[checkout]
   before_action :set_redemption_mode, only: %i[checkout]
   before_action :set_promo_code, only: %i[checkout]
+  before_action :apply_trial_referral, only: %i[checkout]
 
   SUBSCRIPTION_PENDING_MESSAGE = "Thanks! We're still setting up your subscription, which can take a minute. " \
                                  'Please refresh this page shortly and it will appear here.'
@@ -63,7 +66,8 @@ class CheckoutController < ApplicationController
   def create_stripe_checkout
     @stripe_checkout = Stripe::Checkout::Session.create(
       CheckoutService.session_payload(customer_id: current_user.stripe_customer_id, price: @price, tile: @tile,
-                                      promo_code: @promo_code, redemption_mode: @redemption_mode)
+                                      promo_code: @promo_code, redemption_mode: @redemption_mode,
+                                      trial_referrer: @trial_referrer)
                      .merge(return_url: build_success_url)
     )
     nil # return no error
@@ -103,8 +107,12 @@ class CheckoutController < ApplicationController
     raise "Invalid redemption mode: #{@redemption_mode}" unless [nil, CheckoutService::REDEMPTION_MODE_SELF, CheckoutService::REDEMPTION_MODE_GIFT].include?(@redemption_mode)
   end
 
+  # An unknown code is warned about but doesn't stop the checkout
   def set_promo_code
-    @promo_code = PromoCode.find_by!(code: params.expect(:code)) if params[:code].present?
+    return if params[:code].blank?
+
+    @promo_code = PromoCode.find_by(code: params[:code])
+    add_checkout_warning("We couldn't find the code '#{params[:code]}', so it hasn't been applied.") if @promo_code.nil?
   end
 
   def retrieve_authorised_checkout_session

@@ -15,6 +15,13 @@
   <% end %>
 </p>
 
+<% if @subscription.trial_referrer.present? %>
+  <p class="text-muted">
+    <%= @subscription.stripe_status_trialing? || @subscription.stripe_status_paused? ? 'Free trial' : 'Started as a free trial' %>
+    from <%= @subscription.trial_referrer.display_name %>
+  </p>
+<% end %>
+
 <% if @subscription.usable_stripe_status? %>
   <% if @subscription.redeemer.nil? %>
     <%= render 'subscriptions/redemption_options', subscription: @subscription %>

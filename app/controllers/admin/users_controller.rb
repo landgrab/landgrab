@@ -26,7 +26,11 @@ module Admin
       end
     end
 
-    def show; end
+    def show
+      @trial_prices = Price.joins(:project).where(projects: { public: true }).includes(:project).order('projects.title', :title)
+      @trial_promo_codes = PromoCode.where.not(free_trial_days: nil).order(:code)
+      @trial_referral_url = trial_referral_url
+    end
 
     def edit; end
 
@@ -40,6 +44,15 @@ module Admin
     end
 
     private
+
+    # A link for the user to share that offers a free trial in their name; nothing is stored
+    def trial_referral_url
+      price = Price.find_by_hashid(params[:trial_price].to_s.upcase)
+      promo_code = @trial_promo_codes.find_by(code: params[:trial_code])
+      return unless price && promo_code
+
+      checkout_checkout_url(price: price.hashid, code: promo_code.code, referrer: @user.referral_token)
+    end
 
     def set_user
       @user = User.find_by_hashid!(params[:id])
