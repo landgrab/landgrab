@@ -15,6 +15,7 @@ concurrency:
 jobs:
   walkthroughs:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     env:
       RAILS_ENV: test
@@ -45,14 +46,25 @@ jobs:
 
     - uses: ./.github/actions/install-system-deps
 
-    - name: Install Playwright browser
+    - name: Find Playwright version
       # The Playwright version that the Ruby client is compatible with is the single source of truth
+      id: playwright
       run: |
         version=$(bundle exec ruby -e 'require "playwright"; puts Playwright::COMPATIBLE_PLAYWRIGHT_VERSION')
-        npx --yes "playwright@${version}" install --with-deps chromium
+        echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Playwright browser
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+    - name: Install Playwright browser
+      # Browser download is skipped when cached; --with-deps still installs the OS libraries it needs
+      run: npx --yes "playwright@${{ steps.playwright.outputs.version }}" install --with-deps chromium
 
     - name: Create database
-      run: bundler exec rails db:setup
+      run: bundler exec rails db:create db:schema:load
 
     - name: Run walkthroughs
       run: bin/rspec --tag walkthrough
