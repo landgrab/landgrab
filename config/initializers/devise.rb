@@ -25,13 +25,14 @@ Devise.setup do |config|
   # note that it will be overwritten if you use your own mailer class
   # with default "from" parameter.
   # NOTE: If changing this, also update `default from` in `app/mailers/application_mailer.rb`
-  config.mailer_sender = "\"#{ENV.fetch('SITE_TITLE', 'Landgrab')} Support\" <#{ENV.fetch('EMAIL_FROM_ADDRESS', 'landgrab@example.com')}>".freeze
+  config.mailer_sender = "\"#{ENV.fetch('SITE_TITLE', 'Landgrab')}\" <#{ENV.fetch('EMAIL_FROM_ADDRESS', 'landgrab@example.com')}>".freeze
 
   # Configure the class responsible to send e-mails.
   # config.mailer = 'Devise::Mailer'
 
   # Configure the parent class responsible to send e-mails.
-  # config.parent_mailer = 'ActionMailer::Base'
+  # Inherit the shared layout (with the business details footer) from our own mailer
+  config.parent_mailer = 'ApplicationMailer'
 
   # ==> ORM configuration
   # Load and configure the ORM. Supports :active_record (default) and
