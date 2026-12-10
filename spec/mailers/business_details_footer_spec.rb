@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe 'Business details footer on customer emails' do
+RSpec.describe ApplicationMailer, 'business details footer' do
   def expect_business_details(mail)
     expect(mail.html_part&.body&.decoded || mail.body.decoded)
       .to include(LandgrabService.email_organisation_name, LandgrabService.email_postal_address)
