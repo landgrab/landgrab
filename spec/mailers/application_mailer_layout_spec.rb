@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe ApplicationMailer, 'business details footer' do
+RSpec.describe ApplicationMailer, '#layout' do
   def expect_business_details(mail)
     expect(mail.html_part&.body&.decoded || mail.body.decoded)
       .to include(LandgrabService.email_organisation_name, LandgrabService.email_postal_address)
@@ -22,6 +22,6 @@ RSpec.describe ApplicationMailer, 'business details footer' do
   it 'is sent from the site name, like all other emails' do
     mail = Devise::Mailer.reset_password_instructions(create(:user), 'token')
 
-    expect(mail[:from].value).to eq(ApplicationMailer.default[:from])
+    expect(mail[:from].value).to eq(described_class.default[:from])
   end
 end
