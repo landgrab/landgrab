@@ -19,6 +19,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     env:
       RAILS_ENV: test
@@ -53,9 +54,8 @@ jobs:
     - uses: ./.github/actions/install-system-deps
 
     - name: Create database
-      # Environment variable used to create a new PostgreSQL client.
-      run: |
-        bundler exec rails db:setup
+      # Load the schema only: db:setup would also run db/seeds.rb, which the specs don't use.
+      run: bundler exec rails db:create db:schema:load
 
     - name: Run Rspec
       run: bin/rspec

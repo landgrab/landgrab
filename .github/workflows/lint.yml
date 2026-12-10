@@ -17,12 +17,11 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  build:
+  # Independent checks run as parallel jobs so wall-clock time is the slowest one, not the sum, and a failure in one
+  # doesn't hide the results of the others.
+  rubocop:
     runs-on: ubuntu-latest
-
-    env:
-      DEVISE_SECRET_KEY: devise-ci-secret-key
-
+    timeout-minutes: 10
     steps:
     - uses: actions/checkout@v4
 
@@ -37,12 +36,34 @@ jobs:
     - name: Run Ruumba (RuboCop on views)
       run: bin/ruumba
 
+  brakeman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DEVISE_SECRET_KEY: devise-ci-secret-key
+    steps:
+    - uses: actions/checkout@v4
+
+    - uses: ruby/setup-ruby@v1
+      with:
+        bundler-cache: true
+
     - name: Run Brakeman
       run: bin/brakeman
+
+  traceroute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DEVISE_SECRET_KEY: devise-ci-secret-key
+    steps:
+    - uses: actions/checkout@v4
+
+    - uses: ruby/setup-ruby@v1
+      with:
+        bundler-cache: true
 
     - uses: ./.github/actions/install-system-deps
 
     - name: Run Traceroute (detect unused actions/routes)
-      env:
-        DEVISE_SECRET_KEY: devise-ci-secret-key
       run: bin/traceroute
