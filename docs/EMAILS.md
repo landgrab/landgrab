@@ -6,9 +6,9 @@ The email templates are in [app/views](../app/views) (look in the folders ending
 
 ## Who emails come from
 
-Every email is sent from one address, shown as the site's name. For example, with `SITE_TITLE` set to "Wild Meadows" and `EMAIL_FROM_ADDRESS` set to `hello@wildmeadows.org`, customers see:
+Every email is sent from one address, shown as the site's name. For example, with `SITE_TITLE` set to "Example Land Trust" and `EMAIL_FROM_ADDRESS` set to `hello@example.com`, customers see:
 
-> Wild Meadows <hello@wildmeadows.org>
+> Example Land Trust <hello@example.com>
 
 | Setting | What it does | If not set |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ Emails are delivered by [Postmark](https://postmarkapp.com). Set `POSTMARK_SERVE
 - Postmark only sends from addresses or domains you've verified. Verify the `EMAIL_FROM_ADDRESS` address (or its domain) in Postmark first, or sends will be rejected.
 - The default token, `POSTMARK_API_TEST`, accepts emails without delivering them. It's useful for review apps and trying things out.
 
-Links in emails point at your site's domain. Set `APP_DOMAIN` to your site's domain (for example `wildmeadows.org`). On Heroku, if it isn't set, links use the app's `herokuapp.com` address instead.
+Links in emails point at your site's domain. Set `APP_DOMAIN` to your site's domain (for example `example.com`). On Heroku, if it isn't set, links use the app's `herokuapp.com` address instead.
 
 ## Where to set these
 
