@@ -26,9 +26,9 @@ Every email ends with the name and postal address of the organisation that sent 
 | Setting | What it does | If not set |
 | --- | --- | --- |
 | `EMAIL_ORGANISATION_NAME` | The legal or trading name of the organisation. | The value of `SITE_TITLE` |
-| `EMAIL_POSTAL_ADDRESS` | The organisation's postal address. | A placeholder address, `1 Example Street, London, EX1 1AA` |
+| `EMAIL_POSTAL_ADDRESS` | The organisation's postal address. | The words `ADDRESS NOT CONFIGURED` |
 
-Always set `EMAIL_POSTAL_ADDRESS` in production. If you don't, customers will see the placeholder address.
+Always set `EMAIL_POSTAL_ADDRESS` in production. If you don't, customers will see "ADDRESS NOT CONFIGURED" in the footer.
 
 Project update bulletins also have a link in the footer so customers can unsubscribe from them.
 

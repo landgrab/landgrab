@@ -22,7 +22,7 @@ class LandgrabService
     end
 
     def email_postal_address
-      ENV.fetch('EMAIL_POSTAL_ADDRESS', '1 Example Street, London, EX1 1AA')
+      ENV.fetch('EMAIL_POSTAL_ADDRESS', 'ADDRESS NOT CONFIGURED')
     end
   end
 end
