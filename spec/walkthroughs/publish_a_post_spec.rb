@@ -17,10 +17,13 @@ RSpec.describe 'Admin publishes a post about a tile' do
     capture 'admin posts'
 
     click_on 'New Post'
-    fill_in 'Title', with: 'First hedgerow planted'
+    # The rich text editors load from a CDN and replace the form's text boxes once ready, so wait for them before
+    # typing anything, or the editors' setup can interrupt the typing and move it into another field.
     body_field = find('label', text: 'Body', exact_text: true).ancestor('.row')
-    body_field.find('.toastui-editor-md-container .ProseMirror')
-              .send_keys('We planted the first hedgerow beside ///apple.mango.plum this morning - thank you for supporting it!')
+    body_editor = body_field.find('.toastui-editor-md-container .ProseMirror')
+
+    fill_in 'Title', with: 'First hedgerow planted'
+    body_editor.send_keys('We planted the first hedgerow beside ///apple.mango.plum this morning - thank you for supporting it!')
     capture 'write the post'
 
     click_on 'Create Post'
