@@ -7,49 +7,53 @@
     <div class="collapse navbar-collapse" id="adminNavbarSupportedContent">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <% [
-          ['Projects', admin_projects_path],
-          ['Plots', admin_plots_path],
           [
-            'Posts',
+            'Land',
             [
-              ['All Posts', admin_posts_path],
+              ['Projects', admin_projects_path],
+              ['Plots', admin_plots_path],
+              ['Tiles', admin_tiles_path]
+            ]
+          ],
+          [
+            'Updates',
+            [
+              ['Posts', admin_posts_path],
               ['Bulletins', admin_bulletins_path],
+              ['Comments', admin_comments_path],
               ['Post Views', admin_post_views_path],
-              ['Comments', admin_comments_path]
+              ['Email Deliveries', admin_email_deliveries_path]
             ]
           ],
           [
             'Prices & Payments',
             [
+              ['Subscriptions', admin_subscriptions_path],
               ['Prices', admin_prices_path],
               ['Promo Codes', admin_promo_codes_path],
-              ['Subscriptions', admin_subscriptions_path],
               ['Redemption Invites', admin_redemption_invites_path]
             ]
           ],
-          ['Tiles', admin_tiles_path],
-          ['Teams', admin_teams_path],
-          ['Users', admin_users_path],
-          ['Email Deliveries', admin_email_deliveries_path]
-        ].each do |text, config| %>
-          <% if config.instance_of?(Array) %>
-            <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <%= text %>
-              </a>
-              <ul class="dropdown-menu">
-                <% config.each do |linktext, url| %>
-                  <li>
-                    <%= active_navlink linktext, url, 'dropdown-item' %>
-                  </li>
-                <% end %>
-              </ul>
-            </li>
-          <% else %>
-            <li class="nav-item">
-              <%= active_navlink text, config %>
-            </li>
-          <% end %>
+          [
+            'People',
+            [
+              ['Users', admin_users_path],
+              ['Teams', admin_teams_path]
+            ]
+          ]
+        ].each do |text, links| %>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle<%= ' active' if links.any? { |_, url| current_page?(url) } %>" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <%= text %>
+            </a>
+            <ul class="dropdown-menu">
+              <% links.each do |linktext, url| %>
+                <li>
+                  <%= active_navlink linktext, url, 'dropdown-item' %>
+                </li>
+              <% end %>
+            </ul>
+          </li>
         <% end %>
       </ul>
     </div>
