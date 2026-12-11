@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Finds, links or creates the User for an OmniAuth sign-in (see docs/GOOGLE_LOGIN.md):
+# Finds, links or creates the User for an OmniAuth sign-in (see docs/SOCIAL_AUTH.md):
 #
 # 1. An existing auth identity for the provider's uid signs its user in.
 # 2. Otherwise the provider must report a verified email. That email matching an existing user links the
