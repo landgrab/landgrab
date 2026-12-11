@@ -10,6 +10,7 @@ class Bulletin < ApplicationRecord
 
   validates :subject, presence: true
   validates :posts, presence: true
+  validates :intro, no_admin_links: true
   validate :posts_share_audience
   validate :unchanged_once_confirmed, on: :update
 

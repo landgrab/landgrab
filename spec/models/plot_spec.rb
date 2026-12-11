@@ -261,4 +261,13 @@ RSpec.describe Plot do
       expect(plot.random_available_tile).to eq(available)
     end
   end
+
+  describe 'admin links' do
+    it 'rejects a link to an admin page in the description' do
+      plot = build(:plot, description: '[here](/admin/plots/1)')
+
+      expect(plot).not_to be_valid
+      expect(plot.errors[:description]).to be_present
+    end
+  end
 end

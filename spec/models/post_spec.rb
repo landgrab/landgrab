@@ -207,4 +207,15 @@ RSpec.describe Post do
       expect(Array.new(5) { post.random_available_associated_tile }).to all(eq(project_tile))
     end
   end
+
+  describe 'admin links' do
+    %i[preview body].each do |field|
+      it "rejects a link to an admin page in #{field}" do
+        post[field] = '[here](/admin/posts/R4X9J6)'
+
+        expect(post).not_to be_valid
+        expect(post.errors[field]).to be_present
+      end
+    end
+  end
 end
