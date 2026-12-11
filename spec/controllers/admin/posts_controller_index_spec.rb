@@ -8,4 +8,32 @@ RSpec.describe Admin::PostsController do
   describe 'GET index with none' do
     it_behaves_like 'an admin index with a single empty state', 'No posts found'
   end
+
+  describe 'GET index filtered by plot or project' do
+    let(:plot) { create(:plot) }
+    let(:project) { create(:project) }
+
+    before do
+      create(:post, title: 'About the plot').tap { |post| create(:post_association, post:, postable: plot) }
+      create(:post, title: 'About the project').tap { |post| create(:post_association, post:, postable: project) }
+    end
+
+    def listed_titles
+      response.parsed_body.css('tbody td a').map(&:text)
+    end
+
+    it 'lists only posts attached to the plot, ignoring its project' do
+      plot.update!(project:)
+
+      get :index, params: { plot: plot.hashid }
+
+      expect(listed_titles).to eq ['About the plot']
+    end
+
+    it 'lists only posts attached to the project' do
+      get :index, params: { project: project.hashid }
+
+      expect(listed_titles).to eq ['About the project']
+    end
+  end
 end

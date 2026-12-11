@@ -9,7 +9,11 @@
 <%= render 'admin/plots/table', project: @project, plots: @project.plots %>
 
 <h2>Posts about this Project</h2>
-<%= render 'admin/posts/table', posts: @project.posts, cols: %w[title preview author published] %>
+<%= render 'admin/posts/table',
+           posts: @project.posts.order(id: :desc).limit(5),
+           cols: %w[title preview author published],
+           total_count: @project.posts.count,
+           view_all_path: admin_posts_path(project: @project.hashid) %>
 
 <h2>Prices for this Project</h2>
 <%= render 'admin/prices/table', project: @project %>

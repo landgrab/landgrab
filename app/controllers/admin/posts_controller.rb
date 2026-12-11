@@ -9,9 +9,7 @@ module Admin
     has_scope :preview
 
     def index
-      @posts = apply_scopes(Post).all
-      @posts = @posts.where(author_id: User.decode_id(params[:author])) if params[:author].present?
-      @posts = @posts.published(%w[1 true].include?(params[:published])) if params[:published].present?
+      @posts = filtered_posts
 
       respond_to do |format|
         format.html do
@@ -103,6 +101,19 @@ module Admin
         @post,
         **params.fetch(:post, {}).permit(:tile_w3w_list, team_ids: [], project_ids: [], plot_ids: []).to_h.symbolize_keys
       )
+    end
+
+    def filtered_posts
+      posts = apply_scopes(Post).all
+      posts = posts.where(author_id: User.decode_id(params[:author])) if params[:author].present?
+      posts = posts.published(%w[1 true].include?(params[:published])) if params[:published].present?
+      filter_by_postables(posts)
+    end
+
+    def filter_by_postables(posts)
+      posts = posts.associated_with(Plot.find_by_hashid!(params[:plot])) if params[:plot].present?
+      posts = posts.associated_with(Project.find_by_hashid!(params[:project])) if params[:project].present?
+      posts
     end
 
     def set_post

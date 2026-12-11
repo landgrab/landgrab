@@ -13,6 +13,18 @@
                    { include_blank: '[ Published? ]', class: 'form-select' } %>
   </div>
 
+  <div class="col-sm-2">
+    <%= label_tag :plot, 'Plot', class: 'visually-hidden' %>
+    <%= select_tag :plot, options_from_collection_for_select(Plot.order(:title), :hashid, :title, params[:plot]),
+                          { include_blank: '[ All Plots ]', class: 'form-select' } %>
+  </div>
+
+  <div class="col-sm-2">
+    <%= label_tag :project, 'Project', class: 'visually-hidden' %>
+    <%= select_tag :project, options_from_collection_for_select(Project.order(:title), :hashid, :title, params[:project]),
+                             { include_blank: '[ All Projects ]', class: 'form-select' } %>
+  </div>
+
   <%= render_filter_text(:title, 'Title', col: 2) %>
   <%= render_filter_text(:body, 'Body', col: 2) %>
   <%= render_filter_text(:preview, 'Preview', col: 2) %>
