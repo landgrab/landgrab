@@ -3,7 +3,7 @@
 class BulletinMailer < ApplicationMailer
   helper :email
 
-  layout 'bulletin_mailer'
+  layout 'styled_mailer'
 
   # BulletinMailer.with(bulletin:, user:).bulletin
   def bulletin

@@ -10,7 +10,8 @@ RSpec.describe Admin::ProjectsController do
       'project_description' => 'full',
       'project_welcome_text' => 'full',
       'project_subscriber_benefits' => 'full',
-      'project_tile_reminder_body' => 'email'
+      'project_tile_reminder_body' => 'email',
+      'project_redemption_reminder_body' => 'email'
     }
   end
 end
