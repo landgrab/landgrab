@@ -194,4 +194,13 @@ RSpec.describe Bulletin do
       expect(bulletin.audience).to be_empty
     end
   end
+
+  describe 'admin links' do
+    it 'rejects a link to an admin page in the intro' do
+      bulletin = build(:bulletin, intro: '[here](/admin/posts/1)')
+
+      expect(bulletin).not_to be_valid
+      expect(bulletin.errors[:intro]).to be_present
+    end
+  end
 end

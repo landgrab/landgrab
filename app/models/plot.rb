@@ -19,6 +19,7 @@ class Plot < ApplicationRecord
 
   validates :title, presence: true
   validates :polygon, presence: true
+  validates :description, no_admin_links: true
 
   stored_image :hero_image, url_attribute: :hero_image_url, variants: StoredImage::HERO_IMAGE_VARIANTS,
                             placeholder: -> { PlaceholderImageService.url(width: 800, height: 400, text: title) }

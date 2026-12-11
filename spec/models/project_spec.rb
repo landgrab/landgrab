@@ -222,4 +222,15 @@ RSpec.describe Project do
       expect(project.random_available_tile).to eq(available)
     end
   end
+
+  describe 'admin links' do
+    %i[description welcome_text subscriber_benefits tile_reminder_body].each do |field|
+      it "rejects a link to an admin page in #{field}" do
+        project = build(:project, field => '[here](/admin/projects/1)')
+
+        expect(project).not_to be_valid
+        expect(project.errors[field]).to be_present
+      end
+    end
+  end
 end

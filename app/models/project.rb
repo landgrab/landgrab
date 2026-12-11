@@ -21,6 +21,7 @@ class Project < ApplicationRecord
   before_validation :assign_slug
   after_create :ensure_hashid_is_not_another_projects_slug
   validates :website, url: true, allow_blank: true
+  validates :description, :welcome_text, :subscriber_benefits, :tile_reminder_body, no_admin_links: true
 
   stored_image :hero_image, url_attribute: :hero_image_url, variants: StoredImage::HERO_IMAGE_VARIANTS,
                             placeholder: -> { PlaceholderImageService.url(width: 800, height: 400, text: title) }

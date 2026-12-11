@@ -124,6 +124,10 @@ _Avoid_: Reader, audience member
 A user's reply on a post, which may be public or private.
 _Avoid_: Reply, message
 
+**Admin link**:
+A link in admin-written content to a page under `/admin`, which only admins can open, so subscribers would reach a dead end. Content may not contain one; it should link to the corresponding public page instead.
+_Avoid_: Backend link, internal link
+
 **Bulletin**:
 An email an admin composes to tell users about one or more posts, made of an optional intro and a preview of each post with a link to read it. Every post in a bulletin must have exactly the same users able to view it, and those users are the bulletin's audience. It is a draft until an admin confirms it, which requires every post to be published, and cannot be changed once confirmed.
 _Avoid_: Campaign, newsletter, mailing, broadcast
