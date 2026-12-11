@@ -5,6 +5,26 @@ RSpec.describe Admin::SubscriptionsController do
 
   let(:subscription) { create(:subscription, subscriber:, redeemer:) }
 
+  describe 'GET subscriptions#index as CSV' do
+    subject(:do_get) { get :index, format: :csv }
+
+    let(:subscriber) { create(:user) }
+    let(:redeemer) { create(:user) }
+
+    before do
+      sign_in(create(:user, admin: true), scope: :user)
+    end
+
+    it 'exports a header row and one row per subscription' do
+      subscription
+
+      do_get
+
+      rows = CSV.parse(response.body)
+      expect(rows.map(&:first)).to eq(['Subscription ID', subscription.hashid])
+    end
+  end
+
   describe 'PATCH subscriptions#update' do
     subject(:do_patch) do
       patch :update, params: { id: subscription.hashid, subscription: subscription_params }

@@ -12,14 +12,17 @@ module Admin
     has_scope :with_redeemer, as: :redeemer_id
 
     def index
-      @subscriptions = apply_scopes(Subscription)
+      @subscriptions = apply_scopes(Subscription).all
 
       respond_to do |format|
         format.html do
           @subscriptions = @subscriptions.includes(:subscriber, :redeemer, :tile).order(id: :desc).page(params[:page])
           render :index
         end
-        format.csv { render_csv('subscriptions') }
+        format.csv do
+          @subscriptions = @subscriptions.includes(:subscriber, :redeemer, :tile).order(id: :desc)
+          render_csv('subscriptions')
+        end
       end
     end
 
