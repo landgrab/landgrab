@@ -1,4 +1,6 @@
-<% cols ||= %w[title preview author created published] %>
+<% cols ||= %w[title preview author created published]
+view_all_path ||= nil
+total_count ||= nil %>
 
 <% cols_remaining = cols.dup %>
 
@@ -53,6 +55,11 @@
               <%= render_post_published_state(post) %>
             </td>
           <% end %>
+        </tr>
+      <% end %>
+      <% if view_all_path && total_count && total_count > posts.size %>
+        <tr>
+          <td colspan="<%= cols.size %>"><%= link_to "View all #{total_count} posts", view_all_path %></td>
         </tr>
       <% end %>
     </tbody>
