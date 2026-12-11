@@ -59,7 +59,7 @@
       "value": "POSTMARK_API_TEST"
     },
     "SOLID_QUEUE_IN_PUMA": {
-      "description": "Run background jobs (e.g. sending emails) inside the web process. On by default in production; set to false only if you run the separate `jobs` process. See docs/SETUP.md",
+      "description": "Run background jobs (e.g. sending emails) inside the web process. On by default; set to false only if you run the separate `jobs` process. See docs/SETUP.md",
       "required": false
     },
     "SITE_TITLE": {

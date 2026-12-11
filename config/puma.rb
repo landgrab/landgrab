@@ -36,10 +36,9 @@ port ENV.fetch('PORT', 3000)
 plugin :tmp_restart
 
 # Run the Solid Queue supervisor inside of Puma, so background jobs (e.g. emails) are processed
-# without a separate worker. On by default in production; set SOLID_QUEUE_IN_PUMA=false to opt out
-# when running the `jobs` process separately, or =true to opt in elsewhere. See docs/SETUP.md.
-solid_queue_in_puma = ENV.fetch('SOLID_QUEUE_IN_PUMA', ENV['RAILS_ENV'] == 'production')
-plugin :solid_queue if %w[true 1 yes].include?(solid_queue_in_puma.to_s.downcase)
+# without a separate worker. On by default in every environment; set SOLID_QUEUE_IN_PUMA=false to
+# opt out when running the `jobs` process separately. See docs/SETUP.md.
+plugin :solid_queue if %w[false 0 no].exclude?(ENV.fetch('SOLID_QUEUE_IN_PUMA', 'true').downcase)
 
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.
