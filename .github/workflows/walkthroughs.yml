@@ -97,22 +97,3 @@ jobs:
           echo
           echo "Download the \`walkthrough-screenshots\` and \`walkthrough-videos\` artifacts from this run (kept for 90 days)."
         } >> "$GITHUB_STEP_SUMMARY"
-
-  comment:
-    # Posts (and on later pushes, updates) one comment linking to the run's artifacts. Fork PRs only get a read-only
-    # token so are skipped; their artifacts are still on the run page.
-    needs: walkthroughs
-    if: always() && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: write
-    steps:
-    - name: Comment on the pull request
-      env:
-        GH_TOKEN: ${{ github.token }}
-        GH_REPO: ${{ github.repository }}
-        RESULT: ${{ needs.walkthroughs.result }}
-        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        PR_NUMBER: ${{ github.event.pull_request.number }}
-      run: |
-        gh pr comment "$PR_NUMBER" --edit-last --create-if-none --body "**Walkthroughs: ${RESULT}.** Screenshots and videos of the key user flows are attached to [this run](${RUN_URL}#artifacts) as the \`walkthrough-screenshots\` and \`walkthrough-videos\` artifacts (kept for 90 days; re-run the workflow to regenerate them)."
