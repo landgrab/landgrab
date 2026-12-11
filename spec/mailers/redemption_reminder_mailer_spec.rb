@@ -15,7 +15,7 @@ RSpec.describe RedemptionReminderMailer do
   end
 
   it 'surrounds the project text with a greeting and a button to redeem or gift' do
-    expect(html).to match(%r{Hey Freya,.*<strong>gift</strong>.*Redeem or gift your tile}m)
+    expect(html).to match(%r{Hey Freya,.*<strong>gift</strong>.*Redeem or gift your subscription}m)
   end
 
   it 'links the button to the subscription' do

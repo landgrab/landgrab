@@ -6,9 +6,9 @@
 
     Choosing a tile only takes a minute: find a square of land you like on the map and make it yours.
   TEXT
-  default_redemption_reminder_subject = "Don't forget to redeem or gift your tile"
+  default_redemption_reminder_subject = "Don't forget to redeem or gift your subscription"
   default_redemption_reminder_body = <<~TEXT.strip
-    You've subscribed to a tile, but nobody has redeemed it yet.
+    You've subscribed to #{ENV.fetch('SITE_TITLE', 'LandGrab')}, but nobody has redeemed your subscription yet.
 
     You can redeem it yourself, or send it to someone as a gift.
   TEXT
@@ -192,7 +192,7 @@
       <%= markdown_text_area form, :redemption_reminder_body, type: :email, min_height: 150,
                              class: 'form-control', rows: 6, data: { default: default_redemption_reminder_body }, aria: { describedby: 'redemptionReminderBodyHelp' } %>
       <span id="redemptionReminderBodyHelp" class="form-text">
-        Body of the reminder email, in Markdown. The email greets the subscriber by name before this text and adds a "Redeem or gift your tile" button after it.
+        Body of the reminder email, in Markdown. The email greets the subscriber by name before this text and adds a "Redeem or gift your subscription" button after it.
       </span>
       <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-use-default="redemption_reminder_body">Use default text</button>
     </div>

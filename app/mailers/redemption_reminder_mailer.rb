@@ -3,7 +3,7 @@
 class RedemptionReminderMailer < ApplicationMailer
   helper :email
 
-  layout 'bulletin_mailer'
+  layout 'styled_mailer'
 
   # RedemptionReminderMailer.with(subscription:).reminder
   def reminder

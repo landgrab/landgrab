@@ -3,7 +3,7 @@
 class TileReminderMailer < ApplicationMailer
   helper :email
 
-  layout 'bulletin_mailer'
+  layout 'styled_mailer'
 
   # TileReminderMailer.with(subscription:).reminder
   def reminder
