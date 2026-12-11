@@ -19,6 +19,8 @@
           <td>
             <% if delivery.user %>
               <%= link_to delivery.user.full_name.presence || delivery.user.display_name, admin_user_path(delivery.user) %>
+            <% elsif !delivery.to_user? %>
+              -
             <% else %>
               <em>Deleted user</em>
             <% end %>

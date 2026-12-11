@@ -98,6 +98,10 @@ _Avoid_: Present, gift subscription
 A tokenised link a subscriber shares with a gift recipient so they can redeem the gift.
 _Avoid_: Gift link, claim link
 
+**Redemption invite delivery**:
+The email delivery of one redemption invite to its recipient, who may not be a user yet. An invite is emailed again, and so has a new delivery, whenever its email is changed.
+_Avoid_: Invite email, recipient
+
 **Price**:
 A project's offered subscription option, with a title, a displayed amount and a Stripe price.
 _Avoid_: Plan, tier, product
@@ -149,7 +153,7 @@ The users who receive a bulletin: the viewers of every post in it, which is the 
 _Avoid_: Recipients, mailing list, subscribers
 
 **Email delivery**:
-The record of one email to one user, noting the address and subject it went out with and whether it has been sent. Every kind of email the site sends is recorded this way, for an admin to look back on.
+The record of one email to one recipient, noting the address and subject it went out with and whether it has been sent. The recipient is normally a user, but not always (a redemption invite goes to someone who may not have registered). Every kind of email the site sends is recorded this way, for an admin to look back on.
 _Avoid_: Recipient, send, email log
 
 **Bulletin delivery**:

@@ -68,6 +68,29 @@ RSpec.describe EmailDeliveryJob do
     end
   end
 
+  context 'with a redemption invite' do
+    let(:subscription) { create(:subscription, subscriber: create(:user)) }
+    let(:invite) { create(:redemption_invite, subscription:, recipient_email: 'gift@example.com') }
+    let(:delivery) { create(:redemption_invite_delivery, deliverable: invite, email: 'gift@example.com') }
+
+    it 'sends the invite to the recipient, who is not a user, and records the subject' do
+      perform
+
+      expect(ActionMailer::Base.deliveries.last.to).to eq ['gift@example.com']
+      expect(delivery.reload).to have_attributes(user_id: nil, email: 'gift@example.com', failed_at: nil)
+      expect(delivery.subject).to include('a gift to you')
+      expect(delivery.sent_at).to be_present
+    end
+
+    it 'does not send if the invite was sent to a different email since, and says why' do
+      invite.update!(recipient_email: 'other@example.com')
+
+      expect { perform }.not_to(change { ActionMailer::Base.deliveries.count })
+      expect(delivery.reload).to have_attributes(error: 'The invite has since been sent to a different email')
+      expect(delivery).to be_failed
+    end
+  end
+
   context 'with a tile reminder' do
     let(:project) { create(:project, tile_reminder_subject: 'Pick a tile', tile_reminder_body: 'Come and choose one') }
     let(:subscription) { create(:subscription, project:, redeemer: user) }
