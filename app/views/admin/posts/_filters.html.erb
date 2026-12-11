@@ -15,7 +15,7 @@
 
   <div class="col-sm-2">
     <%= label_tag :plot, 'Plot', class: 'visually-hidden' %>
-    <%= select_tag :plot, options_from_collection_for_select(Plot.order(:title), :hashid, :title, params[:plot]),
+    <%= select_tag :plot, grouped_plot_options(params[:plot]),
                           { include_blank: '[ All Plots ]', class: 'form-select' } %>
   </div>
 

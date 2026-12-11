@@ -43,6 +43,11 @@ module FiltererHelper
     end
   end
 
+  # Plot <option>s grouped by their project, for use in a plot <select>.
+  def grouped_plot_options(selected = nil)
+    option_groups_from_collection_for_select(Project.includes(:plots).order(:title), :plots, :title, :hashid, :title, selected)
+  end
+
   def render_filter_submit(col: 2)
     tag.div(class: "col-sm-#{col} d-grid") do
       button_tag 'Filter', class: 'btn btn-primary btn-block'
