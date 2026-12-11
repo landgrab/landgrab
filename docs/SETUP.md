@@ -44,6 +44,16 @@ To enable "Continue with Google", create a Google OAuth client and set `GOOGLE_C
 
 Set the sender address and the business details shown in email footers. See [EMAILS.md](EMAILS.md).
 
+## Background jobs
+
+Emails and other slow work run as background jobs, processed by [Solid Queue](https://github.com/rails/solid_queue). Solid Queue runs inside the web (Puma) process by default, so there is nothing to set up and no extra dyno to pay for.
+
+If you'd rather run a separate worker, set `SOLID_QUEUE_IN_PUMA=false` and scale up the `jobs` process from the `Procfile` (for example `heroku ps:scale jobs=1`). Don't run both.
+
+This applies locally too: jobs run whenever Puma runs, so there's no need to start `bin/jobs`.
+
+If emails aren't being sent, check that one of these is running. Without a worker, jobs wait in the queue and are all processed as soon as one starts.
+
 ## Optional: Esri satellite map layer
 
 Maps use Leaflet with What3Words, and can offer Esri satellite imagery as an extra layer. See [MAPS.md](MAPS.md) for the API keys and setup.

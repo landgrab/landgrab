@@ -34,7 +34,7 @@ Project update bulletins also have a link in the footer so customers can unsubsc
 
 ## Sending emails
 
-Emails are delivered by [Postmark](https://postmarkapp.com). Set `POSTMARK_SERVER_API_TOKEN` to your Postmark server's API token.
+Emails are queued as background jobs, which run inside the web process by default (see [SETUP.md](SETUP.md#background-jobs)), and delivered by [Postmark](https://postmarkapp.com). Set `POSTMARK_SERVER_API_TOKEN` to your Postmark server's API token.
 
 - Postmark only sends from addresses or domains you've verified. Verify the `EMAIL_FROM_ADDRESS` address (or its domain) in Postmark first, or sends will be rejected.
 - The default token, `POSTMARK_API_TEST`, accepts emails without delivering them. It's useful for review apps and trying things out.
