@@ -2,15 +2,13 @@
 
 class RedemptionInvite < ApplicationRecord
   belongs_to :subscription
+  has_many :deliveries, as: :deliverable, class_name: 'RedemptionInviteDelivery', dependent: :nullify, inverse_of: :deliverable
 
   validates :recipient_name, length: { maximum: 255 }
   validates :recipient_email, email: true, length: { maximum: 255 }, allow_blank: true
   validates :token, presence: true
 
   auto_strip_attributes :recipient_name, :recipient_email, squish: true
-
-  # TODO: track the 'redeemed at' date on a subscription.
-  # TODO: track the occasion - birthday/wedding/anniversary/other?
 
   before_validation :populate_token
 

@@ -2,7 +2,7 @@
 
 module Admin
   class EmailDeliveriesController < BaseController
-    TYPES = %w[BulletinDelivery TileReminderDelivery RedemptionReminderDelivery].freeze
+    TYPES = %w[BulletinDelivery TileReminderDelivery RedemptionReminderDelivery RedemptionInviteDelivery].freeze
     STATUSES = %w[sent failed pending].freeze
 
     def index

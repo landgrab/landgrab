@@ -94,7 +94,8 @@ class RedemptionInvitesController < ApplicationController
   end
 
   def queue_redemption_invite_email
-    RedemptionInviteMailer.invite(@redemption_invite).deliver_later
+    delivery = @redemption_invite.deliveries.create!(email: @redemption_invite.recipient_email)
+    EmailDeliveryJob.perform_later(delivery)
   end
 
   def user_owns_subscription?

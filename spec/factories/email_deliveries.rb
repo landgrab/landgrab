@@ -6,6 +6,12 @@ FactoryBot.define do
     user
   end
 
+  factory :redemption_invite_delivery do
+    deliverable factory: :redemption_invite
+    user { nil }
+    email { 'recipient@example.com' }
+  end
+
   factory :redemption_reminder_delivery do
     deliverable factory: :subscription
     user

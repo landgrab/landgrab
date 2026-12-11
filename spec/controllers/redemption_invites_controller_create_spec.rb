@@ -17,8 +17,6 @@ RSpec.describe RedemptionInvitesController do
     let(:user) { create(:user) }
     let(:subscription) { create(:subscription, subscriber: user) }
 
-    let(:mailer_double) { instance_double(ActionMailer::MessageDelivery, deliver_later: true) }
-
     before do
       sign_in(user)
     end
@@ -38,12 +36,19 @@ RSpec.describe RedemptionInvitesController do
       expect(response).to redirect_to(subscription_path(subscription))
     end
 
-    it 'sends an email' do
-      allow(RedemptionInviteMailer).to receive(:invite).and_return(mailer_double)
+    it 'records and queues the invite email' do
+      expect { do_post }.to have_enqueued_job(EmailDeliveryJob).once
 
-      do_post
+      expect(RedemptionInvite.last.deliveries.map(&:email)).to eq ['recipient@example.com']
+    end
 
-      expect(RedemptionInviteMailer).to have_received(:invite)
+    context 'without a recipient email' do
+      let(:redemption_invite_params) { super().merge(recipient_email: '') }
+
+      it 'does not queue an email' do
+        expect { do_post }.not_to have_enqueued_job(EmailDeliveryJob)
+        expect(EmailDelivery.count).to eq 0
+      end
     end
 
     context 'when the subscription belongs to another user' do
@@ -59,12 +64,8 @@ RSpec.describe RedemptionInvitesController do
         expect { do_post }.not_to(change { RedemptionInvite.where(subscription_id: subscription.id).count })
       end
 
-      it 'does not send an email' do
-        allow(RedemptionInviteMailer).to receive(:invite)
-
-        do_post
-
-        expect(RedemptionInviteMailer).not_to have_received(:invite)
+      it 'does not queue an email' do
+        expect { do_post }.not_to have_enqueued_job(EmailDeliveryJob)
       end
     end
 

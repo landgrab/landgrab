@@ -17,8 +17,8 @@ class EmailDeliveryJob < ApplicationJob
   private
 
   def send_email(delivery)
-    user = delivery.user
-    return record_failure(delivery, 'The user no longer exists') if user.nil?
+    recipient_email = delivery.recipient_email
+    return record_failure(delivery, 'The user no longer exists') if recipient_email.nil?
 
     skip_reason = delivery.skip_reason
     return record_failure(delivery, skip_reason) if skip_reason
@@ -26,8 +26,8 @@ class EmailDeliveryJob < ApplicationJob
     message = delivery.mail
     message.deliver_now
 
-    # The address is whatever the user has now, which is where it was sent
-    delivery.update!(email: user.email, subject: message.subject, sent_at: Time.zone.now)
+    # The address is whatever the recipient has now, which is where it was sent
+    delivery.update!(email: recipient_email, subject: message.subject, sent_at: Time.zone.now)
   rescue StandardError => e
     Rails.error.report(e, handled: true)
     record_failure(delivery, "#{e.class}: #{e.message}")

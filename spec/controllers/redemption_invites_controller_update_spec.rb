@@ -17,8 +17,6 @@ RSpec.describe RedemptionInvitesController do
       }
     end
 
-    let(:mailer_double) { instance_double(ActionMailer::MessageDelivery, deliver_later: true) }
-
     before do
       sign_in(user)
     end
@@ -56,17 +54,13 @@ RSpec.describe RedemptionInvitesController do
         expect { do_patch }.to change { redemption_invite.reload.token }.from('original_token_123')
       end
 
-      it 'queues a redemption invite email' do
-        allow(RedemptionInviteMailer).to receive(:invite).with(redemption_invite).and_return(mailer_double)
+      it 'records and queues a redemption invite email to the new address' do
+        expect { do_patch }.to have_enqueued_job(EmailDeliveryJob).once
 
-        do_patch
-
-        expect(RedemptionInviteMailer).to have_received(:invite).with(redemption_invite)
+        expect(redemption_invite.deliveries.map(&:email)).to eq ['updated@example.com']
       end
 
       it 'shows success notice with email notification' do
-        allow(RedemptionInviteMailer).to receive(:invite).and_return(mailer_double)
-
         do_patch
 
         expect(flash[:notice]).to eq('Invitation updated, links reset and new invitation email sent.')
@@ -106,11 +100,7 @@ RSpec.describe RedemptionInvitesController do
       end
 
       it 'does not send an email' do
-        allow(RedemptionInviteMailer).to receive(:invite)
-
-        do_patch
-
-        expect(RedemptionInviteMailer).not_to have_received(:invite)
+        expect { do_patch }.not_to have_enqueued_job(EmailDeliveryJob)
       end
 
       it 'shows success notice without email notification' do
@@ -137,11 +127,7 @@ RSpec.describe RedemptionInvitesController do
       end
 
       it 'does not queue email' do
-        allow(RedemptionInviteMailer).to receive(:invite)
-
-        do_patch
-
-        expect(RedemptionInviteMailer).not_to have_received(:invite)
+        expect { do_patch }.not_to have_enqueued_job(EmailDeliveryJob)
       end
 
       it 'shows success notice without email notification' do
@@ -168,12 +154,10 @@ RSpec.describe RedemptionInvitesController do
 
       it 'does not reset token or send email' do
         original_token = redemption_invite.token
-        allow(RedemptionInviteMailer).to receive(:invite)
 
-        do_patch
+        expect { do_patch }.not_to have_enqueued_job(EmailDeliveryJob)
 
         expect(redemption_invite.reload.token).to eq(original_token)
-        expect(RedemptionInviteMailer).not_to have_received(:invite)
       end
     end
 
@@ -240,10 +224,9 @@ RSpec.describe RedemptionInvitesController do
       let(:update_params) { { recipient_email: 'new@example.com' } }
 
       it 'resets token and sends email' do
-        allow(RedemptionInviteMailer).to receive(:invite).and_return(mailer_double)
-
         expect { do_patch }.to(change { redemption_invite.reload.token })
         expect(flash[:notice]).to include('email sent')
+        expect(redemption_invite.deliveries.map(&:email)).to eq ['new@example.com']
       end
     end
 
@@ -251,11 +234,7 @@ RSpec.describe RedemptionInvitesController do
       let(:update_params) { { recipient_email: '' } }
 
       it 'does not send email' do
-        allow(RedemptionInviteMailer).to receive(:invite).and_return(mailer_double)
-
-        do_patch
-
-        expect(RedemptionInviteMailer).not_to have_received(:invite)
+        expect { do_patch }.not_to have_enqueued_job(EmailDeliveryJob)
       end
     end
 
