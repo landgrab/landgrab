@@ -4,8 +4,6 @@
 # the submitted values after a failed save, else the post's current
 # associations, else the single postable preset by a "Create a post about this..." link.
 class SelectedPostAssociationsService
-  PRESETTABLE_TYPES = %w[Team Project Plot Tile].freeze
-
   class << self
     def call(post:, submitted: nil, preset_type: nil, preset_id: nil)
       if submitted.present?
@@ -18,6 +16,12 @@ class SelectedPostAssociationsService
     end
 
     private
+
+    # Looked up per call (not cached in a constant) so code reloading in
+    # development never leaves stale classes behind.
+    def presettable_models
+      { 'Team' => Team, 'Project' => Project, 'Plot' => Plot, 'Tile' => Tile }
+    end
 
     def empty
       { team_ids: [], project_ids: [], plot_ids: [], tile_w3w_list: '' }
@@ -42,9 +46,10 @@ class SelectedPostAssociationsService
     end
 
     def from_preset(type, id)
-      return empty if PRESETTABLE_TYPES.exclude?(type) || id.blank?
+      model = presettable_models[type]
+      return empty if model.nil? || id.blank?
 
-      postable = type.constantize.find_by_hashid(id)
+      postable = model.find_by_hashid(id)
       return empty if postable.nil?
 
       selected = empty
