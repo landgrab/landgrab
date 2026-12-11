@@ -89,4 +89,28 @@ RSpec.describe EmailDeliveryJob do
       expect(delivery).to be_failed
     end
   end
+
+  context 'with a redemption reminder' do
+    let(:project) do
+      create(:project, redemption_reminder_subject: 'Redeem your tile', redemption_reminder_body: 'Redeem it or gift it')
+    end
+    let(:subscription) { create(:subscription, project:, subscriber: user, redeemer: nil) }
+    let(:delivery) { create(:redemption_reminder_delivery, deliverable: subscription, user:) }
+
+    it 'sends the reminder and records the subject' do
+      perform
+
+      expect(ActionMailer::Base.deliveries.map(&:subject)).to eq ['Redeem your tile']
+      expect(delivery.reload).to have_attributes(email: 'freya@example.com', subject: 'Redeem your tile', failed_at: nil)
+      expect(delivery.sent_at).to be_present
+    end
+
+    it 'does not send once the subscription has been redeemed, and says why' do
+      subscription.update!(redeemer: create(:user))
+
+      expect { perform }.not_to(change { ActionMailer::Base.deliveries.count })
+      expect(delivery.reload).to have_attributes(error: 'The subscription has already been redeemed')
+      expect(delivery).to be_failed
+    end
+  end
 end

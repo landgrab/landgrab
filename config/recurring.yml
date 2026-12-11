@@ -19,3 +19,6 @@ production:
   send_tile_reminders:
     class: TileReminderJob
     schedule: every day at 10am
+  send_redemption_reminders:
+    class: RedemptionReminderJob
+    schedule: every day at 10am

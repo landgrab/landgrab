@@ -70,12 +70,24 @@ _Avoid_: Referral tile, referee tile
 The step where a redeemer picks an available tile for a usable subscription that has no tile yet.
 _Avoid_: Claim, link, assign, allocate
 
+**Reminder**:
+An email, with a subject and message an admin writes per project, that nudges a user to take the next step after registering. It is sent a set number of days after the step became available, and only by a project that has written its copy. The kinds are the tile reminder and the redemption reminder.
+_Avoid_: Nudge, chaser, follow-up
+
 **Tile reminder**:
-An email nudging a redeemer to choose a tile for a usable subscription that still has none, sent 3, 10 and 30 days after they became its redeemer, or up to 3 days late if a run was missed. Its subject and message are written by an admin per project; a project with either left blank sends no reminders. Each is recorded as a tile reminder delivery, so a redeemer is never sent the same reminder twice, nor an earlier one after a later one.
+An email nudging a redeemer to choose a tile for a usable subscription that still has none, sent 3, 10 and 30 days after they became its redeemer, or up to 3 days late if a run was missed. Its subject and message are written by an admin per project; a project with either left blank sends no tile reminders. Each is recorded as a tile reminder delivery, so a redeemer is never sent the same reminder twice, nor an earlier one after a later one.
 _Avoid_: Nudge, chaser, follow-up
 
 **Tile reminder delivery**:
 The email delivery of one tile reminder to one user.
+_Avoid_: Recipient, send, email
+
+**Redemption reminder**:
+An email nudging a subscriber to redeem a usable subscription that still has no redeemer, either themselves or by gifting it, sent 3, 10 and 30 days after the subscription was created, or up to 3 days late if a run was missed. Its subject and message are written by an admin per project; a project with either left blank sends no redemption reminders. Each is recorded as a redemption reminder delivery, so a subscriber is never sent the same reminder twice, nor an earlier one after a later one.
+_Avoid_: Nudge, chaser, follow-up
+
+**Redemption reminder delivery**:
+The email delivery of one redemption reminder to one user.
 _Avoid_: Recipient, send, email
 
 **Gift**:

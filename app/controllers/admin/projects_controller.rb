@@ -63,8 +63,8 @@ module Admin
                     :remove_logo,
                     :welcome_text,
                     :subscriber_benefits,
-                    :tile_reminder_subject,
-                    :tile_reminder_body,
+                    :tile_reminder_subject, :tile_reminder_body,
+                    :redemption_reminder_subject, :redemption_reminder_body,
                     :public,
                     { images: [] }]
         )

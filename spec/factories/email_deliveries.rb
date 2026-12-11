@@ -6,6 +6,12 @@ FactoryBot.define do
     user
   end
 
+  factory :redemption_reminder_delivery do
+    deliverable factory: :subscription
+    user
+    metadata { { reminder_days: 3 } }
+  end
+
   factory :tile_reminder_delivery do
     deliverable factory: :subscription
     user

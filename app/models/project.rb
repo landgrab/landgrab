@@ -29,14 +29,24 @@ class Project < ApplicationRecord
                       placeholder: -> { PlaceholderImageService.url(width: 400, height: 400, text: 'Logo') }
 
   auto_strip_attributes :title, :hero_image_url, :logo_url, :website, squish: true
-  auto_strip_attributes :description, :welcome_text, :subscriber_benefits, :tile_reminder_body
-  auto_strip_attributes :tile_reminder_subject, squish: true
+  auto_strip_attributes :description, :welcome_text, :subscriber_benefits, :tile_reminder_body,
+                        :redemption_reminder_body
+  auto_strip_attributes :tile_reminder_subject, :redemption_reminder_subject, squish: true
 
   # Tile reminders are sent only by projects whose admins have written both parts
   scope :sending_tile_reminders, -> { where.not(tile_reminder_subject: [nil, '']).where.not(tile_reminder_body: [nil, '']) }
 
   def sending_tile_reminders?
     tile_reminder_subject.present? && tile_reminder_body.present?
+  end
+
+  # Redemption reminders are sent only by projects whose admins have written both parts
+  scope :sending_redemption_reminders, lambda {
+    where.not(redemption_reminder_subject: [nil, '']).where.not(redemption_reminder_body: [nil, ''])
+  }
+
+  def sending_redemption_reminders?
+    redemption_reminder_subject.present? && redemption_reminder_body.present?
   end
 
   class << self

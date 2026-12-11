@@ -9,6 +9,7 @@ class Subscription < ApplicationRecord
 
   has_many :redemption_invites, dependent: :restrict_with_exception
   has_many :tile_reminder_deliveries, as: :deliverable, class_name: 'TileReminderDelivery', dependent: :nullify, inverse_of: :deliverable
+  has_many :redemption_reminder_deliveries, as: :deliverable, class_name: 'RedemptionReminderDelivery', dependent: :nullify, inverse_of: :deliverable
 
   validates :stripe_id,
             format: { with: /\Asub_[0-9a-zA-Z]+\z/, message: 'must start with sub_' },
@@ -31,6 +32,9 @@ class Subscription < ApplicationRecord
 
   # Usable subscriptions whose redeemer has not yet chosen a tile
   scope :awaiting_tile, -> { usable.where.not(redeemer_id: nil).where(tile_id: nil) }
+
+  # Usable subscriptions paid for by a subscriber but not yet redeemed by anyone
+  scope :awaiting_redemption, -> { usable.where.not(subscriber_id: nil).where(redeemer_id: nil) }
 
   # Usable subscriptions that the user pays for or redeems: the single rule for who may view posts
   scope :viewable_by, ->(user) { usable.where(subscriber_id: user.id).or(usable.where(redeemer_id: user.id)) }
