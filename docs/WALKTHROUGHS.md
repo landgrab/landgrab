@@ -21,7 +21,7 @@ Captures are written to `tmp/walkthroughs/<walkthrough>/`: numbered screenshots 
 
 `.github/workflows/walkthroughs.yml` runs them on every pull request and uploads two artifacts,
 `walkthrough-screenshots` and `walkthrough-videos` (kept 90 days; re-run the workflow to regenerate them).
-A comment on the PR links to the run. A failing walkthrough fails the check. Fork PRs get the artifacts but no comment.
+Find them under the run's artifacts. A failing walkthrough fails the check.
 
 ## Writing one
 
