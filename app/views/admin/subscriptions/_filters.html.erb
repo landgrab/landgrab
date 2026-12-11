@@ -1,4 +1,4 @@
-<%= form_tag(admin_subscriptions_path, method: :get, class: 'row g-3 mb-3') do %>
+<%= form_tag(admin_subscriptions_path, method: :get, class: 'row g-3 mb-3', data: { squish_inputs: true }) do %>
   <%= render_filter_text(:subscriber_id, 'Subscriber User ID', col: 2) %>
   <%= render_filter_text(:redeemer_id, 'Redeemer User ID', col: 2) %>
 

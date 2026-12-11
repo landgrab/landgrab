@@ -1,0 +1,15 @@
+<%# Squishes text inputs in forms marked [data-squish-inputs] on submit, so stray whitespace
+    (e.g. from pasting an email) doesn't break a search. Safe to render many times. %>
+<script>
+  if (!window.landgrabSquishInputs) {
+    window.landgrabSquishInputs = true;
+    document.addEventListener('submit', function(event) {
+      const form = event.target;
+      if (!form.matches || !form.matches('form[data-squish-inputs]')) return;
+
+      form.querySelectorAll('input[type=text], input[type=search], input[type=email]').forEach(function(input) {
+        input.value = input.value.replace(/\s+/g, ' ').trim();
+      });
+    });
+  }
+</script>
