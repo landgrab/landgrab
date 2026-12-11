@@ -19,4 +19,8 @@ RSpec.describe TileReminderMailer do
   it 'links the button to the subscription' do
     expect(html).to include(%(href="#{subscription_url(subscription)}"))
   end
+
+  it 'ends with the organisation name and postal address' do
+    expect(html).to include(LandgrabService.email_organisation_name, LandgrabService.email_postal_address)
+  end
 end

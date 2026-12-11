@@ -26,12 +26,16 @@
       "description": "A salt used to generate Hashids for obfuscating database IDs.",
       "generator": "secret"
     },
+    "EMAIL_FROM_ADDRESS": {
+      "description": "Address emails are sent from. Must be verified in Postmark. Defaults to a placeholder address, so set it in production.",
+      "required": false
+    },
     "EMAIL_ORGANISATION_NAME": {
-      "description": "Name of the organisation sending bulletin emails, shown in their footer. Defaults to SITE_TITLE.",
+      "description": "Name of the organisation sending emails, shown in their footer. Defaults to SITE_TITLE.",
       "required": false
     },
     "EMAIL_POSTAL_ADDRESS": {
-      "description": "Postal address of the organisation sending bulletin emails, shown in their footer (required by UK PECR). Defaults to a placeholder address, so set it in production.",
+      "description": "Postal address of the organisation sending emails, shown in their footer (required by UK PECR). Defaults to \"ADDRESS NOT CONFIGURED\", so set it in production.",
       "required": false
     },
     "GOOGLE_CLIENT_ID": {

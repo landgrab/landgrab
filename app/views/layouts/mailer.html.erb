@@ -3,11 +3,13 @@
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <style>
-      /* Email styles need to be inline */
+      /* Email styles need to be inline; premailer-rails does this */
+      .footer { font-size: 13px; color: #6c757d; }
     </style>
   </head>
 
   <body>
     <%= yield %>
+    <%= render 'layouts/email_business_details' %>
   </body>
 </html>

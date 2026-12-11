@@ -40,6 +40,10 @@ docker compose exec app bin/rails c
 
 To enable "Continue with Google", create a Google OAuth client and set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; see [GOOGLE_LOGIN.md](GOOGLE_LOGIN.md). For "Continue with LinkedIn", create a LinkedIn app and set `LINKEDIN_CLIENT_ID` and `LINKEDIN_CLIENT_SECRET`; see [LINKEDIN_LOGIN.md](LINKEDIN_LOGIN.md).
 
+## Emails
+
+Set the sender address and the business details shown in email footers. See [EMAILS.md](EMAILS.md).
+
 ## Optional: Esri satellite map layer
 
 Maps use Leaflet with What3Words, and can offer Esri satellite imagery as an extra layer. See [MAPS.md](MAPS.md) for the API keys and setup.
