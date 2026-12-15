@@ -12,13 +12,11 @@ class TilesController < ApplicationController
   def index
     log_event_mixpanel('Tiles: Index', { authed: user_signed_in? })
     @plot = Plot.find_by_hashid!(params[:plot]) if params[:plot].present?
-    if @plot.present?
-      @tiles = @plot.tiles.order(id: :desc).includes(:latest_subscription).page(params[:page])
-      @center = [@plot.centroid_coords.y, @plot.centroid_coords.x]
-    else
-      @tiles = Tile.order(id: :desc).includes(:plot, :latest_subscription).page(params[:page])
-      @center = derive_tiles_center(@tiles)
-    end
+    @tiles = if @plot.present?
+               @plot.tiles.order(id: :desc).includes(:latest_subscription).page(params[:page])
+             else
+               Tile.order(id: :desc).includes(:plot, :latest_subscription).page(params[:page])
+             end
   end
 
   def show
@@ -32,14 +30,5 @@ class TilesController < ApplicationController
   def set_tile
     @tile = Tile.find_by_hashid!(params[:id])
     scope_to_project(@tile.project)
-  end
-
-  def derive_tiles_center(tiles)
-    return Plot::DEFAULT_COORDS if tiles.none?
-
-    mean_x = tiles.sum { |b| b.midpoint.x } / tiles.size
-    mean_y = tiles.sum { |b| b.midpoint.y } / tiles.size
-
-    [mean_y, mean_x]
   end
 end
