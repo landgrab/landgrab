@@ -12,11 +12,5 @@ module Admin
     rescue VideoThumbnailService::Error => e
       render json: { error: "Video thumbnail #{e.message}" }, status: :unprocessable_content
     end
-
-    private
-
-    def check_attachments_enabled
-      render_not_found unless LandgrabService.attachments_enabled?
-    end
   end
 end
