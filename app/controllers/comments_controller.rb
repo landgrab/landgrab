@@ -25,7 +25,7 @@ class CommentsController < ApplicationController
   private
 
   def set_comment
-    @comment = current_user.comments_authored.find_by_hashid(params[:id])
+    @comment = current_user.comments_authored.find_by_hashid!(params[:id])
   end
 
   def comment_params
