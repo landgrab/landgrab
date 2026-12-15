@@ -1,7 +1,7 @@
 <%= bootstrap_alert safe_join([
   'Please',
-  link_to('register', new_user_registration_path, class: 'alert-link'),
-  'or',
-  link_to('log in', new_user_session_path, class: 'alert-link'),
-  'before trying to view and interact with the full post'
+  tag.strong(link_to('log in', new_user_session_path, class: 'alert-link')),
+  'before trying to view and interact with the full post. New here?',
+  link_to('Register', new_user_registration_path, class: 'alert-link'),
+  'instead.'
 ], ' ') %>
