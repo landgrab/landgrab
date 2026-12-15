@@ -28,10 +28,6 @@ module Admin
 
     private
 
-    def check_attachments_enabled
-      render_not_found unless LandgrabService.attachments_enabled?
-    end
-
     Source = Data.define(:io, :filename, :content_type, :error)
 
     # Either an uploaded file or a URL to copy into storage; nil when neither was given
