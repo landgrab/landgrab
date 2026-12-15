@@ -21,7 +21,7 @@ class Project < ApplicationRecord
   before_validation :assign_slug
   after_create :ensure_hashid_is_not_another_projects_slug
   validates :website, url: true, allow_blank: true
-  validate :tile_reminder_subject_and_body_set_together
+  validate :reminder_emails_have_subject_and_body
   validates :description, :welcome_text, :subscriber_benefits, :tile_reminder_body, no_admin_links: true
 
   stored_image :hero_image, url_attribute: :hero_image_url, variants: StoredImage::HERO_IMAGE_VARIANTS,
@@ -125,12 +125,17 @@ class Project < ApplicationRecord
     raise ActiveRecord::RecordInvalid, self
   end
 
-  # Setting only one of the two would silently send no reminders, so require both or neither
-  def tile_reminder_subject_and_body_set_together
-    if tile_reminder_subject.present? && tile_reminder_body.blank?
-      errors.add(:tile_reminder_body, "can't be blank when a tile reminder email subject is set")
-    elsif tile_reminder_body.present? && tile_reminder_subject.blank?
-      errors.add(:tile_reminder_subject, "can't be blank when a tile reminder email message is set")
+  # Setting only one of a reminder's subject and message would silently send no reminders, so require both or neither
+  def reminder_emails_have_subject_and_body
+    { tile_reminder: 'tile reminder', redemption_reminder: 'redemption reminder' }.each do |prefix, name|
+      subject = public_send(:"#{prefix}_subject")
+      body = public_send(:"#{prefix}_body")
+
+      if subject.present? && body.blank?
+        errors.add(:"#{prefix}_body", "can't be blank when a #{name} email subject is set")
+      elsif body.present? && subject.blank?
+        errors.add(:"#{prefix}_subject", "can't be blank when a #{name} email message is set")
+      end
     end
   end
 end

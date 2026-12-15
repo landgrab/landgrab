@@ -223,27 +223,32 @@ RSpec.describe Project do
     end
   end
 
-  describe 'tile reminder email' do
-    it 'is valid with both a subject and a message' do
-      expect(build(:project, tile_reminder_subject: 'Pick a tile', tile_reminder_body: 'Come and choose')).to be_valid
-    end
+  %w[tile_reminder redemption_reminder].each do |prefix|
+    describe "#{prefix} email" do
+      let(:subject_field) { :"#{prefix}_subject" }
+      let(:body_field) { :"#{prefix}_body" }
 
-    it 'is valid with neither' do
-      expect(build(:project, tile_reminder_subject: nil, tile_reminder_body: '')).to be_valid
-    end
+      it 'is valid with both a subject and a message' do
+        expect(build(:project, subject_field => 'Hello', body_field => 'Come and choose')).to be_valid
+      end
 
-    it 'requires a message when only a subject is set' do
-      project = build(:project, tile_reminder_subject: 'Pick a tile', tile_reminder_body: ' ')
+      it 'is valid with neither' do
+        expect(build(:project, subject_field => nil, body_field => '')).to be_valid
+      end
 
-      expect(project).not_to be_valid
-      expect(project.errors[:tile_reminder_body]).to be_present
-    end
+      it 'requires a message when only a subject is set' do
+        project = build(:project, subject_field => 'Hello', body_field => ' ')
 
-    it 'requires a subject when only a message is set' do
-      project = build(:project, tile_reminder_subject: nil, tile_reminder_body: 'Come and choose')
+        expect(project).not_to be_valid
+        expect(project.errors[body_field]).to be_present
+      end
 
-      expect(project).not_to be_valid
-      expect(project.errors[:tile_reminder_subject]).to be_present
+      it 'requires a subject when only a message is set' do
+        project = build(:project, subject_field => nil, body_field => 'Come and choose')
+
+        expect(project).not_to be_valid
+        expect(project.errors[subject_field]).to be_present
+      end
     end
   end
 

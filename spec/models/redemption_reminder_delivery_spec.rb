@@ -34,7 +34,8 @@ RSpec.describe RedemptionReminderDelivery do
     end
 
     it 'notes the project stopped sending reminders' do
-      project.update!(redemption_reminder_subject: '')
+      project.assign_attributes(redemption_reminder_subject: '')
+      project.save!(validate: false)
 
       expect(delivery.skip_reason).to eq 'The project no longer sends redemption reminders'
     end
