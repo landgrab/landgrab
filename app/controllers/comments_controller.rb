@@ -2,9 +2,10 @@
 
 class CommentsController < ApplicationController
   before_action :set_comment, only: %i[update destroy]
+  before_action :set_post, only: :create
 
   def create
-    @comment = current_user.comments_authored.build(comment_params)
+    @comment = current_user.comments_authored.build(comment_params.except(:post_id).merge(post: @post))
 
     if @comment.save
       redirect_to post_path(@comment.post), notice: 'Comment was successfully created.'
@@ -31,6 +32,10 @@ class CommentsController < ApplicationController
 
   def set_comment
     @comment = current_user.comments_authored.find_by_hashid!(params[:id])
+  end
+
+  def set_post
+    @post = Post.find_by_hashid!(params.expect(comment: [:post_id])[:post_id])
   end
 
   def invalid_comment_message

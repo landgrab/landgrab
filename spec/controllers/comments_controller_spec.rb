@@ -27,6 +27,16 @@ RSpec.describe CommentsController do
     end
   end
 
+  describe 'POST comments#create for an unknown post' do
+    it 'responds with not found instead of failing' do
+      expect do
+        post :create, params: { comment: { post_id: 'doesnotexist', text: 'Nice', public: true } }
+      end.not_to change(Comment, :count)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   describe 'PATCH comments#update' do
     it 'updates the user\'s own comment' do
       patch :update, params: { id: comment.hashid, comment: { post_id: post_record.hashid, text: 'Edited' } }
