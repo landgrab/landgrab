@@ -7,12 +7,40 @@ RSpec.describe CommentsController do
 
   before { sign_in(user) }
 
+  describe 'POST comments#create' do
+    it 'creates a comment' do
+      expect do
+        post :create, params: { comment: { post_id: post_record.hashid, text: 'Nice', public: true } }
+      end.to change(Comment, :count).by(1)
+
+      expect(response).to redirect_to(post_path(post_record))
+      expect(flash[:notice]).to eq('Comment was successfully created.')
+    end
+
+    it 'redirects with an error instead of failing when the text is blank' do
+      expect do
+        post :create, params: { comment: { post_id: post_record.hashid, text: '   ', public: true } }
+      end.not_to change(Comment, :count)
+
+      expect(response).to redirect_to(post_path(post_record))
+      expect(flash[:danger]).to include("Text can't be blank")
+    end
+  end
+
   describe 'PATCH comments#update' do
     it 'updates the user\'s own comment' do
       patch :update, params: { id: comment.hashid, comment: { post_id: post_record.hashid, text: 'Edited' } }
 
       expect(response).to redirect_to(post_path(post_record))
       expect(comment.reload.text).to eq('Edited')
+    end
+
+    it 'redirects with an error instead of failing when the text is blank' do
+      patch :update, params: { id: comment.hashid, comment: { post_id: post_record.hashid, text: '  ' } }
+
+      expect(response).to redirect_to(post_path(post_record))
+      expect(flash[:danger]).to include("Text can't be blank")
+      expect(comment.reload.text).to eq('Hello')
     end
 
     it 'responds with not found for a comment authored by someone else' do

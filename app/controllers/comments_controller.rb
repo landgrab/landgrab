@@ -4,16 +4,21 @@ class CommentsController < ApplicationController
   before_action :set_comment, only: %i[update destroy]
 
   def create
-    @comment = current_user.comments_authored.create!(comment_params)
+    @comment = current_user.comments_authored.build(comment_params)
 
-    redirect_to post_path(@comment.post),
-                notice: 'Comment was successfully created.'
+    if @comment.save
+      redirect_to post_path(@comment.post), notice: 'Comment was successfully created.'
+    else
+      redirect_to post_path(@comment.post), flash: { danger: invalid_comment_message }
+    end
   end
 
   def update
-    @comment.update!(comment_params)
-
-    redirect_to post_path(@comment.post), notice: 'Comment was updated.'
+    if @comment.update(comment_params)
+      redirect_to post_path(@comment.post), notice: 'Comment was updated.'
+    else
+      redirect_to post_path(@comment.post), flash: { danger: invalid_comment_message }
+    end
   end
 
   def destroy
@@ -26,6 +31,10 @@ class CommentsController < ApplicationController
 
   def set_comment
     @comment = current_user.comments_authored.find_by_hashid!(params[:id])
+  end
+
+  def invalid_comment_message
+    "Comment could not be saved: #{@comment.errors.full_messages.to_sentence}."
   end
 
   def comment_params
