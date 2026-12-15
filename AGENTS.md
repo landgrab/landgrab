@@ -24,6 +24,7 @@ This file provides guidance to AI agents (Claude, Copilot etc) when working with
 - Define class methods inside `class << self; end` declarations.
 - Don't ever test private methods directly. Specs should test behavior, not implementation.
 - Do not write test-specific code in production code.
+- Keep attribute and method names discoverable in the source: call them by their literal names (grep-able). Avoid metaprogramming such as `public_send`/`send` with interpolated names, or looping over name prefixes; write each one out explicitly, even if it means some repetition.
 - Keep environment variables discoverable in the source: reference each `ENV['NAME']` by its literal name (grep-able). Never build names via interpolation (e.g. `ENV["#{prefix}_CLIENT_ID"]`); use a `case` statement or explicit lookups instead.
 - Styling: Use standard Bootstrap 5 classes and components (utilities, grid, cards, buttons etc.) wherever possible. Only write custom CSS when Bootstrap genuinely can't achieve the result, and keep it minimal.
 - **No Turbo or rails-ujs:** the layout loads neither, so `link_to ..., method:` and `data-turbo-*` attributes (e.g. `turbo_confirm`) do nothing. Use `button_to` for non-GET actions and an `onsubmit`/`onclick` `confirm(...)` for confirmation prompts.

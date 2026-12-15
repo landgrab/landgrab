@@ -21,7 +21,16 @@ class Project < ApplicationRecord
   before_validation :assign_slug
   after_create :ensure_hashid_is_not_another_projects_slug
   validates :website, url: true, allow_blank: true
-  validate :reminder_emails_have_subject_and_body
+
+  # Setting only one of a reminder's subject and message would silently send no reminders, so require both or neither
+  validates :tile_reminder_body, presence: { message: "can't be blank when a tile reminder email subject is set" },
+                                 if: -> { tile_reminder_subject.present? }
+  validates :tile_reminder_subject, presence: { message: "can't be blank when a tile reminder email message is set" },
+                                    if: -> { tile_reminder_body.present? }
+  validates :redemption_reminder_body, presence: { message: "can't be blank when a redemption reminder email subject is set" },
+                                       if: -> { redemption_reminder_subject.present? }
+  validates :redemption_reminder_subject, presence: { message: "can't be blank when a redemption reminder email message is set" },
+                                          if: -> { redemption_reminder_body.present? }
   validates :description, :welcome_text, :subscriber_benefits, :tile_reminder_body, no_admin_links: true
 
   stored_image :hero_image, url_attribute: :hero_image_url, variants: StoredImage::HERO_IMAGE_VARIANTS,
@@ -123,19 +132,5 @@ class Project < ApplicationRecord
 
     errors.add(:base, 'Could not allocate a reference for this project; please try again')
     raise ActiveRecord::RecordInvalid, self
-  end
-
-  # Setting only one of a reminder's subject and message would silently send no reminders, so require both or neither
-  def reminder_emails_have_subject_and_body
-    { tile_reminder: 'tile reminder', redemption_reminder: 'redemption reminder' }.each do |prefix, name|
-      subject = public_send(:"#{prefix}_subject")
-      body = public_send(:"#{prefix}_body")
-
-      if subject.present? && body.blank?
-        errors.add(:"#{prefix}_body", "can't be blank when a #{name} email subject is set")
-      elsif body.present? && subject.blank?
-        errors.add(:"#{prefix}_subject", "can't be blank when a #{name} email message is set")
-      end
-    end
   end
 end
