@@ -178,6 +178,26 @@ Decided so far:
 - It is a map layer that is the default wherever a drone survey covers the view, falling back to the existing layers elsewhere. The existing Google layer is left alone.
 - Tiles are pre-generated and registered by hand (URL template, bounds, zoom range, capture date) rather than uploaded and processed by the app.
 
+## Tile videos
+
+Separately from surveys, the admin plot page can export a **tile video route**: a drone filming a short zoom-out clip of each tile in turn. It is under **Drone** at the bottom of the page. Choose all tiles or only those with a usable subscription, then **Download tile video route (ZIP)**.
+
+The ZIP holds:
+
+- `part-N-of-M.kmz`: a DJI waypoint route per part, for the Mavic 3 Enterprise in DJI Pilot 2 (import it from the route list). A part covers at most 100 tiles, about one battery, and each part starts and ends at the takeoff point. Fly them in order.
+- `manifest.csv`: every clip in the order it is filmed, with its tile's What3Words address, centre coordinates, direction and whether to reverse it.
+
+How the route works:
+
+- Tiles are visited in rows from the north-west corner: west to east, then east to west on each row going south.
+- At each tile the drone looks straight down and moves vertically between 2 m and 20 m above the takeoff point at 2 m/s, recording as it goes.
+- It films in whichever direction matches its height, to save battery. It arrives high and films a descent, arrives low and films a climb. **Reverse the clips marked `reverse` in the manifest** so every clip zooms out.
+- Between tiles it flies low (2 m) when the next tile is 15 m away or less, and otherwise climbs and crosses at 20 m. Return-to-home height is 20 m.
+- Each video file's name ends with the tile's What3Words address (`filled.count.soap`).
+- Heights are measured from the takeoff point and the route knows nothing about the ground, so **take off on the plot, only use it on near-flat land, and check that the ground, trees and anything between tiles are clear at 2 m**.
+
+The route files follow DJI's [WPML format](https://developer.dji.com/doc/cloud-api-tutorial/en/api-reference/dji-wpml/overview.html), which is written from the documentation and has not yet been confirmed against a Pilot 2 import. If Pilot 2 rejects a file, export a one-waypoint route from Pilot 2 and compare its structure.
+
 ## Repeating a survey
 
 Flying the same saved route each season gives comparable imagery and lets people watch the land change. Keep:

@@ -28,6 +28,14 @@ _Avoid_: Square, lot, parcel
 Aerial imagery of one plot captured by drone on a single date, shown on maps in place of the usual satellite imagery wherever it covers the land. A plot can have many, so its history is kept as the land changes.
 _Avoid_: Survey, flight, capture, orthophoto
 
+**Tile video**:
+A short drone clip of one tile that starts close above its centre and ends high above it, so the view zooms out from the tile to the land around it. A clip filmed while descending is reversed in editing.
+_Avoid_: Zoom video, tile flyover, drone survey (which covers a whole plot)
+
+**Tile video route**:
+The drone's planned path for filming a tile video of each chosen tile of a plot in turn, either every tile or only those with a usable subscription. A long plot's route is split into parts, each short enough for one battery.
+_Avoid_: Flight plan, mission, waypoint file
+
 **What3Words address**:
 The three-word identifier of a tile's square (written `///a.b.c`).
 _Avoid_: W3W code, location

@@ -2,7 +2,7 @@
 
 module Admin
   class PlotsController < BaseController
-    before_action :set_plot, only: %i[show edit update flight_area]
+    before_action :set_plot, only: %i[show edit update flight_area tile_video_route]
 
     def index
       @project = Project.find_by_hashid!(params[:project]) if params[:project].present?
@@ -23,6 +23,13 @@ module Admin
       send_data PlotFlightAreaKmlService.call(@plot),
                 type: 'application/vnd.google-earth.kml+xml',
                 filename: "#{@plot.title.parameterize}-flight-area.kml"
+    end
+
+    def tile_video_route
+      zip = TileVideoRouteExportService.call(tiles_to_film)
+      return redirect_to admin_plot_path(@plot), alert: 'There are no tiles in this plot to film.' if zip.nil?
+
+      send_data zip, type: 'application/zip', filename: "#{@plot.title.parameterize}-tile-video-route.zip"
     end
 
     def new
@@ -60,6 +67,11 @@ module Admin
 
     def set_plot
       @plot = Plot.find_by_hashid!(params[:id])
+    end
+
+    # Every tile of the plot when asked for, otherwise just those with a usable subscription
+    def tiles_to_film
+      params[:tiles] == 'all' ? @plot.tiles : @plot.tiles.unavailable.merge(Subscription.usable)
     end
 
     def plot_params

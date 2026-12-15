@@ -550,6 +550,7 @@ GEM
     ruby-vips (2.3.0)
       ffi (~> 1.12)
       logger
+    rubyzip (3.7.1)
     ruumba (0.1.17)
       rubocop
     securerandom (0.4.1)
@@ -700,6 +701,7 @@ DEPENDENCIES
   rubocop-rspec_rails
   rubocop-thread_safety
   ruby-vips
+  rubyzip
   ruumba
   sentry-rails
   sentry-ruby
