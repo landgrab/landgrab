@@ -14,6 +14,9 @@ class CheckoutController < ApplicationController
   before_action :set_promo_code, only: %i[checkout]
   before_action :apply_trial_referral, only: %i[checkout]
 
+  # Request params safe to record with a checkout error, to help work out how the user got there
+  CHECKOUT_LOG_PARAMS = %w[price tile project redemption_mode].freeze
+
   SUBSCRIPTION_PENDING_MESSAGE = "Thanks! We're still setting up your subscription, which can take a minute. " \
                                  'Please refresh this page shortly and it will appear here.'
 
@@ -29,7 +32,7 @@ class CheckoutController < ApplicationController
     @stripe_err ||= 'You did not select a price' if @price.nil?
     @stripe_err ||= create_stripe_checkout
 
-    log_error("Checkout error: #{@stripe_err}") if @stripe_err.present?
+    log_error("Checkout error: #{@stripe_err}", referrer: request.referer, params: request.query_parameters.slice(*CHECKOUT_LOG_PARAMS)) if @stripe_err.present?
     log_event_mixpanel('Checkout: Checkout', { authed: user_signed_in? })
   end
 

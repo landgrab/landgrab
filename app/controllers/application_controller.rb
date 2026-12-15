@@ -41,8 +41,8 @@ class ApplicationController < ActionController::Base
     stored_location_for(:user) || root_path
   end
 
-  def log_error(message)
-    Sentry.capture_message(message)
+  def log_error(message, **context)
+    Sentry.capture_message(message, extra: context)
 
     message
   end
