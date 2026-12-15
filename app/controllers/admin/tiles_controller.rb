@@ -30,7 +30,7 @@ module Admin
       if @tile.save
         redirect_to admin_tile_path(@tile), notice: 'Tile was successfully created.'
       else
-        render :new
+        render :new, status: :unprocessable_content
       end
     end
 

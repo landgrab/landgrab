@@ -32,7 +32,7 @@ module Admin
       if @team.save
         redirect_to admin_team_path(@team), notice: 'Team was successfully created.'
       else
-        render :new
+        render :new, status: :unprocessable_content
       end
     end
 
@@ -40,7 +40,7 @@ module Admin
       if @team.update(team_params)
         redirect_to admin_team_path(@team), notice: 'Team was successfully updated.'
       else
-        render :edit
+        render :edit, status: :unprocessable_content
       end
     end
 

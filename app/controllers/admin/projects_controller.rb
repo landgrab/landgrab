@@ -30,7 +30,7 @@ module Admin
       if @project.save
         redirect_to admin_project_path(@project), notice: 'Project was successfully created.'
       else
-        render :new
+        render :new, status: :unprocessable_content
       end
     end
 
@@ -38,7 +38,7 @@ module Admin
       if @project.update(project_params)
         redirect_to admin_project_path(@project), notice: 'Project was successfully updated.'
       else
-        render :edit
+        render :edit, status: :unprocessable_content
       end
     end
 
