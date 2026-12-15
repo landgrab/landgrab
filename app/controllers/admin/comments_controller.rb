@@ -19,9 +19,5 @@ module Admin
     def set_comment
       @comment = Comment.find_by_hashid!(params[:id])
     end
-
-    def comment_params
-      params.expect(comment: %i[text public])
-    end
   end
 end

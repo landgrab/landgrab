@@ -27,7 +27,7 @@ RSpec.describe CommentsController do
     end
   end
 
-  describe 'POST comments#create for a post that does not exist' do
+  describe 'POST comments#create for an unknown post' do
     it 'responds with unprocessable content instead of failing' do
       expect do
         post :create, params: { comment: { post_id: 'doesnotexist', text: 'Nice', public: true } }
