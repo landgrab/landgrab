@@ -148,6 +148,35 @@ RSpec.describe StripeSubscriptionCreateOrRefreshJob do
       end
     end
 
+    context 'when the subscription is created concurrently after the lookup missed it' do
+      let(:existing_subscription) { create(:subscription, subscriber: user, stripe_id: subscription_stripe_id) }
+
+      before do
+        stub_stripe_api(:get, 200, "subscriptions/#{subscription_stripe_id}", subscription_body)
+        existing_subscription
+
+        # Simulate the first lookup running before the other job committed its insert:
+        # it misses the existing row and hands back an unsaved copy instead
+        first_lookup = true
+        allow(Subscription).to receive(:create_with).and_wrap_original do |original, *args, **kwargs|
+          relation = original.call(*args, **kwargs)
+          if first_lookup
+            first_lookup = false
+            allow(relation).to receive(:find_or_create_by) { |attributes| relation.new(attributes) }
+          end
+          relation
+        end
+      end
+
+      it 'refreshes the existing subscription instead of failing' do
+        expect(perform).to eq existing_subscription
+      end
+
+      it 'does not create a duplicate' do
+        expect { perform }.not_to change(Subscription, :count)
+      end
+    end
+
     context 'with existing subscription for a different user' do
       let(:existing_subscription) { create(:subscription, subscriber: create(:user), stripe_id: subscription_stripe_id) }
 

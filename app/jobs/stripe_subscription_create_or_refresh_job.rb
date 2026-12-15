@@ -8,6 +8,19 @@ class StripeSubscriptionCreateOrRefreshJob < ApplicationJob
 
     stripe_subscription # Pre-fetch from Stripe API (to minimise lock time)
 
+    create_or_refresh_subscription
+  rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid => e
+    # Another job (e.g. from a second webhook) created this subscription after our lookup missed it.
+    # Retry once: the lookup now finds the existing record and refreshes it under lock.
+    raise if @retried_after_concurrent_create || !concurrent_create?(e)
+
+    @retried_after_concurrent_create = true
+    retry
+  end
+
+  private
+
+  def create_or_refresh_subscription
     @subscription = Subscription.create_with(stripe_status: extract_status)
                                 .find_or_create_by(stripe_id: @subscription_stripe_id)
 
@@ -30,7 +43,9 @@ class StripeSubscriptionCreateOrRefreshJob < ApplicationJob
     @subscription
   end
 
-  private
+  def concurrent_create?(error)
+    error.is_a?(ActiveRecord::RecordNotUnique) || error.record.errors.of_kind?(:stripe_id, :taken)
+  end
 
   def extract_price_pence
     unit_price = stripe_subscription.fetch(:items).fetch(:data).fetch(0).fetch(:price).fetch(:unit_amount)
