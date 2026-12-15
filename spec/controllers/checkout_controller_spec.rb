@@ -294,6 +294,16 @@ RSpec.describe CheckoutController do
         expect(response.body).to include('You did not select a price')
       end
 
+      it 'records where the user came from when no price was chosen' do
+        allow(Sentry).to receive(:capture_message)
+        request.headers['Referer'] = 'https://example.com/some-page'
+
+        get :checkout, params: { tile: other_project_tile.hashid }
+
+        expect(Sentry).to have_received(:capture_message)
+          .with(/did not select a price/, extra: hash_including(referrer: 'https://example.com/some-page'))
+      end
+
       it 'works out the project from an explicit project when no price was chosen' do
         get :checkout, params: { project: project.slug }
 
