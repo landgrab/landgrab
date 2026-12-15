@@ -75,7 +75,7 @@ An email, with a subject and message an admin writes per project, that nudges a 
 _Avoid_: Nudge, chaser, follow-up
 
 **Tile reminder**:
-An email nudging a redeemer to choose a tile for a usable subscription that still has none, sent 3, 10 and 30 days after they became its redeemer, or up to 3 days late if a run was missed. Its subject and message are written by an admin per project; a project with either left blank sends no tile reminders. Each is recorded as a tile reminder delivery, so a redeemer is never sent the same reminder twice, nor an earlier one after a later one.
+An email nudging a redeemer to choose a tile for a usable subscription that still has none, sent 3, 10 and 30 days after they became its redeemer, or up to 3 days late if a run was missed. Its subject and message are written by an admin per project; a project must have both or neither, and sends no tile reminders without both. Each is recorded as a tile reminder delivery, so a redeemer is never sent the same reminder twice, nor an earlier one after a later one.
 _Avoid_: Nudge, chaser, follow-up
 
 **Tile reminder delivery**:

@@ -223,6 +223,30 @@ RSpec.describe Project do
     end
   end
 
+  describe 'tile reminder email' do
+    it 'is valid with both a subject and a message' do
+      expect(build(:project, tile_reminder_subject: 'Pick a tile', tile_reminder_body: 'Come and choose')).to be_valid
+    end
+
+    it 'is valid with neither' do
+      expect(build(:project, tile_reminder_subject: nil, tile_reminder_body: '')).to be_valid
+    end
+
+    it 'requires a message when only a subject is set' do
+      project = build(:project, tile_reminder_subject: 'Pick a tile', tile_reminder_body: ' ')
+
+      expect(project).not_to be_valid
+      expect(project.errors[:tile_reminder_body]).to be_present
+    end
+
+    it 'requires a subject when only a message is set' do
+      project = build(:project, tile_reminder_subject: nil, tile_reminder_body: 'Come and choose')
+
+      expect(project).not_to be_valid
+      expect(project.errors[:tile_reminder_subject]).to be_present
+    end
+  end
+
   describe 'admin links' do
     %i[description welcome_text subscriber_benefits tile_reminder_body].each do |field|
       it "rejects a link to an admin page in #{field}" do

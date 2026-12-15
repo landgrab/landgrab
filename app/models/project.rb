@@ -21,6 +21,7 @@ class Project < ApplicationRecord
   before_validation :assign_slug
   after_create :ensure_hashid_is_not_another_projects_slug
   validates :website, url: true, allow_blank: true
+  validate :tile_reminder_subject_and_body_set_together
   validates :description, :welcome_text, :subscriber_benefits, :tile_reminder_body, no_admin_links: true
 
   stored_image :hero_image, url_attribute: :hero_image_url, variants: StoredImage::HERO_IMAGE_VARIANTS,
@@ -122,5 +123,14 @@ class Project < ApplicationRecord
 
     errors.add(:base, 'Could not allocate a reference for this project; please try again')
     raise ActiveRecord::RecordInvalid, self
+  end
+
+  # Setting only one of the two would silently send no reminders, so require both or neither
+  def tile_reminder_subject_and_body_set_together
+    if tile_reminder_subject.present? && tile_reminder_body.blank?
+      errors.add(:tile_reminder_body, "can't be blank when a tile reminder email subject is set")
+    elsif tile_reminder_body.present? && tile_reminder_subject.blank?
+      errors.add(:tile_reminder_subject, "can't be blank when a tile reminder email message is set")
+    end
   end
 end
