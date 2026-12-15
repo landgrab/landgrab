@@ -76,6 +76,12 @@ RSpec.describe PostsController do
 
         expect(response.body).to include(tile.w3w)
       end
+
+      it 'does not show an empty associated places heading' do
+        do_get
+
+        expect(response.body).not_to include('Associated Places')
+      end
     end
 
     context 'with an associated tile subscribed by current user' do
