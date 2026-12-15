@@ -223,6 +223,35 @@ RSpec.describe Project do
     end
   end
 
+  %w[tile_reminder redemption_reminder].each do |prefix|
+    describe "#{prefix} email" do
+      let(:subject_field) { :"#{prefix}_subject" }
+      let(:body_field) { :"#{prefix}_body" }
+
+      it 'is valid with both a subject and a message' do
+        expect(build(:project, subject_field => 'Hello', body_field => 'Come and choose')).to be_valid
+      end
+
+      it 'is valid with neither' do
+        expect(build(:project, subject_field => nil, body_field => '')).to be_valid
+      end
+
+      it 'requires a message when only a subject is set' do
+        project = build(:project, subject_field => 'Hello', body_field => ' ')
+
+        expect(project).not_to be_valid
+        expect(project.errors[body_field]).to be_present
+      end
+
+      it 'requires a subject when only a message is set' do
+        project = build(:project, subject_field => nil, body_field => 'Come and choose')
+
+        expect(project).not_to be_valid
+        expect(project.errors[subject_field]).to be_present
+      end
+    end
+  end
+
   describe 'admin links' do
     %i[description welcome_text subscriber_benefits tile_reminder_body].each do |field|
       it "rejects a link to an admin page in #{field}" do

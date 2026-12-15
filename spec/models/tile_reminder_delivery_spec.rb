@@ -32,7 +32,8 @@ RSpec.describe TileReminderDelivery do
     end
 
     it 'notes the project stopped sending reminders' do
-      project.update!(tile_reminder_subject: '')
+      project.assign_attributes(tile_reminder_subject: '')
+      project.save!(validate: false)
 
       expect(delivery.skip_reason).to eq 'The project no longer sends tile reminders'
     end

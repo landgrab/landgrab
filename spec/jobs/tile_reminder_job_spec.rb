@@ -80,14 +80,16 @@ RSpec.describe TileReminderJob do
   end
 
   it 'does not remind for a project without a message' do
-    project.update!(tile_reminder_body: '')
+    project.assign_attributes(tile_reminder_body: '')
+    project.save!(validate: false)
     redeemed_subscription(days_ago: 3)
 
     expect(perform).to be_empty
   end
 
   it 'does not remind for a project without a subject' do
-    project.update!(tile_reminder_subject: nil)
+    project.assign_attributes(tile_reminder_subject: nil)
+    project.save!(validate: false)
     redeemed_subscription(days_ago: 3)
 
     expect(perform).to be_empty

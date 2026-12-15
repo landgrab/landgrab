@@ -82,14 +82,16 @@ RSpec.describe RedemptionReminderJob do
   end
 
   it 'does not remind for a project without a message' do
-    project.update!(redemption_reminder_body: '')
+    project.assign_attributes(redemption_reminder_body: '')
+    project.save!(validate: false)
     unredeemed_subscription(days_ago: 3)
 
     expect(perform).to be_empty
   end
 
   it 'does not remind for a project without a subject' do
-    project.update!(redemption_reminder_subject: nil)
+    project.assign_attributes(redemption_reminder_subject: nil)
+    project.save!(validate: false)
     unredeemed_subscription(days_ago: 3)
 
     expect(perform).to be_empty
