@@ -108,6 +108,9 @@ gem 'rgeo-geojson'
 # RSpec test framework
 gem 'rspec-rails', groups: %i[development test]
 
+# Build and read ZIP archives (drone tile video route exports, which are KMZ files inside a ZIP)
+gem 'rubyzip'
+
 # RuboCop code linting
 gem 'rubocop', groups: %i[development test]
 gem 'rubocop-factory_bot', groups: %i[development test]

@@ -1,6 +1,5 @@
 <%= admin_page_header(admin_title(@plot)) do %>
   <%= admin_edit_button(@plot) %>
-  <%= link_to 'Download flight area (KML)', flight_area_admin_plot_path(@plot), class: 'btn btn-secondary' %>
   <%= render 'admin/posts/new_post_link', postable: @plot, class: 'btn btn-primary' %>
 <% end %>
 
@@ -109,3 +108,28 @@
            posts: @plot.posts.order(id: :desc).limit(5),
            total_count: @plot.posts.count,
            view_all_path: admin_posts_path(plot: @plot.hashid) %>
+
+<h2 class="mt-3">Drone</h2>
+<div class="row">
+  <div class="col-md-6">
+    <h3 class="h5">Survey flight area</h3>
+    <p>The plot's outline with a 10 m margin, for a mapping mission in DJI Pilot 2.</p>
+    <%= link_to 'Download flight area (KML)', flight_area_admin_plot_path(@plot), class: 'btn btn-secondary' %>
+  </div>
+  <div class="col-md-6">
+    <h3 class="h5">Tile video route</h3>
+    <p>Waypoint routes (KMZ) for DJI Pilot 2 that film a zoom-out video of each tile in turn, with a manifest of the clips.</p>
+    <%= bootstrap_alert 'The route is flown 2 m to 20 m above the takeoff point, so take off from a spot on the plot and check the ground and trees are clear.', 'warning' %>
+    <%= form_with url: tile_video_route_admin_plot_path(@plot), method: :get, local: true do |form| %>
+      <div class="form-check">
+        <%= form.radio_button :tiles, 'usable', checked: true, class: 'form-check-input' %>
+        <%= form.label :tiles_usable, 'Tiles with a usable subscription', class: 'form-check-label' %>
+      </div>
+      <div class="form-check mb-3">
+        <%= form.radio_button :tiles, 'all', class: 'form-check-input' %>
+        <%= form.label :tiles_all, 'All tiles', class: 'form-check-label' %>
+      </div>
+      <%= form.submit 'Download tile video route (ZIP)', name: nil, class: 'btn btn-secondary' %>
+    <% end %>
+  </div>
+</div>

@@ -24,6 +24,22 @@ RSpec.describe Admin::PlotsController do
     end
   end
 
+  describe 'GET show tile video route form' do
+    before { get :show, params: { id: plot.hashid } }
+
+    let(:form) { response.parsed_body.at_xpath("//form[@action='#{tile_video_route_admin_plot_path(plot)}']") }
+
+    it 'downloads with GET' do
+      expect(form['method']).to eq 'get'
+    end
+
+    it 'offers tiles with a usable subscription, selected by default, or all tiles' do
+      choices = form.xpath('.//input[@type="radio"]').to_h { |radio| [radio['value'], radio['checked'].present?] }
+
+      expect(choices).to eq('usable' => true, 'all' => false)
+    end
+  end
+
   describe 'GET show posts list' do
     def attach_posts(count)
       create_list(:post, count).each { |post| create(:post_association, post:, postable: plot) }

@@ -86,6 +86,7 @@ Rails.application.routes.draw do
     resources :tiles, only: %i[create index show new]
     resources :plots, only: %i[create index show new edit update] do
       get :flight_area, on: :member
+      get :tile_video_route, on: :member
     end
     resources :posts, only: %i[create index show new edit update] do
       get :bulk_association_edit, on: :member
