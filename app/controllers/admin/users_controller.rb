@@ -39,7 +39,7 @@ module Admin
       if @user.errors.none? && @user.update(user_params_for_update)
         redirect_to admin_user_path(@user), notice: 'User was successfully updated.'
       else
-        render :edit
+        render :edit, status: :unprocessable_content
       end
     end
 

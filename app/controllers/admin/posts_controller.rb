@@ -37,7 +37,7 @@ module Admin
         @post.update!(published_at: @post.created_at) if @post.publish_immediately == 'true'
         redirect_to admin_post_path(@post), notice: 'Post was successfully created.'
       else
-        render :new
+        render :new, status: :unprocessable_content
       end
     end
 
@@ -46,7 +46,7 @@ module Admin
         @post.associate_mentioned_tiles if @post.saved_change_to_attribute?(:body)
         redirect_to admin_post_path(@post), notice: 'Post was successfully updated.'
       else
-        render :edit
+        render :edit, status: :unprocessable_content
       end
     end
 

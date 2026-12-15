@@ -23,7 +23,7 @@ module Admin
       if @price.save
         redirect_to admin_price_path(@price), notice: 'Price was successfully created.'
       else
-        render :new
+        render :new, status: :unprocessable_content
       end
     end
 
@@ -31,7 +31,7 @@ module Admin
       if @price.update(price_params)
         redirect_to admin_price_path(@price), notice: 'Price was successfully updated.'
       else
-        render :edit
+        render :edit, status: :unprocessable_content
       end
     end
 

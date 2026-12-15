@@ -39,7 +39,7 @@ module Admin
 
         redirect_to admin_plot_path(@plot), notice: 'Plot was successfully created.'
       else
-        render :new
+        render :new, status: :unprocessable_content
       end
     end
 
@@ -52,7 +52,7 @@ module Admin
 
         redirect_to admin_plot_path(@plot), notice: 'Plot was successfully updated.'
       else
-        render :edit
+        render :edit, status: :unprocessable_content
       end
     end
 
