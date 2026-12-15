@@ -2,7 +2,6 @@
 
 class CommentsController < ApplicationController
   before_action :set_comment, only: %i[update destroy]
-  before_action :ensure_post_exists, only: :create
 
   def create
     @comment = current_user.comments_authored.build(comment_params)
@@ -10,7 +9,7 @@ class CommentsController < ApplicationController
     if @comment.save
       redirect_to post_path(@comment.post), notice: 'Comment was successfully created.'
     else
-      redirect_to post_path(@comment.post), flash: { danger: invalid_comment_message }
+      respond_to_invalid_comment
     end
   end
 
@@ -18,7 +17,7 @@ class CommentsController < ApplicationController
     if @comment.update(comment_params)
       redirect_to post_path(@comment.post), notice: 'Comment was updated.'
     else
-      redirect_to post_path(@comment.post), flash: { danger: invalid_comment_message }
+      respond_to_invalid_comment
     end
   end
 
@@ -30,12 +29,16 @@ class CommentsController < ApplicationController
 
   private
 
-  def ensure_post_exists
-    Post.find_by_hashid!(params.expect(comment: :post_id)[:post_id])
-  end
-
   def set_comment
     @comment = current_user.comments_authored.find_by_hashid!(params[:id])
+  end
+
+  def respond_to_invalid_comment
+    if @comment.post
+      redirect_to post_path(@comment.post), flash: { danger: invalid_comment_message }
+    else
+      render plain: invalid_comment_message, status: :unprocessable_content
+    end
   end
 
   def invalid_comment_message

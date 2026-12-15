@@ -28,12 +28,12 @@ RSpec.describe CommentsController do
   end
 
   describe 'POST comments#create for a post that does not exist' do
-    it 'responds with not found instead of failing' do
+    it 'responds with unprocessable content instead of failing' do
       expect do
         post :create, params: { comment: { post_id: 'doesnotexist', text: 'Nice', public: true } }
       end.not_to change(Comment, :count)
 
-      expect(response).to have_http_status(:not_found)
+      expect(response).to have_http_status(:unprocessable_content)
     end
   end
 
