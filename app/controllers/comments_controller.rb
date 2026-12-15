@@ -2,6 +2,7 @@
 
 class CommentsController < ApplicationController
   before_action :set_comment, only: %i[update destroy]
+  before_action :ensure_post_exists, only: :create
 
   def create
     @comment = current_user.comments_authored.build(comment_params)
@@ -28,6 +29,10 @@ class CommentsController < ApplicationController
   end
 
   private
+
+  def ensure_post_exists
+    Post.find_by_hashid!(params.expect(comment: :post_id)[:post_id])
+  end
 
   def set_comment
     @comment = current_user.comments_authored.find_by_hashid!(params[:id])
