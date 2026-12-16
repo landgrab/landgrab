@@ -56,13 +56,13 @@ class Subscription < ApplicationRecord
 
   EXTERNALLY_PAID_PREFIX = 'sub_externallypaid'
 
-  # redeemed_at records when the current redeemer took over, so it follows the redeemer: set when one is
-  # assigned, wiped when removed. An explicitly assigned value (e.g. a back-fill) is left alone.
   # Whether the subscription began as a free trial, which stays true after the trial ends
   def free_trial?
     trial_started_at.present?
   end
 
+  # redeemed_at records when the current redeemer took over, so it follows the redeemer: set when one is
+  # assigned, wiped when removed. An explicitly assigned value (e.g. a back-fill) is left alone.
   def sync_redeemed_at
     return if will_save_change_to_redeemed_at?
 
