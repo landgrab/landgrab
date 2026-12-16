@@ -20,7 +20,7 @@ class TeamsController < ApplicationController
   private
 
   def set_team
-    @team = Team.find_by!(slug: params.expect(:id).downcase)
+    @team = Team.find_from_param(params.expect(:id)) || raise(ActiveRecord::RecordNotFound)
   end
 
   def set_team_map

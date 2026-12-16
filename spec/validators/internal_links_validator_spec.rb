@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe NoAdminLinksValidator do
+RSpec.describe InternalLinksValidator do
   let(:model) do
     Class.new do
       include ActiveModel::Model
@@ -10,7 +10,7 @@ RSpec.describe NoAdminLinksValidator do
       include ActiveModel::Dirty
 
       attribute :text, :string
-      validates :text, no_admin_links: true
+      validates :text, internal_links: true
 
       class << self
         def name = 'Sample'
@@ -59,11 +59,16 @@ RSpec.describe NoAdminLinksValidator do
 
   context 'with links that are fine' do
     [
-      '/posts/R4X9J6',
-      '/administrators',
+      '/about',
       'https://other.example.org/admin/posts/1',
-      'https://example.com/posts/R4X9J6',
-      'mailto:someone@example.com'
+      'https://other.example.org/posts/missing',
+      'https://example.com/about',
+      'mailto:someone@example.com',
+      'tel:+441234567890',
+      '#section',
+      'relative/page',
+      '/favicon.ico',
+      '/assets/application.css'
     ].each do |link|
       it "accepts #{link}" do
         expect(model.new(text: "[here](#{link})")).to be_valid
@@ -76,6 +81,47 @@ RSpec.describe NoAdminLinksValidator do
 
     it 'accepts blank text' do
       expect(model.new(text: nil)).to be_valid
+    end
+  end
+
+  describe 'broken links' do
+    def errors_for(link)
+      record = model.new(text: "[here](#{link})")
+      record.validate
+      record.errors[:text]
+    end
+
+    let!(:post) { create(:post) }
+    let!(:team) { create(:team, slug: 'woodland-team') } # rubocop:disable RSpec/LetSetup
+    let!(:user) { create(:user, username: 'tree_hugger') }
+
+    it 'accepts links to records that exist' do
+      expect(errors_for("/posts/#{post.hashid}")).to be_empty
+      expect(errors_for("https://example.com/posts/#{post.hashid}?utm=1#top")).to be_empty
+      expect(errors_for('/teams/Woodland-Team')).to be_empty
+      expect(errors_for("/users/#{user.username}")).to be_empty
+    end
+
+    it 'rejects links to records that do not exist' do
+      expect(errors_for('/posts/NOPE99').first).to include('broken link (/posts/NOPE99)', "no post was found for 'NOPE99'")
+      expect(errors_for('/teams/missing').first).to include('no team was found')
+      expect(errors_for('/users/missing').first).to include('no user was found')
+    end
+
+    it 'rejects links to pages that do not exist' do
+      expect(errors_for('/no/such/page').first).to include('broken link (/no/such/page)', 'no page exists')
+    end
+
+    it 'checks the record of a nested page too' do
+      expect(errors_for('/plots/NOPE99/posts').first).to include('no plot was found')
+    end
+
+    it 'checks a post access link has a valid key' do
+      expect(errors_for("/posts/#{post.hashid}/access/not-a-key").first).to include('access link is not valid')
+    end
+
+    it 'reports an admin link as an admin link, not a broken one' do
+      expect(errors_for('/admin/posts/NOPE99').first).to include("can't open")
     end
   end
 

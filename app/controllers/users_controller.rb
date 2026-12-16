@@ -11,7 +11,7 @@ class UsersController < ApplicationController
   end
 
   def profile
-    @profile_user = User.find_by!(username: params.expect(:username))
+    @profile_user = User.find_from_param(params.expect(:username)) || raise(ActiveRecord::RecordNotFound)
     load_impact
   end
 

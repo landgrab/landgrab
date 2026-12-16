@@ -29,4 +29,24 @@ namespace :validate do
 
     puts 'Checks complete!'
   end
+
+  desc 'Report internal links in admin-written content that lead nowhere or to admin pages'
+  task internal_links: :environment do
+    Rails.application.eager_load!
+    problems = 0
+
+    ApplicationRecord.descendants.each do |model|
+      model.validators.grep(InternalLinksValidator).flat_map(&:attributes).uniq.each do |attribute|
+        model.find_each do |record|
+          InternalLinksValidator.problems(record[attribute]).each do |problem|
+            problems += 1
+            puts "#{model.name}##{record.hashid} #{attribute} #{problem.message}"
+          end
+        end
+      end
+    end
+
+    puts "#{problems} problem link(s) found."
+    exit 1 if problems.positive?
+  end
 end
