@@ -27,7 +27,7 @@ module Admin
     end
 
     def show
-      @trial_prices = Price.joins(:project).where(projects: { public: true }).includes(:project).order('projects.title', :title)
+      @trial_prices = Price.joins(:project).merge(Project.publicly_listed).includes(:project).order('projects.title', :title)
       @trial_promo_codes = PromoCode.where.not(free_trial_days: nil).order(:code)
       @trial_referral_url = trial_referral_url
     end

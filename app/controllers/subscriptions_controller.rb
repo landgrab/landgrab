@@ -10,7 +10,7 @@ class SubscriptionsController < ApplicationController
   before_action :set_subscription, only: %i[cancel redeem_own show resume]
 
   def index
-    @public_projects = Project.where(public: true).order(:title)
+    @public_projects = Project.publicly_listed.order(:title)
     @selected_project = Project.chosen_from_public(params[:project])
     scope_to_project(@selected_project)
     log_event_mixpanel('Subscriptions: Index', { authed: user_signed_in?, project: @selected_project&.hashid })

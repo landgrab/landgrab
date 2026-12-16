@@ -33,7 +33,7 @@ module ApplicationHelper
 
   # At most two public projects, which is all we need to tell none, one and several apart
   def public_projects_peek
-    @public_projects_peek ||= Project.where(public: true).order(:id).limit(2).to_a
+    @public_projects_peek ||= Project.publicly_listed.order(:id).limit(2).to_a
   end
 
   def multiple_public_projects?
