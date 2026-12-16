@@ -1,6 +1,20 @@
 # frozen_string_literal: true
 
 RSpec.describe ApplicationHelper do
+  describe '#login_provider_authorize_path' do
+    it 'returns the Google authorize path' do
+      expect(helper.login_provider_authorize_path('google_oauth2')).to eq('/users/auth/google_oauth2')
+    end
+
+    it 'returns the LinkedIn authorize path' do
+      expect(helper.login_provider_authorize_path('linkedin')).to eq('/users/auth/linkedin')
+    end
+
+    it 'returns nil for an unknown provider' do
+      expect(helper.login_provider_authorize_path('myspace')).to be_nil
+    end
+  end
+
   describe '#navbar_links' do
     subject(:links) { helper.navbar_links(project:, user:) }
 

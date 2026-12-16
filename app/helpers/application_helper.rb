@@ -17,6 +17,15 @@ module ApplicationHelper
     end
   end
 
+  def login_provider_authorize_path(provider)
+    case provider
+    when 'google_oauth2'
+      user_google_oauth2_omniauth_authorize_path
+    when 'linkedin'
+      user_linkedin_omniauth_authorize_path
+    end
+  end
+
   # Serialises a value as a JavaScript literal that is safe to place inside an inline <script>:
   # quotes are escaped by to_json, and json_escape turns <, > and & into \u escapes so the value
   # cannot close the script tag or start an HTML comment.
