@@ -6,6 +6,7 @@ class Project < ApplicationRecord
   include TileViewable
 
   has_many :plots, dependent: :restrict_with_exception
+  has_many :tiles, through: :plots
   has_many :post_associations, as: :postable, inverse_of: :postable, dependent: :restrict_with_exception
   has_many :posts, through: :post_associations
   has_many :prices, dependent: :restrict_with_exception
@@ -86,9 +87,7 @@ class Project < ApplicationRecord
     slug_in_database.presence || super
   end
 
-  def tiles_viewable_by(user)
-    Tile.joins(:plot).where(plots: { project_id: id }).viewable_by(user)
-  end
+  delegate :viewable_by, to: :tiles, prefix: true
 
   def relevant_posts
     posts.published.order(published_at: :desc)
