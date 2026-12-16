@@ -43,6 +43,8 @@ class Project < ApplicationRecord
                         :redemption_reminder_body
   auto_strip_attributes :tile_reminder_subject, :redemption_reminder_subject, squish: true
 
+  scope :publicly_listed, -> { where(public: true) }
+
   # Tile reminders are sent only by projects whose admins have written both parts
   scope :sending_tile_reminders, -> { where.not(tile_reminder_subject: [nil, '']).where.not(tile_reminder_body: [nil, '']) }
 
@@ -68,7 +70,7 @@ class Project < ApplicationRecord
 
     # The only public project is implied; otherwise a public project may be chosen by slug or hashid
     def chosen_from_public(param)
-      public_projects = where(public: true)
+      public_projects = publicly_listed
       return public_projects.first if public_projects.one?
       return if param.blank?
 

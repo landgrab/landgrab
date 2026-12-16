@@ -14,7 +14,7 @@ class StaticPagesController < ApplicationController
   # With a single public project the platform is that project; with several, people choose one
   def homepage
     log_event_mixpanel('Home Page', { authed: user_signed_in? })
-    projects = Project.where(public: true).order(:id).limit(2).to_a
+    projects = Project.publicly_listed.order(:id).limit(2).to_a
 
     return redirect_to project_path(projects.first) if projects.one?
 
@@ -44,7 +44,7 @@ class StaticPagesController < ApplicationController
   # Exploring happens within a project, so send people there (or let them choose one)
   def explore
     log_event_mixpanel('Explore Page', { authed: user_signed_in? })
-    projects = Project.where(public: true)
+    projects = Project.publicly_listed
 
     return redirect_to root_url, flash: { danger: 'No projects exist yet so nothing to explore!' } if projects.none?
 
