@@ -32,6 +32,10 @@ jobs:
       postgres:
         # Docker Hub image (note: we use PostGIS which provides PostgreSQL with the relevant extension)
         image: postgis/postgis
+        # Authenticate to avoid Docker Hub anonymous pull rate limits (429 Too Many Requests)
+        credentials:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
         ports:
           # Maps tcp port 5432 on service container to the host
           - 5432:5432
