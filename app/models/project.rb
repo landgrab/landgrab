@@ -87,9 +87,7 @@ class Project < ApplicationRecord
     slug_in_database.presence || super
   end
 
-  def tiles_viewable_by(user)
-    tiles.viewable_by(user)
-  end
+  delegate :viewable_by, to: :tiles, prefix: true
 
   def relevant_posts
     posts.published.order(published_at: :desc)
