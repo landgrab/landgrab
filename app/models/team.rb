@@ -8,8 +8,15 @@ class Team < ApplicationRecord
   has_many :post_associations, as: :postable, inverse_of: :postable, dependent: :restrict_with_exception
   has_many :posts, through: :post_associations
 
+  class << self
+    def find_from_param(param)
+      find_by(slug: param.to_s.downcase)
+    end
+  end
+
   validates :title, presence: true
   validates :slug, presence: true, uniqueness: true
+  validates :description, internal_links: true
 
   stored_image :logo, url_attribute: :logo_url, variants: StoredImage::LOGO_VARIANTS,
                       placeholder: -> { PlaceholderImageService.url(width: 400, height: 400, text: 'Logo') }

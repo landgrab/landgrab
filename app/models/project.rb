@@ -32,7 +32,7 @@ class Project < ApplicationRecord
                                        if: -> { redemption_reminder_subject.present? }
   validates :redemption_reminder_subject, presence: { message: "can't be blank when a redemption reminder email message is set" },
                                           if: -> { redemption_reminder_body.present? }
-  validates :description, :welcome_text, :subscriber_benefits, :tile_reminder_body, no_admin_links: true
+  validates :description, :welcome_text, :subscriber_benefits, :tile_reminder_body, :redemption_reminder_body, internal_links: true
 
   stored_image :hero_image, url_attribute: :hero_image_url, variants: StoredImage::HERO_IMAGE_VARIANTS,
                             placeholder: -> { PlaceholderImageService.url(width: 800, height: 400, text: title) }

@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
-class User < ApplicationRecord
+class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include UserAdminFilterable
+  include UsernameLookup
   include FreeTrialUser
 
   # Include default devise modules. Others available are:
