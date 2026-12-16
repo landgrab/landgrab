@@ -23,4 +23,9 @@ FactoryBot.define do
     user
     metadata { { reminder_days: 3 } }
   end
+
+  factory :subscription_confirmation_delivery do
+    deliverable factory: :subscription
+    user
+  end
 end

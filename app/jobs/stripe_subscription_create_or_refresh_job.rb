@@ -8,7 +8,9 @@ class StripeSubscriptionCreateOrRefreshJob < ApplicationJob
 
     stripe_subscription # Pre-fetch from Stripe API (to minimise lock time)
 
-    create_or_refresh_subscription
+    create_or_refresh_subscription.tap do |subscription|
+      SubscriptionConfirmationDelivery.queue_for(subscription) if @newly_created
+    end
   rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid => e
     # Another job (e.g. from a second webhook) created this subscription after our lookup missed it.
     # Retry once: the lookup now finds the existing record and refreshes it under lock.
@@ -23,11 +25,11 @@ class StripeSubscriptionCreateOrRefreshJob < ApplicationJob
   def create_or_refresh_subscription
     @subscription = Subscription.create_with(stripe_status: extract_status)
                                 .find_or_create_by(stripe_id: @subscription_stripe_id)
-    newly_created = newly_created?(@subscription) # worked out before with_lock, which reloads the record
+    @newly_created = newly_created?(@subscription) # worked out before with_lock, which reloads the record
 
     @subscription.with_lock do
       @subscription.subscriber = subscriber_user
-      @subscription.redeemer ||= subscriber_user if redeem_by_subscriber?(newly_created:)
+      @subscription.redeemer ||= subscriber_user if redeem_by_subscriber?(newly_created: @newly_created)
 
       @subscription.project ||= metadata_project
       @subscription.tile ||= metadata_tile
@@ -49,7 +51,7 @@ class StripeSubscriptionCreateOrRefreshJob < ApplicationJob
   end
 
   # A free trial can't be gifted (see "Free trial" in GLOSSARY.md), so its subscriber redeems it when it is first created
-  def redeem_by_subscriber?(newly_created:)
+  def redeem_by_subscriber?(newly_created: @newly_created)
     metadata_redemption_mode_self? || (newly_created && extract_trial_started_at.present?)
   end
 
