@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Project < ApplicationRecord
+class Project < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include StoredImage
   include MediaLibrary
   include TileViewable
@@ -32,7 +32,12 @@ class Project < ApplicationRecord
                                        if: -> { redemption_reminder_subject.present? }
   validates :redemption_reminder_subject, presence: { message: "can't be blank when a redemption reminder email message is set" },
                                           if: -> { redemption_reminder_body.present? }
-  validates :description, :welcome_text, :subscriber_benefits, :tile_reminder_body, :redemption_reminder_body, internal_links: true
+  validates :subscription_confirmation_body, presence: { message: "can't be blank when a subscription confirmation email subject is set" },
+                                             if: -> { subscription_confirmation_subject.present? }
+  validates :subscription_confirmation_subject, presence: { message: "can't be blank when a subscription confirmation email message is set" },
+                                                if: -> { subscription_confirmation_body.present? }
+  validates :description, :welcome_text, :subscriber_benefits, :tile_reminder_body, :redemption_reminder_body,
+            :subscription_confirmation_body, internal_links: true
 
   stored_image :hero_image, url_attribute: :hero_image_url, variants: StoredImage::HERO_IMAGE_VARIANTS,
                             placeholder: -> { PlaceholderImageService.url(width: 800, height: 400, text: title) }
@@ -41,8 +46,8 @@ class Project < ApplicationRecord
 
   auto_strip_attributes :title, :hero_image_url, :logo_url, :website, squish: true
   auto_strip_attributes :description, :welcome_text, :subscriber_benefits, :tile_reminder_body,
-                        :redemption_reminder_body
-  auto_strip_attributes :tile_reminder_subject, :redemption_reminder_subject, squish: true
+                        :redemption_reminder_body, :subscription_confirmation_body
+  auto_strip_attributes :tile_reminder_subject, :redemption_reminder_subject, :subscription_confirmation_subject, squish: true
 
   scope :publicly_listed, -> { where(public: true) }
 
@@ -60,6 +65,11 @@ class Project < ApplicationRecord
 
   def sending_redemption_reminders?
     redemption_reminder_subject.present? && redemption_reminder_body.present?
+  end
+
+  # Subscription confirmation emails are sent only by projects whose admins have written both parts
+  def sending_subscription_confirmations?
+    subscription_confirmation_subject.present? && subscription_confirmation_body.present?
   end
 
   class << self

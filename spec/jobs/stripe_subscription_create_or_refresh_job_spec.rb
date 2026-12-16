@@ -116,6 +116,40 @@ RSpec.describe StripeSubscriptionCreateOrRefreshJob do
       end
     end
 
+    context 'when the project sends subscription confirmations' do
+      include ActiveSupport::Testing::TimeHelpers
+
+      let(:project) { create(:project, subscription_confirmation_subject: 'Thanks', subscription_confirmation_body: 'Welcome aboard') }
+
+      before { stub_stripe_api(:get, 200, "subscriptions/#{subscription_stripe_id}", subscription_body) }
+
+      it 'queues the confirmation for the new subscription to send after the delay' do
+        freeze_time do
+          expect { perform }.to have_enqueued_job(EmailDeliveryJob).at(30.minutes.from_now)
+        end
+      end
+
+      it 'records one confirmation delivery to the subscriber' do
+        subscription = perform
+
+        expect(subscription.subscription_confirmation_deliveries).to contain_exactly(have_attributes(user:))
+      end
+
+      it 'does not queue another when the subscription is refreshed' do
+        perform
+
+        expect { described_class.new.perform(subscription_stripe_id) }.not_to have_enqueued_job(EmailDeliveryJob)
+      end
+    end
+
+    context 'when the project sends no subscription confirmations' do
+      before { stub_stripe_api(:get, 200, "subscriptions/#{subscription_stripe_id}", subscription_body) }
+
+      it 'queues nothing' do
+        expect { perform }.not_to have_enqueued_job(EmailDeliveryJob)
+      end
+    end
+
     context 'with project set in metadata' do
       before do
         subscription_body[:metadata][:project] = project.hashid

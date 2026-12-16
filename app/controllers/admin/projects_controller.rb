@@ -65,6 +65,7 @@ module Admin
                     :subscriber_benefits,
                     :tile_reminder_subject, :tile_reminder_body,
                     :redemption_reminder_subject, :redemption_reminder_body,
+                    :subscription_confirmation_subject, :subscription_confirmation_body,
                     :public,
                     { images: [] }]
         )

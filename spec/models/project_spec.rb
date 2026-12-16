@@ -223,7 +223,7 @@ RSpec.describe Project do
     end
   end
 
-  %w[tile_reminder redemption_reminder].each do |prefix|
+  %w[tile_reminder redemption_reminder subscription_confirmation].each do |prefix|
     describe "#{prefix} email" do
       let(:subject_field) { :"#{prefix}_subject" }
       let(:body_field) { :"#{prefix}_body" }
@@ -253,7 +253,7 @@ RSpec.describe Project do
   end
 
   describe 'admin links' do
-    %i[description welcome_text subscriber_benefits tile_reminder_body].each do |field|
+    %i[description welcome_text subscriber_benefits tile_reminder_body redemption_reminder_body subscription_confirmation_body].each do |field|
       it "rejects a link to an admin page in #{field}" do
         project = build(:project, field => '[here](/admin/projects/1)')
 

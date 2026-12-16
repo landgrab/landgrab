@@ -10,6 +10,8 @@ class Subscription < ApplicationRecord
   has_many :redemption_invites, dependent: :restrict_with_exception
   has_many :tile_reminder_deliveries, as: :deliverable, class_name: 'TileReminderDelivery', dependent: :nullify, inverse_of: :deliverable
   has_many :redemption_reminder_deliveries, as: :deliverable, class_name: 'RedemptionReminderDelivery', dependent: :nullify, inverse_of: :deliverable
+  has_many :subscription_confirmation_deliveries, as: :deliverable, class_name: 'SubscriptionConfirmationDelivery', dependent: :nullify,
+                                                  inverse_of: :deliverable
 
   validates :stripe_id,
             format: { with: /\Asub_[0-9a-zA-Z]+\z/, message: 'must start with sub_' },
