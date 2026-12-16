@@ -18,15 +18,18 @@ class RegistrationsController < Devise::RegistrationsController
   end
 
   def create
-    super do |user|
-      if user.persisted? && session[:referral_token].present?
-        referrer = User.find_by(referral_token: session.delete(:referral_token))
-        user.update!(referrer: referrer) if referrer && referrer != user
-      end
-    end
+    super { |user| attribute_referrer(user) if user.persisted? }
   end
 
   private
+
+  # Credits whoever's referral link the new user followed, consuming the token held in the session
+  def attribute_referrer(user)
+    return if session[:referral_token].blank?
+
+    referrer = User.find_by(referral_token: session.delete(:referral_token))
+    user.update!(referrer:) if referrer && referrer != user
+  end
 
   # Read from the page they will be sent to after signing up, so it follows whatever link they last followed
   def sign_up_journey
