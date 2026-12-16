@@ -99,7 +99,7 @@ The email delivery of one redemption reminder to one user.
 _Avoid_: Recipient, send, email
 
 **Gift**:
-A subscription whose subscriber and redeemer are different users. Whether a subscription is meant as a gift can be chosen at checkout.
+A subscription whose subscriber and redeemer are different users. Whether a paid subscription is meant as a gift can be chosen at checkout; a free trial is never a gift.
 _Avoid_: Present, gift subscription
 
 **Redemption invite**:
@@ -119,7 +119,7 @@ A code applied at checkout that either gives a Stripe discount or starts a free 
 _Avoid_: Coupon, voucher, discount code
 
 **Free trial**:
-A card-free introductory period granted by a promo code, after which an unpaid subscription is paused. A user can have only one free trial, whichever promo code or trial referral it came from.
+A card-free introductory period granted by a promo code, after which an unpaid subscription is paused. A user can have only one free trial, whichever promo code or trial referral it came from. A subscription that starts as a free trial is redeemed by its subscriber from the start, so it is never a gift.
 _Avoid_: Trial period
 
 **Usable subscription**:

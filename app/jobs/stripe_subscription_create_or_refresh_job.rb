@@ -23,10 +23,11 @@ class StripeSubscriptionCreateOrRefreshJob < ApplicationJob
   def create_or_refresh_subscription
     @subscription = Subscription.create_with(stripe_status: extract_status)
                                 .find_or_create_by(stripe_id: @subscription_stripe_id)
+    newly_created = newly_created?(@subscription) # worked out before with_lock, which reloads the record
 
     @subscription.with_lock do
       @subscription.subscriber = subscriber_user
-      @subscription.redeemer ||= subscriber_user if metadata_redemption_mode_self?
+      @subscription.redeemer ||= subscriber_user if redeem_by_subscriber?(newly_created:)
 
       @subscription.project ||= metadata_project
       @subscription.tile ||= metadata_tile
@@ -41,6 +42,15 @@ class StripeSubscriptionCreateOrRefreshJob < ApplicationJob
     end
 
     @subscription
+  end
+
+  def newly_created?(subscription)
+    subscription.new_record? || subscription.previously_new_record?
+  end
+
+  # A free trial can't be gifted (see "Free trial" in GLOSSARY.md), so its subscriber redeems it when it is first created
+  def redeem_by_subscriber?(newly_created:)
+    metadata_redemption_mode_self? || (newly_created && extract_trial_started_at.present?)
   end
 
   def concurrent_create?(error)

@@ -71,11 +71,32 @@ RSpec.describe StripeSubscriptionCreateOrRefreshJob do
       end
     end
 
+    context 'when the subscription starts as a free trial with no redemption mode' do
+      before do
+        subscription_body[:trial_start] = 1_700_000_000
+        stub_stripe_api(:get, 200, "subscriptions/#{subscription_stripe_id}", subscription_body)
+      end
+
+      it 'is redeemed by its subscriber, as a free trial cannot be gifted' do
+        expect(perform.redeemer).to eq user
+      end
+
+      it 'leaves an existing trial subscription with no redeemer alone when refreshed' do
+        subscription = create(:subscription, stripe_id: subscription_stripe_id, subscriber: user, redeemer: nil)
+
+        expect(job.perform(subscription_stripe_id)).to have_attributes(id: subscription.id, redeemer: nil)
+      end
+    end
+
     context 'when the subscription did not start as a free trial' do
       before { stub_stripe_api(:get, 200, "subscriptions/#{subscription_stripe_id}", subscription_body) }
 
       it 'records no trial' do
         expect(perform).to have_attributes(trial_referrer: nil, trial_started_at: nil, free_trial?: false)
+      end
+
+      it 'is not redeemed until its subscriber chooses' do
+        expect(perform.redeemer).to be_nil
       end
     end
 
