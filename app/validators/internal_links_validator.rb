@@ -17,7 +17,7 @@ class InternalLinksValidator < ActiveModel::EachValidator
   ADMIN_PATH = %r{\A/admin(?=/|\z)}
   # Served by the asset pipeline rather than the router
   ASSET_PATH = %r{\A/assets/}
-  HOW_TO_FIX = "Link to the public page instead: open the page in the admin and use its public link, or for posts, plots, tiles, projects and teams just remove '/admin' from the link."
+  HOW_TO_FIX_ADMIN_LINK = "Link to the public page instead: open the page in the admin and use its public link, or for posts, plots, tiles, projects and teams just remove '/admin' from the link."
 
   class << self
     def problems(markdown)
@@ -51,7 +51,7 @@ class InternalLinksValidator < ActiveModel::EachValidator
     end
 
     def problem_message(link, path)
-      return "contains a link to an admin page (#{link}), which subscribers can't open. #{HOW_TO_FIX}" if ADMIN_PATH.match?(path)
+      return "contains a link to an admin page (#{link}), which subscribers can't open. #{HOW_TO_FIX_ADMIN_LINK}" if ADMIN_PATH.match?(path)
 
       reason = broken_reason(path)
       "contains a broken link (#{link}): #{reason}" if reason
