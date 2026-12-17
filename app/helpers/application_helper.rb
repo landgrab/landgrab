@@ -30,8 +30,7 @@ module ApplicationHelper
   # quotes are escaped by to_json, and json_escape turns <, > and & into \u escapes so the value
   # cannot close the script tag or start an HTML comment.
   def script_json(value)
-    # rubocop:disable-next Rails/OutputSafety
-    json_escape(value.to_json).html_safe
+    json_escape(value.to_json).html_safe # rubocop:disable Rails/OutputSafety
   end
 
   def title(text)
