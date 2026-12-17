@@ -1,5 +1,5 @@
 <%# A link opening a modal to edit one email's copy (see GLOSSARY.md), so the project form stays short. %>
-<%# The fields stay part of the project form and save with it; the modal only shows them. If they have errors it opens on load. %>
+<%# The fields stay part of the project form and save with it; the modal only shows them. %>
 <%# Rendered with a block giving what the email adds after the message. %>
 <%# Locals: form, project, modal_id, title, sending (whether the project sends this email now), subject_method, subject_help,
     subject_default, body_method, body_help, body_default, name (what the greeting calls the recipient) %>
@@ -12,8 +12,7 @@
               role: 'button', data: { bs_toggle: 'modal' } %>
 </p>
 
-<div class="modal fade" id="<%= modal_id %>" tabindex="-1" aria-labelledby="<%= modal_id %>Title" aria-hidden="true"
-     <%= 'data-show-on-load' if has_errors %>>
+<div class="modal fade" id="<%= modal_id %>" tabindex="-1" aria-labelledby="<%= modal_id %>Title" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
