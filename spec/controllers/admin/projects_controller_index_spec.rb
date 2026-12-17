@@ -1,0 +1,20 @@
+# frozen_string_literal: true
+
+RSpec.describe Admin::ProjectsController do
+  render_views
+
+  before do
+    sign_in(create(:user, admin: true), scope: :user)
+    Project.destroy_all
+  end
+
+  describe 'GET index with none' do
+    it_behaves_like 'an admin index with a single empty state', 'No projects found'
+
+    it 'does not render an empty table' do
+      get(:index)
+
+      expect(response.body).not_to include('<table')
+    end
+  end
+end

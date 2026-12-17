@@ -18,7 +18,7 @@
   <%= link_to 'download csv', admin_tiles_path(format: :csv, params: request.query_parameters) %>
 </p>
 
-<%= render 'table' %>
+<%= render 'table' if @tiles.any? %>
 
 <%= paginate @tiles, theme: 'bootstrap-5' %>
 
