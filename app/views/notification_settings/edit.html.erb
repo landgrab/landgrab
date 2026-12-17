@@ -1,4 +1,5 @@
-<%= form_for(current_user, as: :user, url: notification_settings_path, method: :patch) do |f| %>
+<%= form_for(current_user, as: :user, url: notification_settings_path, method: :patch,
+             html: { data: unsaved_changes_data(current_user) }) do |f| %>
   <%= render 'devise/shared/error_messages', resource: current_user %>
 
   <%= render 'layouts/settings_nav', current_page: :notifications %>

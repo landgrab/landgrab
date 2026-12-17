@@ -1,6 +1,6 @@
 <% admin ||= false %>
 <% model_param = admin ? [:admin, redemption_invite] : redemption_invite %>
-<%= form_with(model: model_param, local: true) do |form| %>
+<%= form_with(model: model_param, local: true, data: unsaved_changes_data(redemption_invite)) do |form| %>
   <%= render 'layouts/form_errors', errors: redemption_invite.errors %>
 
   <div class="row mb-3 g-3 align-items-center">

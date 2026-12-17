@@ -17,7 +17,7 @@
     You can redeem it yourself, or send it to someone as a gift.
   TEXT
 %>
-<%= form_with(model: [:admin, project], local: true) do |form| %>
+<%= form_with(model: [:admin, project], local: true, data: unsaved_changes_data(project)) do |form| %>
   <%= render 'layouts/form_errors', errors: project.errors %>
 
   <div class="row mb-3 g-3 align-items-center">

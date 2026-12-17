@@ -1,6 +1,14 @@
 # frozen_string_literal: true
 
 module ApplicationHelper
+  # Data attributes for a form that should warn before the page is left with unsaved changes
+  # (see layouts/_unsaved_changes_warning). A form shown again after a failed save already holds unsaved work.
+  def unsaved_changes_data(record)
+    data = { warn_unsaved: true }
+    data[:warn_unsaved_dirty] = true if record.errors.any?
+    data
+  end
+
   # A provider's button only appears once its OAuth credentials are configured
   def enabled_login_providers
     AuthIdentity::PROVIDER_NAMES.select { |provider, _name| login_provider_configured?(provider) }

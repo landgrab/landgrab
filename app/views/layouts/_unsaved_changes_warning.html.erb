@@ -1,0 +1,28 @@
+<%# Asks the browser to confirm before leaving a page whose form has unsaved changes.
+    Applies to forms marked with data-warn-unsaved (see ApplicationHelper#unsaved_changes_data). A form counts as
+    changed after any input or change event inside it, or from the start when it has data-warn-unsaved-dirty
+    (a form shown again with validation errors still holds work that was never saved). Submitting does not warn. %>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const forms = [...document.querySelectorAll('form[data-warn-unsaved]')];
+    if (!forms.length) return;
+
+    const changed = new Set(forms.filter(form => form.dataset.warnUnsavedDirty !== undefined));
+    let submitting = false;
+
+    forms.forEach(form => {
+      ['input', 'change'].forEach(type => form.addEventListener(type, () => changed.add(form)));
+      form.addEventListener('submit', event => {
+        submitting = true;
+        // Another handler may hold the submission back (and send it again later), so the page is not leaving yet
+        setTimeout(() => { if (event.defaultPrevented) submitting = false; });
+      });
+    });
+
+    window.addEventListener('beforeunload', event => {
+      if (submitting || !changed.size) return;
+      event.preventDefault();
+      event.returnValue = ''; // some browsers only warn when this is set
+    });
+  });
+</script>
