@@ -1,0 +1,28 @@
+<%# What the subscription confirmation email adds after the intro, as the conditions under which each part appears (see SubscriptionConfirmationMailer) %>
+<% condition_classes = 'badge text-bg-light border fw-normal me-1' %>
+<ul class="list-unstyled mb-0">
+  <li class="mb-1">
+    <span class="<%= condition_classes %>">if the subscription is a free trial</span>
+    <%= subscription_confirmation_trial_line %>
+  </li>
+  <li class="mb-1">
+    <span class="<%= condition_classes %>">if a tile has been chosen</span>
+    <%= subscription_confirmation_tile_line('[tile address]', EmailHelper::VIEW_TILE_LINK) %>
+  </li>
+  <li class="mb-1">
+    <span class="<%= condition_classes %>">if the subscription has no redeemer yet</span>
+    <%= subscription_confirmation_redeem_line %>
+  </li>
+  <li class="mb-1">
+    <span class="<%= condition_classes %>">if the subscriber redeemed it but has not chosen a tile</span>
+    <%= subscription_confirmation_choose_tile_line %> <%= email_button(EmailHelper::FIND_TILE_BUTTON) %>
+  </li>
+  <li class="mb-1">
+    <span class="<%= condition_classes %>">if someone else redeemed it and has not chosen a tile</span>
+    <%= subscription_confirmation_redeemer_to_choose_tile_line('[redeemer name]') %>
+  </li>
+  <li>
+    <span class="<%= condition_classes %>">always</span>
+    <%= email_button(EmailHelper::SUBSCRIPTION_CONFIRMATION_BUTTON) %>
+  </li>
+</ul>

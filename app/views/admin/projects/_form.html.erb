@@ -150,19 +150,12 @@
     </div>
   </div>
 
-  <div class="row mb-3 g-3">
-    <div class="col-sm-2">
-      <%= form.label :tile_reminder_body, 'Email message', class: 'col-form-label' %>
-    </div>
-    <div class="col-sm-10">
-      <%= markdown_text_area form, :tile_reminder_body, type: :email, min_height: 150,
-                             class: 'form-control', rows: 6, data: { default: default_tile_reminder_body }, aria: { describedby: 'tileReminderBodyHelp' } %>
-      <span id="tileReminderBodyHelp" class="form-text">
-        Body of the reminder email, in Markdown. The email greets the user by name before this text and adds a "Choose your tile" button after it.
-      </span>
-      <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-use-default="tile_reminder_body">Use default text</button>
-    </div>
-  </div>
+  <%= render layout: 'admin/projects/email_message_field', locals: {
+        form:, method: :tile_reminder_body, name: '[name]', default: default_tile_reminder_body,
+        help_id: 'tileReminderBodyHelp', help: 'Your message, in Markdown.'
+      } do %>
+    <%= email_button(EmailHelper::TILE_REMINDER_BUTTON) %>
+  <% end %>
 
   <h2 class="h5 mt-4">Redemption reminder email</h2>
   <p class="text-muted">
@@ -188,19 +181,12 @@
     </div>
   </div>
 
-  <div class="row mb-3 g-3">
-    <div class="col-sm-2">
-      <%= form.label :redemption_reminder_body, 'Email message', class: 'col-form-label' %>
-    </div>
-    <div class="col-sm-10">
-      <%= markdown_text_area form, :redemption_reminder_body, type: :email, min_height: 150,
-                             class: 'form-control', rows: 6, data: { default: default_redemption_reminder_body }, aria: { describedby: 'redemptionReminderBodyHelp' } %>
-      <span id="redemptionReminderBodyHelp" class="form-text">
-        Body of the reminder email, in Markdown. The email greets the subscriber by name before this text and adds a "Redeem or gift your subscription" button after it.
-      </span>
-      <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-use-default="redemption_reminder_body">Use default text</button>
-    </div>
-  </div>
+  <%= render layout: 'admin/projects/email_message_field', locals: {
+        form:, method: :redemption_reminder_body, name: '[name]', default: default_redemption_reminder_body,
+        help_id: 'redemptionReminderBodyHelp', help: 'Your message, in Markdown.'
+      } do %>
+    <%= email_button(EmailHelper::REDEMPTION_REMINDER_BUTTON) %>
+  <% end %>
 
   <h2 class="h5 mt-4">Subscription confirmation email</h2>
   <p class="text-muted">
@@ -226,19 +212,12 @@
     </div>
   </div>
 
-  <div class="row mb-3 g-3">
-    <div class="col-sm-2">
-      <%= form.label :subscription_confirmation_body, 'Email message', class: 'col-form-label' %>
-    </div>
-    <div class="col-sm-10">
-      <%= markdown_text_area form, :subscription_confirmation_body, type: :email, min_height: 150,
-                             class: 'form-control', rows: 6, data: { default: default_subscription_confirmation_body }, aria: { describedby: 'subscriptionConfirmationBodyHelp' } %>
-      <span id="subscriptionConfirmationBodyHelp" class="form-text">
-        Intro of the confirmation email, in Markdown. The email greets the subscriber by name before this text. After it, the email says if the subscription is a free trial, links to the tile if one is chosen, and suggests the next step (redeeming or gifting the subscription, or choosing a tile), with a "View your subscription" button.
-      </span>
-      <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-use-default="subscription_confirmation_body">Use default text</button>
-    </div>
-  </div>
+  <%= render layout: 'admin/projects/email_message_field', locals: {
+        form:, method: :subscription_confirmation_body, name: '[name]', default: default_subscription_confirmation_body,
+        help_id: 'subscriptionConfirmationBodyHelp', help: 'Your intro, in Markdown.'
+      } do %>
+    <%= render 'admin/projects/subscription_confirmation_variants' %>
+  <% end %>
 
   <div class="row mb-3 g-3 align-items-center">
     <div class="col-sm-2">
