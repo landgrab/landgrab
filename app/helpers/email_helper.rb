@@ -21,9 +21,9 @@ module EmailHelper
     format(GREETING, name:)
   end
 
-  # A button in an email, or with no url a look-alike for showing where one will be
+  # A button in an email, or with no url the plain text "[[ label ]]" for showing where one will be
   def email_button(label, url = nil)
-    return tag.span(label, style: BUTTON_STYLE) if url.nil?
+    return "[[ #{label} ]]" if url.nil?
 
     link_to(label, url, style: BUTTON_STYLE)
   end

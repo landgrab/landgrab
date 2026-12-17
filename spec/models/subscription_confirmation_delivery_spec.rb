@@ -18,7 +18,7 @@ RSpec.describe SubscriptionConfirmationDelivery do
 
     it 'sends it after the delay' do
       freeze_time do
-        expect { described_class.queue_for(subscription) }.to have_enqueued_job(EmailDeliveryJob).at(30.minutes.from_now)
+        expect { described_class.queue_for(subscription) }.to have_enqueued_job(EmailDeliveryJob).at(SubscriptionConfirmationDelivery::SEND_DELAY.from_now)
       end
     end
 

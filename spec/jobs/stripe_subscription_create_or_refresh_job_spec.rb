@@ -125,7 +125,7 @@ RSpec.describe StripeSubscriptionCreateOrRefreshJob do
 
       it 'queues the confirmation for the new subscription to send after the delay' do
         freeze_time do
-          expect { perform }.to have_enqueued_job(EmailDeliveryJob).at(30.minutes.from_now)
+          expect { perform }.to have_enqueued_job(EmailDeliveryJob).at(SubscriptionConfirmationDelivery::SEND_DELAY.from_now)
         end
       end
 

@@ -18,7 +18,9 @@
     <div class="<%= frame_classes %> mt-2">
       <div class="fw-semibold text-uppercase mb-1">Added automatically after your message</div>
       <%= yield %>
-      <div class="mt-2">Then our organisation name and postal address.</div>
+      <div class="mt-2">
+        Then <%= LandgrabService.email_organisation_name %>, <%= LandgrabService.email_postal_address %>
+      </div>
     </div>
 
     <span id="<%= help_id %>" class="form-text d-block"><%= help %></span>

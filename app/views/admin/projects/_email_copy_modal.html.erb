@@ -1,0 +1,51 @@
+<%# A link opening a modal to edit one email's copy (see GLOSSARY.md), so the project form stays short. %>
+<%# The fields stay part of the project form and save with it; the modal only shows them. If they have errors it opens on load. %>
+<%# Rendered with a block giving what the email adds after the message. %>
+<%# Locals: form, project, modal_id, title, sending (whether the project sends this email now), subject_method, subject_help,
+    subject_default, body_method, body_help, body_default, name (what the greeting calls the recipient) %>
+<% subject_help_id = "#{modal_id}SubjectHelp" %>
+<% body_help_id = "#{modal_id}BodyHelp" %>
+<% has_errors = project.errors.include?(subject_method) || project.errors.include?(body_method) %>
+
+<p>
+  <%= link_to (sending ? 'Edit email copy' : 'Set email copy to enable sending'), "##{modal_id}",
+              role: 'button', data: { bs_toggle: 'modal' } %>
+</p>
+
+<div class="modal fade" id="<%= modal_id %>" tabindex="-1" aria-labelledby="<%= modal_id %>Title" aria-hidden="true"
+     <%= 'data-show-on-load' if has_errors %>>
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="<%= modal_id %>Title"><%= title %></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <% if has_errors %>
+          <%= render 'layouts/form_errors', errors: project.errors %>
+        <% end %>
+
+        <div class="row mb-3 g-3 align-items-center">
+          <div class="col-sm-2">
+            <%= form.label subject_method, 'Email subject', class: 'col-form-label' %>
+          </div>
+          <div class="col-sm-10">
+            <%= form.text_field subject_method, class: 'form-control', data: { default: subject_default },
+                                aria: { describedby: subject_help_id } %>
+            <span id="<%= subject_help_id %>" class="form-text"><%= subject_help %></span>
+            <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-use-default="<%= subject_method %>">Use default text</button>
+          </div>
+        </div>
+
+        <%= render layout: 'admin/projects/email_message_field', locals: {
+              form:, method: body_method, name:, default: body_default, help_id: body_help_id, help: body_help
+            } do %>
+          <%= yield %>
+        <% end %>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Done</button>
+      </div>
+    </div>
+  </div>
+</div>

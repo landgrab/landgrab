@@ -1,6 +1,12 @@
 # frozen_string_literal: true
 
 RSpec.describe AdminHelper do
+  describe '#reminder_days' do
+    it 'lists the days as a phrase' do
+      expect(helper.reminder_days([3, 10, 30])).to eq('3, 10 and 30 days')
+    end
+  end
+
   describe '#admin_new_button' do
     it 'links to the new form as a primary button' do
       html = Nokogiri::HTML.fragment(helper.admin_new_button(Post))

@@ -8,6 +8,16 @@ RSpec.describe Admin::ProjectsController do
 
   before { sign_in(admin, scope: :user) }
 
+  describe 'GET edit' do
+    it 'offers to edit the email copy of an email that is being sent' do
+      project.update!(tile_reminder_subject: 'Pick a tile', tile_reminder_body: 'Come and choose one')
+      get :edit, params: { id: project.slug }
+
+      expect(response.parsed_body.css('a[data-bs-toggle="modal"]').map(&:text))
+        .to eq(['Edit email copy', 'Set email copy to enable sending', 'Set email copy to enable sending'])
+    end
+  end
+
   describe 'PATCH update' do
     it 'changes the slug' do
       patch :update, params: { id: project.slug, project: { slug: 'moors' } }
