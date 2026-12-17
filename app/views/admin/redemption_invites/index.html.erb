@@ -15,6 +15,6 @@
   <%= link_to 'download csv', admin_redemption_invites_path(format: :csv, params: request.query_parameters) %>
 </p>
 
-<%= render 'table', redemption_invites: @redemption_invites %>
+<%= render 'table', redemption_invites: @redemption_invites if @redemption_invites.any? %>
 
 <%= paginate @redemption_invites, theme: 'bootstrap-5' %>
