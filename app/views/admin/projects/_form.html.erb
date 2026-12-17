@@ -194,6 +194,8 @@
 <% end %>
 
 <script>
+  document.querySelectorAll('[data-show-on-load]').forEach((modal) => bootstrap.Modal.getOrCreateInstance(modal).show());
+
   document.querySelectorAll('[data-use-default]').forEach((button) => {
     button.addEventListener('click', () => {
       const field = document.getElementById(`project_${button.dataset.useDefault}`);
