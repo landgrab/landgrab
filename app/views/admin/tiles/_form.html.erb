@@ -1,4 +1,4 @@
-<%= form_with(model: tile, local: true) do |form| %>
+<%= form_with(model: tile, local: true, data: unsaved_changes_data(tile)) do |form| %>
   <%= render 'layouts/form_errors', errors: tile.errors %>
 
   <div class="mb-3">

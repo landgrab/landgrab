@@ -1,7 +1,7 @@
 <%= form_for resource,
              as: resource_name,
              url: registration_path(resource_name),
-             html: { class: 'mb-3' } do |f| %>
+             html: { class: 'mb-3', data: unsaved_changes_data(resource) } do |f| %>
   <% resource.email = params[:email] if resource.email.blank? && params[:email].present? %>
   <%= render "devise/shared/error_messages", resource: resource %>
 

@@ -1,4 +1,4 @@
-<%= form_for(resource || current_user, as: :user, url: registration_path(current_user), html: { method: :put }) do |f| %>
+<%= form_for(resource || current_user, as: :user, url: registration_path(current_user), html: { method: :put, data: unsaved_changes_data(resource || current_user) }) do |f| %>
   <%= render "devise/shared/error_messages", resource: resource || current_user %>
 
   <%= render 'layouts/settings_nav', current_page: :profile %>

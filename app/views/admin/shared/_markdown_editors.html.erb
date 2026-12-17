@@ -77,6 +77,11 @@
     const urlInput = root?.querySelector('[data-media-library-url]');
     const urlButton = root?.querySelector('[data-media-library-add-url]');
     const editors = [];
+
+    // Lets the page's unsaved changes warning know about edits that happen outside ordinary form fields
+    function markChanged() {
+      form.dispatchEvent(new Event('input', { bubbles: true }));
+    }
     let activeEditor = null;
     let closeFullscreen = null; // closes the fullscreen editor, when there is one
 
@@ -231,6 +236,7 @@
         if (used && !confirm(warning)) return;
         col.remove();
         updateCount();
+        markChanged();
       });
 
       card.addEventListener('dragstart', event => {
@@ -246,6 +252,7 @@
       card._image = image;
       tilesEl.appendChild(col);
       updateCount();
+      markChanged();
     }
 
     function findImage(id) {
@@ -451,7 +458,7 @@
           }
         },
         events: {
-          change: () => { textarea.value = editor.getMarkdown(); },
+          change: () => { textarea.value = editor.getMarkdown(); markChanged(); },
           focus: () => { activeEditor = editor; },
           blur: () => { if (youtubeTextareas.includes(textarea)) convertYoutubeLinks(textarea); }
         }

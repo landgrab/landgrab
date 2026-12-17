@@ -108,6 +108,28 @@ RSpec.describe Admin::PostsController do
     end
   end
 
+  describe 'unsaved changes warning' do
+    render_views
+
+    before { sign_in(admin, scope: :user) }
+
+    def post_form
+      response.parsed_body.at_css('form[data-warn-unsaved]')
+    end
+
+    it 'warns before leaving a new form, which starts without changes' do
+      get :new
+
+      expect([post_form.present?, post_form['data-warn-unsaved-dirty']]).to eq([true, nil])
+    end
+
+    it 'treats a form shown again after a failed save as already changed' do
+      post :create, params: { post: { title: 'T', body: 'B', tile_w3w_list: 'no.such.place' } }
+
+      expect(post_form['data-warn-unsaved-dirty']).to eq('true')
+    end
+  end
+
   describe 'GET new with a preset postable' do
     render_views
 
