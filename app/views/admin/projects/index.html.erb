@@ -12,6 +12,6 @@
 -
 <%= link_to 'download csv', admin_projects_path(format: :csv, params: request.query_parameters) %>
 
-<%= render 'table' %>
+<%= render 'table' if @projects.any? %>
 
 <%= paginate @projects, theme: 'bootstrap-5' %>
