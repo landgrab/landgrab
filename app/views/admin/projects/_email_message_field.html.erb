@@ -1,0 +1,27 @@
+<%# The editor for an email's message, shown between the fixed text the email puts before and after it so it is clear it is only part of the email. %>
+<%# The after text comes from the block this is rendered with; all fixed text is read from EmailHelper, as the mailers do. %>
+<%# Locals: form, method, name (what the greeting calls the recipient), default, help_id, help %>
+<% frame_classes = 'border rounded bg-light text-muted small px-3 py-2' %>
+<div class="row mb-3 g-3">
+  <div class="col-sm-2">
+    <%= form.label method, 'Email message', class: 'col-form-label' %>
+  </div>
+  <div class="col-sm-10">
+    <div class="<%= frame_classes %> mb-2">
+      <div class="fw-semibold text-uppercase mb-1">Added automatically before your message</div>
+      <%= email_greeting(name) %>
+    </div>
+
+    <%= markdown_text_area form, method, type: :email, min_height: 150,
+                           class: 'form-control', rows: 6, data: { default: default }, aria: { describedby: help_id } %>
+
+    <div class="<%= frame_classes %> mt-2">
+      <div class="fw-semibold text-uppercase mb-1">Added automatically after your message</div>
+      <%= yield %>
+      <div class="mt-2">Then our organisation name and postal address.</div>
+    </div>
+
+    <span id="<%= help_id %>" class="form-text d-block"><%= help %></span>
+    <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-use-default="<%= method %>">Use default text</button>
+  </div>
+</div>

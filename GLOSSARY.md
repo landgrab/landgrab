@@ -102,6 +102,10 @@ _Avoid_: Recipient, send, email
 An email to a subscription's subscriber, sent once, 30 minutes after Stripe first reports the subscription, confirming it and pointing to the next step. The delay gives the subscriber time to choose a tile first. Its subject and an intro are written by an admin per project; a project must have both or neither, and sends none without both. After the intro it says if the subscription is a free trial, links to the tile if one has been chosen, and otherwise nudges the next step: to redeem or gift the subscription if it has no redeemer, or to choose a tile if the redeemer has not (naming the redeemer when they are someone else). It is skipped if, by then, the subscription is gone or no longer usable or the project has cleared its copy. It is not the welcome a user sees on registering (the journey) nor a project's welcome text.
 _Avoid_: Welcome email
 
+**Email copy**:
+The part of a project's tile reminder, redemption reminder or subscription confirmation email that an admin writes: its subject and its message (or intro). It sits inside the email's fixed framing: a greeting before it, and after it whatever that email adds (a button, and for the confirmation email lines that depend on the subscription), then the business details.
+_Avoid_: Template, body
+
 **Gift**:
 A subscription whose subscriber and redeemer are different users. Whether a paid subscription is meant as a gift can be chosen at checkout; a free trial is never a gift.
 _Avoid_: Present, gift subscription

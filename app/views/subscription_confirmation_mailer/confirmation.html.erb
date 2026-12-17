@@ -1,30 +1,26 @@
-<% button_style = 'display: inline-block; padding: 10px 20px; background-color: #0d6efd; color: #ffffff; text-decoration: none; border-radius: 4px;' %>
-<p>Hey <%= @subscriber.display_name %>,</p>
+<p><%= email_greeting(@subscriber.display_name) %></p>
 
 <%= email_markdown(@project.subscription_confirmation_body) %>
 
 <% if @subscription.stripe_status_trialing? %>
-  <p>Your subscription is currently a free trial.</p>
+  <p><%= subscription_confirmation_trial_line %></p>
 <% end %>
 
 <% if @tile.present? %>
-  <p>
-    Your subscription is linked to <%= render_w3w_code(@tile) %>:
-    <%= link_to 'view this tile', tile_url(@tile) %>.
-  </p>
+  <p><%= subscription_confirmation_tile_line(render_w3w_code(@tile), link_to(EmailHelper::VIEW_TILE_LINK, tile_url(@tile))) %></p>
 <% end %>
 
 <% if @next_step == :redeem %>
-  <p>The next step is to redeem your subscription yourself, or to send it to someone as a gift.</p>
+  <p><%= subscription_confirmation_redeem_line %></p>
 <% elsif @next_step == :choose_tile %>
   <p>
-    The next step is to choose your tile.
-    <%= link_to 'Find a tile', find_tile_project_url(@project), style: button_style %>
+    <%= subscription_confirmation_choose_tile_line %>
+    <%= email_button(EmailHelper::FIND_TILE_BUTTON, find_tile_project_url(@project)) %>
   </p>
 <% elsif @next_step == :redeemer_to_choose_tile %>
-  <p>The next step is for <%= @redeemer.display_name %> to choose a tile.</p>
+  <p><%= subscription_confirmation_redeemer_to_choose_tile_line(@redeemer.display_name) %></p>
 <% end %>
 
 <p>
-  <%= link_to 'View your subscription', subscription_url(@subscription), style: button_style %>
+  <%= email_button(EmailHelper::SUBSCRIPTION_CONFIRMATION_BUTTON, subscription_url(@subscription)) %>
 </p>
