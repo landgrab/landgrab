@@ -21,9 +21,9 @@ module EmailHelper
     format(GREETING, name:)
   end
 
-  # A button in an email, or with no url the plain text "[[ label ]]" for showing where one will be
-  def email_button(label, url = nil)
-    return "[[ #{label} ]]" if url.nil?
+  # A button in an email, which must have somewhere to go
+  def email_button(label, url)
+    raise ArgumentError, "No url for the #{label.inspect} button" if url.blank?
 
     link_to(label, url, style: BUTTON_STYLE)
   end

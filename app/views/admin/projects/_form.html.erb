@@ -129,7 +129,7 @@
   <h2 class="h5 mt-4">Tile reminder email</h2>
   <p class="text-muted mb-1">
     An email sent to users who have redeemed a subscription but not yet chosen a tile: <%= reminder_days(TileReminderJob::REMINDER_DAYS) %> after they
-    redeem it. Fill in both the subject and message, or leave both blank to turn reminders off.
+    redeem it.
   </p>
   <%= render layout: 'admin/projects/email_copy_modal', locals: {
         form:, project:, modal_id: 'tileReminderModal', title: 'Tile reminder email', sending: project.sending_tile_reminders?,
@@ -138,13 +138,13 @@
         body_method: :tile_reminder_body, body_help: 'Your message, in Markdown.', body_default: default_tile_reminder_body,
         name: '[name]'
       } do %>
-    <%= email_button(EmailHelper::TILE_REMINDER_BUTTON) %>
+    [[ <%= EmailHelper::TILE_REMINDER_BUTTON %> ]]
   <% end %>
 
   <h2 class="h5 mt-4">Redemption reminder email</h2>
   <p class="text-muted mb-1">
     An email sent to subscribers whose subscription has not yet been redeemed by anyone: <%= reminder_days(RedemptionReminderJob::REMINDER_DAYS) %> after they
-    subscribe. Fill in both the subject and message, or leave both blank to turn reminders off.
+    subscribe.
   </p>
   <%= render layout: 'admin/projects/email_copy_modal', locals: {
         form:, project:, modal_id: 'redemptionReminderModal', title: 'Redemption reminder email',
@@ -154,13 +154,12 @@
         body_method: :redemption_reminder_body, body_help: 'Your message, in Markdown.',
         body_default: default_redemption_reminder_body, name: '[name]'
       } do %>
-    <%= email_button(EmailHelper::REDEMPTION_REMINDER_BUTTON) %>
+    [[ <%= EmailHelper::REDEMPTION_REMINDER_BUTTON %> ]]
   <% end %>
 
   <h2 class="h5 mt-4">Subscription confirmation email</h2>
   <p class="text-muted mb-1">
     An email sent to subscribers <%= distance_of_time_in_words(SubscriptionConfirmationDelivery::SEND_DELAY) %> after they subscribe.
-    Fill in both the subject and message, or leave both blank to turn it off.
   </p>
   <%= render layout: 'admin/projects/email_copy_modal', locals: {
         form:, project:, modal_id: 'subscriptionConfirmationModal', title: 'Subscription confirmation email',

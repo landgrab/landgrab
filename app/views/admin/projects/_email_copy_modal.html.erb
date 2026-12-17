@@ -21,6 +21,8 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
+        <p class="text-muted">Fill in both the subject and message, or leave both blank to turn this email off.</p>
+
         <% if has_errors %>
           <%= render 'layouts/form_errors', errors: project.errors %>
         <% end %>
