@@ -22,6 +22,13 @@ RSpec.describe Admin::PromoCodesController do
       expect(response.body).to include('STRIPEONE', 'TRIALONE')
     end
 
+    it 'shows the empty message instead of an empty table when there are none' do
+      get(:index)
+
+      expect(response.body).to include('No promo codes found')
+      expect(response.body).not_to include('<table')
+    end
+
     it 'rejects if not admin' do
       admin.update!(admin: false)
 

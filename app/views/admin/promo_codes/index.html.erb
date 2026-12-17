@@ -8,6 +8,6 @@
 
 <%= page_entries_info @promo_codes %>
 
-<%= render 'table', promo_codes: @promo_codes %>
+<%= render 'table', promo_codes: @promo_codes if @promo_codes.any? %>
 
 <%= paginate @promo_codes, theme: 'bootstrap-5' %>
