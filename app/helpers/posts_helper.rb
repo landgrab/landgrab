@@ -12,15 +12,13 @@ module PostsHelper
   def markdown(text)
     return if text.blank?
 
-    # rubocop:disable-next Rails/OutputSafety
-    MarkdownRenderer.render(text).html_safe
+    MarkdownRenderer.render(text).html_safe # rubocop:disable Rails/OutputSafety
   end
 
   def markdown_unlinked(text)
     return if text.blank?
 
-    # rubocop:disable-next Rails/OutputSafety
-    MarkdownUnlinkedRenderer.render_unlinked(text).html_safe
+    MarkdownUnlinkedRenderer.render_unlinked(text).html_safe # rubocop:disable Rails/OutputSafety
   end
 
   # A short preview of markdown for list cards. The markdown source is truncated (as a plain,
