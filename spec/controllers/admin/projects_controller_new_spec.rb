@@ -25,19 +25,31 @@ RSpec.describe Admin::ProjectsController do
       page.at_css("##{textarea_id}").ancestors('.col-sm-10').first.text.squish
     end
 
-    it 'shows the greeting before and the button after the tile reminder message' do
-      expect(message_field('project_tile_reminder_body')).to match(/Hey \[name\],.*Choose your tile.*organisation name/)
+    # What the form shows before and after a message editor, found by where it sits around the textarea
+    def text_before(textarea_id)
+      page.at_css("##{textarea_id}").at_xpath('preceding-sibling::div[1]').text.squish
     end
 
-    it 'shows the greeting before and the button after the redemption reminder message' do
-      expect(message_field('project_redemption_reminder_body')).to match(/Hey \[name\],.*Redeem or gift your subscription.*organisation name/)
+    def text_after(textarea_id)
+      page.at_css("##{textarea_id}").at_xpath('following-sibling::div[1]').text.squish
+    end
+
+    it 'puts the greeting before and the button after the tile reminder message' do
+      expect([text_before('project_tile_reminder_body'), text_after('project_tile_reminder_body')])
+        .to match([/Hey \[name\],/, /Choose your tile.*organisation name/])
+    end
+
+    it 'puts the greeting before and the button after the redemption reminder message' do
+      expect([text_before('project_redemption_reminder_body'), text_after('project_redemption_reminder_body')])
+        .to match([/Hey \[name\],/, /Redeem or gift your subscription.*organisation name/])
     end
 
     describe 'confirmation email' do
       let(:field) { message_field('project_subscription_confirmation_body') }
 
-      it 'shows the greeting before the intro' do
-        expect(field).to include('Hey [name],')
+      it 'puts the greeting before the intro and the variants after it' do
+        expect([text_before('project_subscription_confirmation_body'), text_after('project_subscription_confirmation_body')])
+          .to match([/Hey \[name\],/, /free trial.*View your subscription/])
       end
 
       it 'shows the free trial line with when it appears' do
