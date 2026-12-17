@@ -14,11 +14,8 @@ RSpec.describe EmailHelper do
       expect(Nokogiri::HTML.fragment(html).at_css('a')).to have_attributes(text: 'Go', attributes: include('href'))
     end
 
-    it 'is a look-alike with no link when given no url' do
-      fragment = Nokogiri::HTML.fragment(helper.email_button('Go'))
-
-      expect(fragment.at_css('span').text).to eq('Go')
-      expect(fragment.at_css('a')).to be_nil
+    it 'raises when given no url' do
+      expect { helper.email_button('Go', '') }.to raise_error(ArgumentError, /Go/)
     end
   end
 

@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 
 module AdminHelper
+  # Days as a phrase, e.g. [3, 10, 30] as "3, 10 and 30 days"
+  def reminder_days(days)
+    "#{days.to_sentence(last_word_connector: ' and ')} days"
+  end
+
   def admin_title(resource_or_model, prefix: nil, suffix: nil)
     cls = case resource_or_model
           when String

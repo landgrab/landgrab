@@ -15,7 +15,7 @@
   </li>
   <li class="mb-1">
     <span class="<%= condition_classes %>">if the subscriber redeemed it but has not chosen a tile</span>
-    <%= subscription_confirmation_choose_tile_line %> <%= email_button(EmailHelper::FIND_TILE_BUTTON) %>
+    <%= subscription_confirmation_choose_tile_line %> [[ <%= EmailHelper::FIND_TILE_BUTTON %> ]]
   </li>
   <li class="mb-1">
     <span class="<%= condition_classes %>">if someone else redeemed it and has not chosen a tile</span>
@@ -23,6 +23,6 @@
   </li>
   <li>
     <span class="<%= condition_classes %>">always</span>
-    <%= email_button(EmailHelper::SUBSCRIPTION_CONFIRMATION_BUTTON) %>
+    [[ <%= EmailHelper::SUBSCRIPTION_CONFIRMATION_BUTTON %> ]]
   </li>
 </ul>
