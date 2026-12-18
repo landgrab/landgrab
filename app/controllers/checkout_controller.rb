@@ -17,6 +17,11 @@ class CheckoutController < ApplicationController
   # Request params safe to record with a checkout error, to help work out how the user got there
   CHECKOUT_LOG_PARAMS = %w[price tile project redemption_mode].freeze
 
+  PROMO_CODE_USED_STRIPE_MESSAGE = 'This promotion code cannot be redeemed because the associated customer has prior transactions.'
+  PROMO_CODE_EXPIRED_STRIPE_PREFIX = 'Coupon expired'
+  PROMO_CODE_USED_MESSAGE = "You've already used this promo code so can't subscribe with this again"
+  PROMO_CODE_EXPIRED_MESSAGE = 'Sorry, this promo code has expired'
+
   SUBSCRIPTION_PENDING_MESSAGE = "Thanks! We're still setting up your subscription, which can take a minute. " \
                                  'Please refresh this page shortly and it will appear here.'
 
@@ -75,10 +80,9 @@ class CheckoutController < ApplicationController
     )
     nil # return no error
   rescue Stripe::InvalidRequestError => e
-    raise e unless e.message == 'This promotion code cannot be redeemed because the associated customer has prior transactions.'
+    raise e unless e.message == PROMO_CODE_USED_STRIPE_MESSAGE || e.message.start_with?(PROMO_CODE_EXPIRED_STRIPE_PREFIX)
 
-    # TODO: Handle when e.message.start_with?('Coupon expired')
-    "You've already used this promo code so can't subscribe with this again"
+    e.message == PROMO_CODE_USED_STRIPE_MESSAGE ? PROMO_CODE_USED_MESSAGE : PROMO_CODE_EXPIRED_MESSAGE
   end
 
   # A checkout always happens within a project: the one the price (or else the tile, or else an explicit

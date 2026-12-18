@@ -210,6 +210,24 @@ RSpec.describe CheckoutController do
       end
     end
 
+    it 'explains when the promo code has expired' do
+      allow(Stripe::Checkout::Session).to receive(:create).and_raise(Stripe::InvalidRequestError.new('Coupon expired: SAVE10', 'coupon'))
+
+      get :checkout, params: { price: price.hashid, code: promo_code.code }
+
+      expect(response).to be_successful
+      expect(response.body).to include('this promo code has expired')
+    end
+
+    it 'explains when the customer has already used the promo code' do
+      allow(Stripe::Checkout::Session).to receive(:create)
+        .and_raise(Stripe::InvalidRequestError.new('This promotion code cannot be redeemed because the associated customer has prior transactions.', 'promotion_code'))
+
+      get :checkout, params: { price: price.hashid, code: promo_code.code }
+
+      expect(response.body).to include('already used this promo code')
+    end
+
     it 'warns about an unknown promo code and carries on' do
       get :checkout, params: { price: price.hashid, code: 'NOPE' }
 
