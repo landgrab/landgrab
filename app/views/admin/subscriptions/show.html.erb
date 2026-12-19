@@ -103,7 +103,23 @@
 </p>
 <% invite = @subscription.redemption_invite %>
 <% if invite %>
-  <%= render 'admin/redemption_invites/table', redemption_invites: [invite] %>
+  <dl>
+    <dt>Recipient name</dt>
+    <dd><%= invite.recipient_name || 'No Name' %></dd>
+    <dt>Recipient email</dt>
+    <dd><%= invite.recipient_email || 'No Email' %></dd>
+    <dt>Redeem link</dt>
+    <dd>
+      <% if @subscription.redeemed? %>
+        Already Redeemed
+      <% else %>
+        <%= render 'layouts/copy_to_clipboard',
+                   copytext: redeem_redemption_invite_url(invite, token: invite.token),
+                   copycta: 'Copy Link' %>
+        &middot; <%= link_to 'Edit', edit_admin_redemption_invite_path(invite) %>
+      <% end %>
+    </dd>
+  </dl>
 
   <h4>Invite emails</h4>
   <p>
