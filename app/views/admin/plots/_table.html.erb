@@ -1,4 +1,5 @@
 <% project ||= nil %>
+<% tile_counts = plot_tile_counts(plots) %>
 
 <% if plots.none? %>
   <p>
@@ -31,7 +32,7 @@
           </td>
           <td><%= plot.created_at.to_formatted_s(:short) %></td>
           <td><%= pluralize(plot.polygon.coordinates.first.length, 'point') %></td>
-          <td><%= plot.tiles.count %></td>
+          <td><%= tile_counts.fetch(plot.id, 0) %></td>
           <td>~ <%= plot.area_formatted_metric %></td>
           <td><%= render 'admin/posts/new_post_link', postable: plot %></td>
         </tr>

@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 
 module AdminHelper
+  # Tile counts for the given plots in a single query, keyed by plot id (plots without tiles are absent)
+  def plot_tile_counts(plots)
+    Tile.where(plot_id: plots.map(&:id)).reorder(nil).group(:plot_id).count
+  end
+
   # Days as a phrase, e.g. [3, 10, 30] as "3, 10 and 30 days"
   def reminder_days(days)
     "#{days.to_sentence(last_word_connector: ' and ')} days"
