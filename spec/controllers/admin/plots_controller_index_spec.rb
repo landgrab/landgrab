@@ -12,4 +12,22 @@ RSpec.describe Admin::PlotsController do
   describe 'GET index with none' do
     it_behaves_like 'an admin index with a single empty state', 'No plots found'
   end
+
+  describe 'GET index with tiles' do
+    let(:plot) { create(:plot, title: 'Counted Plot') }
+
+    before { create_list(:tile, 3, plot:) }
+
+    it 'shows the number of tiles in each plot' do
+      get :index
+
+      expect(response.body).to match(%r{Counted Plot.*?<td>3</td>}m)
+    end
+
+    it 'includes the number of tiles in the csv' do
+      get :index, format: :csv
+
+      expect(response.body.lines.second).to include(',3,')
+    end
+  end
 end

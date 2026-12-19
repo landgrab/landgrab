@@ -10,6 +10,7 @@
   'Hero Image URL'
 ] -%>
 <%= CSV.generate_line headers -%>
+<%- tile_counts = plot_tile_counts(@plots) -%>
 <%- @plots.each do |plot| -%>
 <%= CSV.generate_line([
     plot.hashid,
@@ -17,7 +18,7 @@
     plot.project&.title,
     plot.created_at,
     plot.polygon.coordinates.first.length,
-    plot.tiles.count,
+    tile_counts.fetch(plot.id, 0),
     plot.area_formatted_metric,
     plot.description,
     plot.hero_image_url
