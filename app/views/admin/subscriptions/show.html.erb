@@ -97,17 +97,42 @@
   </tbody>
 </table>
 
-<h3>Redemption Invites</h3>
+<h3>Redemption Invite</h3>
 <p>
-  These are created to invite someone to redeem the subscription.
+  This is created to invite someone to redeem the subscription. A subscription has at most one.
 </p>
-<% if @subscription.redemption_invites.any? %>
-  <%= render 'admin/redemption_invites/table', redemption_invites: @subscription.redemption_invites %>
+<% invite = @subscription.redemption_invite %>
+<% if invite %>
+  <dl>
+    <dt>Recipient name</dt>
+    <dd><%= invite.recipient_name || 'No Name' %></dd>
+    <dt>Recipient email</dt>
+    <dd><%= invite.recipient_email || 'No Email' %></dd>
+    <dt>Redeem link</dt>
+    <dd>
+      <% if @subscription.redeemed? %>
+        Already Redeemed
+      <% else %>
+        <%= render 'layouts/copy_to_clipboard',
+                   copytext: redeem_redemption_invite_url(invite, token: invite.token),
+                   copycta: 'Copy Link' %>
+        &middot; <%= link_to 'Edit', edit_admin_redemption_invite_path(invite) %>
+      <% end %>
+    </dd>
+  </dl>
+
+  <h4>Invite emails</h4>
+  <p>
+    Every email sent for this invite, including those to previous addresses.
+  </p>
+  <% if invite.deliveries.any? %>
+    <%= render 'admin/email_deliveries/table', email_deliveries: invite.deliveries.includes(:user).order(:created_at) %>
+  <% else %>
+    <p>No emails have been sent for this invite.</p>
+  <% end %>
+<% elsif @subscription.redeemed? %>
+  <p>The subscription has already been redeemed, so we can't create an invite.</p>
 <% else %>
-  <p>No invites have yet been created</p>
-<% end %>
-<% if @subscription.redeemed? %>
-  <p>The subscription has already been redeemed, so we can't create new invites.</p>
-<% else %>
-  <%= render 'redemption_invites/form', redemption_invite: @subscription.redemption_invites.new, admin: true %>
+  <p>No invite has yet been created</p>
+  <%= render 'redemption_invites/form', redemption_invite: @subscription.build_redemption_invite, admin: true %>
 <% end %>

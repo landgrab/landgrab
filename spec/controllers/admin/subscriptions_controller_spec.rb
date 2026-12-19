@@ -25,6 +25,54 @@ RSpec.describe Admin::SubscriptionsController do
     end
   end
 
+  describe 'GET subscriptions#show invite' do
+    subject(:do_get) { get :show, params: { id: subscription.hashid } }
+
+    let(:subscriber) { create(:user) }
+    let(:redeemer) { nil }
+
+    before do
+      sign_in(create(:user, admin: true), scope: :user)
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with('STRIPE_DASHBOARD_URL').and_return('https://dashboard.stripe.com/test')
+    end
+
+    it 'offers to create an invite when there is none' do
+      do_get
+
+      expect(response.body).to include('No invite has yet been created', 'Create / Send Invitation')
+    end
+
+    context 'with an invite' do
+      let(:invite) { create(:redemption_invite, subscription: subscription, recipient_name: 'Rae', recipient_email: 'rae@example.com') }
+
+      before do
+        create(:redemption_invite_delivery, deliverable: invite, email: 'old@example.com')
+        create(:redemption_invite_delivery, deliverable: invite, email: 'rae@example.com')
+      end
+
+      it 'shows the recipient, an edit link and the emails sent to every address' do
+        do_get
+
+        expect(response.body).to include('Rae', 'rae@example.com', 'old@example.com', edit_admin_redemption_invite_path(invite))
+        expect(response.body).not_to include('Create / Send Invitation')
+      end
+    end
+
+    context 'when redeemed' do
+      let(:redeemer) { create(:user) }
+
+      let!(:invite) { create(:redemption_invite, subscription: subscription) }
+
+      it 'shows no edit link' do
+        do_get
+
+        expect(response.body).to include('Already Redeemed')
+        expect(response.body).not_to include(edit_admin_redemption_invite_path(invite))
+      end
+    end
+  end
+
   describe 'PATCH subscriptions#update' do
     subject(:do_patch) do
       patch :update, params: { id: subscription.hashid, subscription: subscription_params }

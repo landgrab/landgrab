@@ -1,4 +1,4 @@
-<% ri = @subscription.redemption_invites.last %>
+<% ri = @subscription.redemption_invite %>
 <% if ri.present? %>
   <p>
     You've chosen to gift this subscription to
@@ -88,5 +88,5 @@
     <%= mail_to LandgrabService.email_from_address, subject: 'Custom Certificate Request' %>.
   </p>
 
-  <%= render 'redemption_invites/form', redemption_invite: @subscription.redemption_invites.new %>
+  <%= render 'redemption_invites/form', redemption_invite: @subscription.build_redemption_invite %>
 <% end %>

@@ -2,6 +2,7 @@
 
 class RedemptionInvitesController < ApplicationController
   include SubscriptionRedemptionGuard
+  include RedemptionInviteEmailing
 
   skip_before_action :authenticate_user!, only: %i[redeem]
   before_action :set_redemption_invite, only: %i[update redeem]
@@ -26,6 +27,8 @@ class RedemptionInvitesController < ApplicationController
 
   def update
     return render_not_found unless user_owns_subscription?
+
+    return redirect_to subscription_path(@redemption_invite.subscription), flash: { danger: ALREADY_REDEEMED_MESSAGE } if @redemption_invite.subscription.redeemed?
 
     @redemption_invite.assign_attributes(redemption_invite_params_for_update)
 
@@ -93,27 +96,8 @@ class RedemptionInvitesController < ApplicationController
     { danger: "That link doesn't look quite right, so we couldn't match it to an invite/gift. Please check you copied the whole link, or contact us." }
   end
 
-  def queue_redemption_invite_email
-    delivery = @redemption_invite.deliveries.create!(email: @redemption_invite.recipient_email)
-    EmailDeliveryJob.perform_later(delivery)
-  end
-
   def user_owns_subscription?
     @redemption_invite.subscription&.subscribed_by?(current_user) || false
-  end
-
-  def reset_token_and_send_email_if_changed
-    notice_message = 'Invitation updated'
-    return "#{notice_message} (but no email sent as email was not updated)." unless @redemption_invite.previous_changes.key?(:recipient_email)
-
-    notice_message += ', links reset'
-    @redemption_invite.reset_token
-    @redemption_invite.save!
-
-    return "#{notice_message} (but no email sent as email was wiped)." if @redemption_invite.recipient_email.blank?
-
-    queue_redemption_invite_email
-    "#{notice_message} and new invitation email sent."
   end
 
   def assign_referrer_from_subscriber
