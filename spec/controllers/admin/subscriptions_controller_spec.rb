@@ -31,7 +31,11 @@ RSpec.describe Admin::SubscriptionsController do
     let(:subscriber) { create(:user) }
     let(:redeemer) { nil }
 
-    before { sign_in(create(:user, admin: true), scope: :user) }
+    before do
+      sign_in(create(:user, admin: true), scope: :user)
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with('STRIPE_DASHBOARD_URL').and_return('https://dashboard.stripe.com/test')
+    end
 
     it 'offers to create an invite when there is none' do
       do_get
