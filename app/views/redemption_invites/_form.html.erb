@@ -28,6 +28,9 @@
       <span id="recipientEmailHelp" class="form-text">
         <% if form.object.recipient_email.present? %>
           The invite has been sent; changing email will invalidate the link and re-send the invite.
+          <% if admin %>
+            Clearing the email invalidates the link without sending anything.
+          <% end %>
         <% else %>
           Enter the email of the gift recipient; we'll send the gift invitation here.
         <% end %>

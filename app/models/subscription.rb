@@ -7,7 +7,7 @@ class Subscription < ApplicationRecord
   belongs_to :trial_referrer, class_name: 'User', inverse_of: :subscriptions_trial_referred, optional: true
   belongs_to :project
 
-  has_many :redemption_invites, dependent: :restrict_with_exception
+  has_one :redemption_invite, dependent: :restrict_with_exception
   has_many :tile_reminder_deliveries, as: :deliverable, class_name: 'TileReminderDelivery', dependent: :nullify, inverse_of: :deliverable
   has_many :redemption_reminder_deliveries, as: :deliverable, class_name: 'RedemptionReminderDelivery', dependent: :nullify, inverse_of: :deliverable
   has_many :subscription_confirmation_deliveries, as: :deliverable, class_name: 'SubscriptionConfirmationDelivery', dependent: :nullify,

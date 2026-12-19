@@ -111,7 +111,7 @@ A subscription whose subscriber and redeemer are different users. Whether a paid
 _Avoid_: Present, gift subscription
 
 **Redemption invite**:
-A tokenised link a subscriber shares with a gift recipient so they can redeem the gift.
+A tokenised link a subscriber shares with a gift recipient so they can redeem the gift. A subscription has at most one, and it can no longer be changed once the subscription is redeemed. The subscriber or an admin can change the recipient's name or email; changing the email makes the old link stop working and emails the new address. Blanking the email stops the link working without sending anything.
 _Avoid_: Gift link, claim link
 
 **Redemption invite delivery**:

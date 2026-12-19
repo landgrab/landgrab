@@ -7,6 +7,7 @@ class RedemptionInvite < ApplicationRecord
   validates :recipient_name, length: { maximum: 255 }
   validates :recipient_email, email: true, length: { maximum: 255 }, allow_blank: true
   validates :token, presence: true
+  validates :subscription_id, uniqueness: { message: 'already has an invite' }
 
   auto_strip_attributes :recipient_name, :recipient_email, squish: true
 

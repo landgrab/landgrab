@@ -7,6 +7,7 @@
       <th>Recipient Name</th>
       <th>Recipient Email</th>
       <th>Redeem Link</th>
+      <th></th>
     </tr>
   </thead>
 
@@ -37,6 +38,11 @@
             <%= render 'layouts/copy_to_clipboard',
                       copytext: redeem_redemption_invite_url(ri, token: ri.token),
                       copycta: 'Copy Link' %>
+          <% end %>
+        </td>
+        <td>
+          <% unless ri.subscription.redeemed? %>
+            <%= link_to 'Edit', edit_admin_redemption_invite_path(ri) %>
           <% end %>
         </td>
       </tr>

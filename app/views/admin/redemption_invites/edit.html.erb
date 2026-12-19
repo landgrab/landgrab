@@ -1,0 +1,7 @@
+<h1><%= admin_title 'Editing Redemption Invite' %></h1>
+
+<p>
+  For subscription <%= link_to @redemption_invite.subscription.hashid, admin_subscription_path(@redemption_invite.subscription) %>.
+</p>
+
+<%= render 'redemption_invites/form', redemption_invite: @redemption_invite, admin: true %>

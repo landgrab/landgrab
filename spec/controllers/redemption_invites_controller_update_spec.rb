@@ -35,6 +35,21 @@ RSpec.describe RedemptionInvitesController do
       expect(response).to redirect_to(subscription_path(subscription))
     end
 
+    context 'when the subscription has been redeemed' do
+      before { subscription.update!(redeemer: create(:user)) }
+
+      it 'does not change the invite' do
+        expect { do_patch }.not_to(change { redemption_invite.reload.attributes })
+      end
+
+      it 'redirects to the subscription with an explanation' do
+        do_patch
+
+        expect(response).to redirect_to(subscription_path(subscription))
+        expect(flash[:danger]).to include('already been redeemed')
+      end
+    end
+
     context 'when the invite belongs to another user' do
       let(:subscription) { create(:subscription, subscriber: create(:user)) }
 
