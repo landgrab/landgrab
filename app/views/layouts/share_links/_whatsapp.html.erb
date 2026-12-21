@@ -1,7 +1,7 @@
 <% raise "Text not provided" if text.blank? %>
 <% image_size ||= 50 %>
 
-<%= link_to "https://api.whatsapp.com/send?text=#{text}",
+<%= link_to "https://api.whatsapp.com/send?text=#{ERB::Util.url_encode(text)}",
             target: '_blank',
             rel: 'noopener',
             style: 'text-decoration: none;' do %>

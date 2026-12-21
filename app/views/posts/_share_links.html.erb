@@ -1,7 +1,6 @@
-<% share_title = CGI.escape(post.title) %>
 <% share_body_raw = post.preview.present? ? truncate(post.preview, length: 75) : post.title %>
 <% share_url = access_post_url(post, access_key: shared_access_key) %>
-<% share_body = "#{CGI.escape(share_body_raw)}%20-%20#{CGI.escape(share_url)}" %>
+<% share_body = "#{share_body_raw} - #{share_url}" %>
 <% image_size = 50 %>
 
 <%= link_to "https://www.facebook.com/sharer/sharer.php?u=#{CGI.escape(share_url)}", target: '_blank', rel: 'noopener',
@@ -26,5 +25,5 @@
   size: image_size %>
 <% end %>
 <%= render 'layouts/share_links/whatsapp', text: share_body %>
-<%= render 'layouts/share_links/email', subject: share_title, body: share_body %>
+<%= render 'layouts/share_links/email', subject: post.title, body: share_body %>
 <%= render 'layouts/share_links/clipboard', url: share_url %>

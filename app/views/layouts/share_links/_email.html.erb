@@ -2,7 +2,7 @@
 <% raise "Body not provided" if body.blank? %>
 <% image_size ||= 50 %>
 
-<%= link_to "mailto:?subject=#{subject}&body=#{body}",
+<%= link_to "mailto:?subject=#{ERB::Util.url_encode(subject)}&body=#{ERB::Util.url_encode(body)}",
   style: 'text-decoration: none;' do %>
   <%= image_tag 'https://res.cloudinary.com/swra/image/upload/v1717706111/email_has7lf.png',
   alt: 'Share via Email',
