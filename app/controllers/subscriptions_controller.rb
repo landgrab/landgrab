@@ -65,6 +65,8 @@ class SubscriptionsController < ApplicationController
   end
 
   def cancel
+    return redirect_to @subscription, flash: { danger: 'Only the subscriber can cancel this subscription' } unless @subscription.subscribed_by?(current_user)
+
     redirect_to_billing_portal_session(
       flow_data: {
         type: :subscription_cancel,

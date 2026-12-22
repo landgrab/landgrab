@@ -59,6 +59,20 @@ RSpec.describe SubscriptionsController do
       )
     end
 
+    context 'with a gifted subscription redeemed by the user' do
+      before do
+        subscription.update!(subscriber: create(:user), redeemer: user)
+      end
+
+      it 'redirects back to the subscription without opening the billing portal' do
+        do_delete
+
+        expect(response).to redirect_to(subscription_path(subscription))
+        expect(flash[:danger]).to eq('Only the subscriber can cancel this subscription')
+        expect(Stripe::BillingPortal::Session).not_to have_received(:create)
+      end
+    end
+
     context 'with a subscription subscribed by another user' do
       before do
         subscription.update!(subscriber: create(:user))
