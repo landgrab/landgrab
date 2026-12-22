@@ -117,6 +117,22 @@ RSpec.describe SubscriptionsController do
       end
     end
 
+    it 'offers the subscriber a way to cancel' do
+      do_get
+
+      expect(response.body).to include('Cancel Subscription')
+    end
+
+    context 'with a gifted subscription redeemed by the user' do
+      let(:subscription) { create(:subscription, subscriber: create(:user), redeemer: user) }
+
+      it 'does not offer to cancel it' do
+        do_get
+
+        expect(response.body).not_to include('Cancel Subscription')
+      end
+    end
+
     it 'says nothing about a trial for an ordinary subscription' do
       do_get
 
