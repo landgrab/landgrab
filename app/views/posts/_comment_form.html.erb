@@ -9,7 +9,7 @@
 
   <div class="mb-3 form-check">
     <%= form.check_box :public, { checked: true, class: 'form-check-input' } %>
-    <%= form.label :public, 'Comment publically (showing my first name)', class: 'form-check-label' %>
+    <%= form.label :public, 'Comment publicly (showing my first name)', class: 'form-check-label' %>
   </div>
 
   <%= form.hidden_field :post_id, { value: form.object.post.hashid } %>

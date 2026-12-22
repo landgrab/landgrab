@@ -1,15 +1,14 @@
 <% visible_comments = post.comments.where(public: true).or(post.comments.where(author: current_user)) %>
 <% if visible_comments.each do |comment| %>
-  <p>
+  <div class="mb-3">
     <b>
       <%= comment.author == current_user ? 'You' : comment.author.first_name %>
-      <%= comment.public? ? '(publically)' : '(privately)' %>
+      <%= comment.public? ? '(publicly)' : '(privately)' %>
       on
       <%= comment.created_at.strftime('%d %b %Y') %>:
     </b>
-    <br>
-    <%= comment.text %>
-  </p>
+    <%= simple_format(h(comment.text), {}, sanitize: false) %>
+  </div>
 <% end.empty? %>
   <% if user_signed_in? %>
     <p>

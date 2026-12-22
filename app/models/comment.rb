@@ -6,5 +6,5 @@ class Comment < ApplicationRecord
 
   validates :text, presence: true
 
-  auto_strip_attributes :text, squish: true
+  auto_strip_attributes :text
 end
