@@ -26,8 +26,8 @@
 
 <script>
   document.getElementById('filterInput').addEventListener('input', function() {
-      // Get input value
-      var searchWords = this.value.toLowerCase().split(' ');
+      // Split on dots and slashes too, so a full address (e.g. ///filled.count.soap) matches
+      var searchWords = this.value.toLowerCase().split(/[\s.\/]+/).filter(Boolean);
 
       // Get the list and list items
       var list = document.getElementById('search_results_container');

@@ -16,8 +16,9 @@ RSpec.describe 'Browse a project and find a tile' do
     capture 'explore the map'
 
     click_on 'search for a tile by name'
-    fill_in 'filterInput', with: 'river'
+    fill_in 'filterInput', with: '///river.stone.moss'
     expect(page).to have_link('river.stone.moss')
+    expect(page).to have_no_link('apple.mango.plum')
     capture 'search for a tile'
 
     click_on 'river.stone.moss'
