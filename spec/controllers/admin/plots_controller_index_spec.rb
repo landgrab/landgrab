@@ -24,6 +24,14 @@ RSpec.describe Admin::PlotsController do
       expect(response.body).to match(%r{Counted Plot.*?<td>3</td>}m)
     end
 
+    it 'does not HTML-escape the csv' do
+      plot.update!(title: %(Freya's "Meadow" & <Wood>))
+
+      get :index, format: :csv
+
+      expect(CSV.parse(response.body, headers: true).first['Title']).to eq(%(Freya's "Meadow" & <Wood>))
+    end
+
     it 'includes the number of tiles in the csv' do
       get :index, format: :csv
 

@@ -7,9 +7,9 @@
   'Subscriber Email',
   'Created At'
 ] -%>
-<%= CSV.generate_line headers -%>
+<%= csv_line headers -%>
 <%- @tiles.each do |tile| -%>
-<%= CSV.generate_line([
+<%= csv_line([
     tile.hashid,
     tile.w3w,
     tile.southwest.to_s,

@@ -8,9 +8,9 @@
   'Team',
   'Admin'
 ] -%>
-<%= CSV.generate_line headers -%>
+<%= csv_line headers -%>
 <%- @users.each do |user| -%>
-<%= CSV.generate_line([
+<%= csv_line([
     user.hashid,
     user.created_at,
     user.email,

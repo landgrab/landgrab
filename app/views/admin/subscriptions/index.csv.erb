@@ -12,9 +12,9 @@
   'Price (pence)',
   'Recurring Interval'
 ] -%>
-<%= CSV.generate_line headers -%>
+<%= csv_line headers -%>
 <%- @subscriptions.each do |subscription| -%>
-<%= CSV.generate_line([
+<%= csv_line([
     subscription.hashid,
     subscription.subscriber&.hashid,
     subscription.subscriber&.email,
