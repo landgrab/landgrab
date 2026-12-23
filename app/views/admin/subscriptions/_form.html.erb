@@ -57,11 +57,7 @@
     </div>
   </div>
 
-  <% if subscription.persisted? %>
-    <%= form.submit 'Update Subscription', class: 'btn btn-primary' %>
-    or
-    <%= link_to 'return to subscription details', admin_subscription_path(subscription), class: 'btn btn-secondary' %>
-  <% else %>
-    <%= form.submit 'Create Subscription', class: 'btn btn-primary' %>
-  <% end %>
+  <%= form.submit 'Update Subscription', class: 'btn btn-primary' %>
+  or
+  <%= link_to 'return to subscription details', admin_subscription_path(subscription), class: 'btn btn-secondary' %>
 <% end %>
