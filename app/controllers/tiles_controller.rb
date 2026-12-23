@@ -13,9 +13,9 @@ class TilesController < ApplicationController
     log_event_mixpanel('Tiles: Index', { authed: user_signed_in? })
     @plot = Plot.find_by_hashid!(params[:plot]) if params[:plot].present?
     @tiles = if @plot.present?
-               @plot.tiles.order(id: :desc).includes(:latest_subscription).page(params[:page])
+               @plot.tiles.reorder(id: :desc).includes(:latest_subscription).page(params[:page])
              else
-               Tile.order(id: :desc).includes(:plot, :latest_subscription).page(params[:page])
+               Tile.reorder(id: :desc).includes(:plot, :latest_subscription).page(params[:page])
              end
   end
 

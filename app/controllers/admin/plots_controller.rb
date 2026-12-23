@@ -10,7 +10,7 @@ module Admin
 
       respond_to do |format|
         format.html do
-          @plots = @plots.order(id: :desc).page(params[:page])
+          @plots = @plots.reorder(id: :desc).page(params[:page])
           render :index
         end
         format.csv { render_csv('plots') }

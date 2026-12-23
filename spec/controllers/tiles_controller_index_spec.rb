@@ -14,6 +14,14 @@ RSpec.describe TilesController do
       expect(response.body).to include(tile.w3w)
     end
 
+    it 'lists the newest tiles first' do
+      newer_tile = create(:tile, plot:)
+
+      get :index
+
+      expect(response.body.index(newer_tile.w3w)).to be < response.body.index(tile.w3w)
+    end
+
     it 'lists only the tiles in the given plot' do
       other_tile = create(:tile)
 

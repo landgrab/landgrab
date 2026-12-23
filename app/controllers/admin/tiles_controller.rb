@@ -9,7 +9,7 @@ module Admin
 
       respond_to do |format|
         format.html do
-          @tiles = @tiles.order(id: :desc).includes(latest_subscription: :subscriber).page(params[:page])
+          @tiles = @tiles.reorder(id: :desc).includes(latest_subscription: :subscriber).page(params[:page])
           render :index
         end
         format.csv { render_csv('tiles') }

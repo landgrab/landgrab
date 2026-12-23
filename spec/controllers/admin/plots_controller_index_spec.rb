@@ -13,6 +13,17 @@ RSpec.describe Admin::PlotsController do
     it_behaves_like 'an admin index with a single empty state', 'No plots found'
   end
 
+  describe 'GET index ordering' do
+    it 'lists the newest plots first' do
+      create(:plot, title: 'Older Plot')
+      create(:plot, title: 'Newer Plot')
+
+      get :index
+
+      expect(response.body.index('Newer Plot')).to be < response.body.index('Older Plot')
+    end
+  end
+
   describe 'GET index with tiles' do
     let(:plot) { create(:plot, title: 'Counted Plot') }
 
