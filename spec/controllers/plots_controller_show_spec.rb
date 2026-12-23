@@ -17,6 +17,16 @@ RSpec.describe PlotsController do
       sign_in(user)
     end
 
+    context 'with a single tile available' do
+      before { tile }
+
+      it 'describes it in the singular' do
+        do_get
+
+        expect(response.body.squish).to include('There is 1 tile still available to subscribe to')
+      end
+    end
+
     context 'when logged out' do
       before do
         sign_out(user)
