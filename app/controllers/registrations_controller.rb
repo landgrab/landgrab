@@ -21,6 +21,17 @@ class RegistrationsController < Devise::RegistrationsController
     super { |user| attribute_referrer(user) if user.persisted? }
   end
 
+  # Devise re-renders the profile form on any failure, so send password errors back to the password page
+  def update
+    super do |user|
+      if user.errors.any? && params[:user].key?(:password)
+        user.clean_up_passwords
+        set_minimum_password_length
+        return respond_with(user, action: :edit_password)
+      end
+    end
+  end
+
   private
 
   # Credits whoever's referral link the new user followed, consuming the token held in the session
