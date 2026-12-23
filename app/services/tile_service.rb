@@ -2,6 +2,11 @@
 
 class TileService
   class << self
+    # A what3words address as stored: people paste them as ///Filled.Count.Soap
+    def normalize_w3w(value)
+      value.to_s.downcase.delete('/').squish
+    end
+
     def distance_between_tile_midpoints_human(tile1, tile2)
       distance_in_meters = distance_between_tile_midpoints(tile1, tile2)
       return '0 m' if distance_in_meters.round.zero?
