@@ -48,6 +48,23 @@ RSpec.describe TeamsController do
     end
   end
 
+  describe 'GET teams#show team updates' do
+    before do
+      create(:post_association, postable: team, post: create(:post, title: 'Published news', published_at: 1.day.ago))
+      create(:post_association, postable: team, post: create(:post, title: 'Unfinished draft', published_at: nil))
+      create(:post_association, postable: team, post: create(:post, title: 'Scheduled news', published_at: 1.day.from_now))
+      sign_in(create(:user, team:))
+    end
+
+    it 'shows members only the published posts' do
+      get :show, params: { id: team.slug }
+
+      expect(response.body).to include('Published news')
+      expect(response.body).not_to include('Unfinished draft')
+      expect(response.body).not_to include('Scheduled news')
+    end
+  end
+
   describe 'GET teams#embed' do
     before { subscribe(redeemer: create(:user, team:), plot: create(:plot, polygon: square_polygon(0))) }
 
