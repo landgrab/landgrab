@@ -7,9 +7,9 @@
   'Hero Image URL',
   'Created At'
 ] -%>
-<%= CSV.generate_line headers -%>
+<%= csv_line headers -%>
 <%- @projects.each do |project| -%>
-<%= CSV.generate_line([
+<%= csv_line([
     project.hashid,
     project.title,
     project.public,

@@ -6,6 +6,11 @@ module AdminHelper
     Tile.where(plot_id: plots.map(&:id)).reorder(nil).group(:plot_id).count
   end
 
+  # A line for the CSV exports. Marked safe because ERB would otherwise HTML-escape quotes and ampersands.
+  def csv_line(values)
+    CSV.generate_line(values).html_safe # rubocop:disable Rails/OutputSafety
+  end
+
   # Days as a phrase, e.g. [3, 10, 30] as "3, 10 and 30 days"
   def reminder_days(days)
     "#{days.to_sentence(last_word_connector: ' and ')} days"
