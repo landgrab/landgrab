@@ -1,10 +1,21 @@
 # frozen_string_literal: true
 
 class W3wApiService
+  # What3Words refused the request (e.g. unrecognised words, or a problem with our API key)
+  class Error < StandardError; end
+
   class << self
     def convert_to_coordinates(w3w)
       resp = api_get('convert-to-coordinates', words: w3w)
       JSON.parse(resp.body)
+    end
+
+    # As convert_to_coordinates, but raises Error instead of returning a refusal
+    def convert_to_coordinates!(w3w)
+      response = convert_to_coordinates(w3w)
+      raise Error, response.dig('error', 'message') if response['error']
+
+      response
     end
 
     def convert_to_w3w(coords)
