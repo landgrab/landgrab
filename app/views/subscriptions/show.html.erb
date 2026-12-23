@@ -50,7 +50,7 @@
     </p>
     <% if @subscription.project&.plots&.any? %>
       <div class="row">
-        <% @subscription.project.plots.order(id: :desc).limit(2).each do |plot| %>
+        <% @subscription.project.plots.reorder(id: :desc).limit(2).each do |plot| %>
           <div class="col-xs-12 col-sm-6 col-lg-4 col-xl-3 mb-4">
             <%= render 'plots/card', plot: plot, featured: true %>
           </div>
