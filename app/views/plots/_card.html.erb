@@ -12,7 +12,9 @@
   <% end %>
   <div class="card-body">
     <h5 class="card-title"><%= plot.title %></h5>
-    <p><%= plot.description %></p>
+    <div>
+      <%= markdown_excerpt(plot.description, length: 1000) %>
+    </div>
     <p class="card-text">
       <% if available_tile_count.zero? %>
         There are no tiles available
