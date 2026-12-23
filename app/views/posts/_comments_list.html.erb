@@ -1,15 +1,5 @@
-<% visible_comments = post.comments.where(public: true).or(post.comments.where(author: current_user)) %>
-<% if visible_comments.each do |comment| %>
-  <div class="mb-3">
-    <b>
-      <%= comment.author == current_user ? 'You' : comment.author.first_name %>
-      <%= comment.public? ? '(publicly)' : '(privately)' %>
-      on
-      <%= comment.created_at.strftime('%d %b %Y') %>:
-    </b>
-    <%= simple_format(h(comment.text), {}, sanitize: false) %>
-  </div>
-<% end.empty? %>
+<% visible_comments = post.comments.where(public: true).or(post.comments.where(author: current_user)).includes(:author).to_a %>
+<% if visible_comments.empty? %>
   <% if user_signed_in? %>
     <p>
       None yet; be the first to leave a comment!
@@ -22,5 +12,17 @@
       <%= link_to 'sign up', new_user_registration_path %>
       to leave a comment.
     </p>
+  <% end %>
+<% else %>
+  <% visible_comments.each do |comment| %>
+    <div class="mb-3">
+      <b>
+        <%= comment.author == current_user ? 'You' : comment.author.first_name %>
+        <%= comment.public? ? '(publicly)' : '(privately)' %>
+        on
+        <%= comment.created_at.strftime('%d %b %Y') %>:
+      </b>
+      <%= simple_format(h(comment.text), {}, sanitize: false) %>
+    </div>
   <% end %>
 <% end %>

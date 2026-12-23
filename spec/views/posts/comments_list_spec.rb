@@ -15,6 +15,10 @@ RSpec.describe 'posts/_comments_list' do # rubocop:disable RSpec/DescribeClass
     expect(rendered).to match(%r{First line\s*<br\s*/?>\s*Second line})
   end
 
+  it 'does not also say there are none' do
+    expect(rendered).not_to include('None yet')
+  end
+
   it 'escapes any HTML in a comment' do
     expect(rendered).to include('&lt;script&gt;')
     expect(rendered).not_to include('<script>')
