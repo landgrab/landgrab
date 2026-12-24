@@ -36,7 +36,7 @@ class Plot < ApplicationRecord
     errored: 3
   }, prefix: true
 
-  scope :with_available_tiles, -> { left_joins(tiles: :latest_subscription).where(latest_subscription: { id: nil }) }
+  scope :with_available_tiles, -> { joins(:tiles).where(tiles: { latest_subscription_id: nil }) }
 
   def random_available_tile
     tiles.available.random
