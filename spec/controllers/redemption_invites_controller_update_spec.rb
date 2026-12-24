@@ -91,6 +91,14 @@ RSpec.describe RedemptionInvitesController do
         expect(flash[:danger]).to include('Please wait')
       end
 
+      it 'allows a quick change of only the name' do
+        redemption_invite.update!(recipient_email: 'other-changed-email@example.com')
+
+        update_params[:recipient_email] = 'other-changed-email@example.com'
+
+        expect { do_patch }.to change { redemption_invite.reload.recipient_name }.to('Updated Name')
+      end
+
       it 'allows a quick change if wiping email' do
         redemption_invite.update!(recipient_email: 'other-changed-email@example.com')
 

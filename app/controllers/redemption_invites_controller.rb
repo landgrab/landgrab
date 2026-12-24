@@ -105,6 +105,8 @@ class RedemptionInvitesController < ApplicationController
   end
 
   def attempting_frequent_email_change?
+    return false unless @redemption_invite.will_save_change_to_recipient_email?
+
     # It's fine to update once after initial creation
     return false if @redemption_invite.created_at == @redemption_invite.updated_at
 
