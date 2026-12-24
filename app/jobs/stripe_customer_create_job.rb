@@ -24,7 +24,10 @@ class StripeCustomerCreateJob < ApplicationJob
   end
 
   def stripe_search_payload
-    { query: "email:'#{@user.email}'" }
+    # Quotes and backslashes must be escaped within a Stripe search string, e.g. o'brien@example.com
+    escaped_email = @user.email.gsub(/['\\]/) { |char| "\\#{char}" }
+
+    { query: "email:'#{escaped_email}'" }
   end
 
   def create_customer

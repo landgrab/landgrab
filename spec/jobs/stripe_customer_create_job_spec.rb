@@ -17,6 +17,18 @@ RSpec.describe StripeCustomerCreateJob do
       end
     end
 
+    context 'with an apostrophe in the email address' do
+      let(:user) { create(:user, email: "sam.o'neill@example.com") }
+
+      before do
+        stub_stripe_api(:get, 200, 'customers/search', 'customers/search/one', "query=email:'sam.o\\'neill@example.com'")
+      end
+
+      it 'escapes it in the search query' do
+        expect { job.perform(user) }.to change(user, :stripe_customer_id).to('cus_bbddnnggdd')
+      end
+    end
+
     context 'with an existing customer matching by email' do
       before do
         stub_stripe_api(:get, 200, 'customers/search', 'customers/search/one', "query=email:'#{user.email}'")
