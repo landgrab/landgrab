@@ -53,7 +53,7 @@ class CheckoutController < ApplicationController
 
     session = retrieve_authorised_checkout_session
 
-    return redirect_to checkout_checkout_path, flash: { danger: 'Subscription not completed.' } unless session.status == 'complete'
+    return redirect_to subscriptions_path, flash: { danger: 'Subscription not completed.' } unless session.status == 'complete'
 
     # Stripe can take a moment to link the subscription to a completed session; the webhook creates it regardless
     return redirect_to subscriptions_path, flash: { info: SUBSCRIPTION_PENDING_MESSAGE } if session.subscription.blank?

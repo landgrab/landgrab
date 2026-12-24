@@ -64,10 +64,10 @@ RSpec.describe CheckoutController do
         stub_stripe_api(:get, 200, 'checkout/sessions/cs_test_abc123', cs_body.tap { |x| x[:status] = 'open' })
       end
 
-      it 'redirects back to checkout with error' do
+      it 'redirects to the subscriptions list with error' do
         do_get
 
-        expect(response).to redirect_to(checkout_checkout_url)
+        expect(response).to redirect_to(subscriptions_path)
         expect(flash[:danger]).to include('not completed')
       end
     end
