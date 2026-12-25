@@ -32,6 +32,9 @@ module Admin
       else
         render :new, status: :unprocessable_content
       end
+    rescue W3wApiService::Error => e
+      @tile.errors.add(:base, "What3Words could not look up that address: #{e.message}")
+      render :new, status: :unprocessable_content
     end
 
     private
