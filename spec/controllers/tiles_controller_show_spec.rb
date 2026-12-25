@@ -68,6 +68,15 @@ RSpec.describe TilesController do
         expect(response.body).to include(%(<form class="d-inline" method="post" action="#{path}">))
         expect(response.body).not_to include(%(href="#{path}"))
       end
+
+      it 'uses the same subscription for both choose-tile buttons' do
+        newer = create(:subscription, subscriber: user, redeemer: user, project:)
+
+        do_get
+
+        expect(response.body).to include(choose_tile_subscription_path(unchosen, tile_hashid: tile.hashid))
+        expect(response.body).not_to include(choose_tile_subscription_path(newer, tile_hashid: tile.hashid))
+      end
     end
 
     context 'with a tile subscribed by current user' do
