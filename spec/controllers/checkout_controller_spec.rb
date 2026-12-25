@@ -61,6 +61,30 @@ RSpec.describe CheckoutController do
       end
     end
 
+    context 'with a tile which someone else has taken' do
+      it 'refuses to start a checkout' do
+        taken_tile = create(:tile, plot: create(:plot, project: price.project))
+        create(:subscription, tile: taken_tile, project: price.project)
+
+        get :checkout, params: { price: price.hashid, tile: taken_tile.hashid }
+
+        expect(response.body).to include('that tile has already been taken')
+        expect(Stripe::Checkout::Session).not_to have_received(:create)
+      end
+    end
+
+    context 'with a tile whose subscription was cancelled' do
+      let(:tile) { create(:tile, plot: create(:plot, project: price.project)) }
+
+      before { create(:subscription, tile:, project: price.project, stripe_status: :canceled) }
+
+      it 'allows subscribing to it again' do
+        get :checkout, params: { price: price.hashid, tile: tile.hashid }
+
+        expect(Stripe::Checkout::Session).to have_received(:create)
+      end
+    end
+
     it 'returns success response with stripe javascript' do
       get :checkout, params: { price: price.hashid }
 

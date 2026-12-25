@@ -33,9 +33,7 @@ class CheckoutController < ApplicationController
       return
     end
 
-    @stripe_err = 'The tile and price you chose belong to different projects' if @projects_mismatch
-    @stripe_err ||= 'You did not select a price' if @price.nil?
-    @stripe_err ||= create_stripe_checkout
+    @stripe_err = checkout_refusal || create_stripe_checkout
 
     log_error("Checkout error: #{@stripe_err}", referrer: request.referer, params: request.query_parameters.slice(*CHECKOUT_LOG_PARAMS)) if @stripe_err.present?
     log_event_mixpanel('Checkout: Checkout', { authed: user_signed_in? })
@@ -69,6 +67,14 @@ class CheckoutController < ApplicationController
   def build_success_url
     # Manually build URL because encoding '{' and '}' breaks Stripe's template variable substitution
     "#{checkout_success_url}?session_id={CHECKOUT_SESSION_ID}"
+  end
+
+  # Why a checkout can't be started (nil if it can)
+  def checkout_refusal
+    return 'The tile and price you chose belong to different projects' if @projects_mismatch
+    return 'You did not select a price' if @price.nil?
+
+    'Sorry, that tile has already been taken' if @tile&.unavailable?(allow_cancelled: true)
   end
 
   def create_stripe_checkout
