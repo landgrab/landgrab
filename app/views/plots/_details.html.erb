@@ -18,10 +18,11 @@ covers <%= @plot.area_formatted_acres %>
               class: 'rounded mb-3 img-fluid',
               alt: "Hero image for #{@plot.title} plot" %>
 
+<% available_tile_count = @plot.non_subscribed_tiles.size %>
 <p>
-There are
-<%= @plot.non_subscribed_tiles.size %>
-tiles still available to subscribe to, out of
+There <%= available_tile_count == 1 ? 'is' : 'are' %>
+<%= pluralize(available_tile_count, 'tile') %>
+still available to subscribe to, out of
 <%= @plot.tiles.size %>
-total in the plot
+total in the plot.
 </p>
