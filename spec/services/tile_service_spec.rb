@@ -1,6 +1,12 @@
 # frozen_string_literal: true
 
 RSpec.describe TileService do
+  describe '.normalize_w3w' do
+    it 'drops slashes, capitals and surrounding space' do
+      expect(described_class.normalize_w3w(' ///Filled.Count.Soap ')).to eq('filled.count.soap')
+    end
+  end
+
   describe '#distance_between_tile_midpoints_human' do
     let(:tile_above) do
       build(:tile,

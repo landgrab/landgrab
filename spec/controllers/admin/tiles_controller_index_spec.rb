@@ -8,6 +8,18 @@ RSpec.describe Admin::TilesController do
     Tile.delete_all
   end
 
+  describe 'GET index searching by w3w address' do
+    let!(:match) { create(:tile, w3w: 'filled.count.soap') }
+    let!(:other) { create(:tile, w3w: 'apple.mango.plum') }
+
+    it 'finds the tile from a full address pasted with slashes, capitals and spaces' do
+      get :index, params: { w3w: ' ///Filled.Count.Soap ' }
+
+      expect(response.body).to include(admin_tile_path(match))
+      expect(response.body).not_to include(admin_tile_path(other))
+    end
+  end
+
   describe 'GET index with none' do
     it_behaves_like 'an admin index with a single empty state', 'No tiles found'
 
