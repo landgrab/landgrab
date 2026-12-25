@@ -1,0 +1,36 @@
+# frozen_string_literal: true
+
+RSpec.describe Admin::CommentsController do
+  render_views
+
+  let(:admin) { create(:user, admin: true) }
+  let(:author) { create(:user) }
+  let(:post_record) { create(:post) }
+
+  let!(:match) { Comment.create!(author:, post: post_record, text: 'Lovely hedgerow') }
+  let!(:other_post) { Comment.create!(author:, post: create(:post), text: 'Muddy field') }
+  let!(:other_author) { Comment.create!(author: create(:user), post: post_record, text: 'Noisy rooks') }
+
+  before { sign_in(admin, scope: :user) }
+
+  describe 'GET index' do
+    it 'lists every comment' do
+      get :index
+
+      expect(response.body).to include(match.text, other_post.text, other_author.text)
+    end
+
+    it 'filters by post and author together' do
+      get :index, params: { post: post_record.hashid, author: author.hashid }
+
+      expect(response.body).to include(match.text)
+      expect(response.body).not_to include(other_post.text, other_author.text)
+    end
+
+    it 'responds with not found for an unknown author' do
+      get :index, params: { author: 'UNKNOWN' }
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+end
