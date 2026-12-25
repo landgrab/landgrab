@@ -236,6 +236,12 @@ RSpec.describe Plot do
       expect(project.plots.with_available_tiles.random).to be_nil
     end
 
+    it 'ignores plots without any tiles' do
+      create(:plot, project:)
+
+      expect(project.plots.with_available_tiles.random).to be_nil
+    end
+
     it 'only returns plots that have available tiles' do
       create(:subscription, tile: create(:tile, plot: create(:plot, project:)))
       with_available = create(:plot, project:, polygon: 'POLYGON ((0.01 51.5, 0.011 51.5, 0.011 51.501, 0.01 51.501, 0.01 51.5))')

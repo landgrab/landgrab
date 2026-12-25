@@ -52,6 +52,19 @@ RSpec.describe ProjectsController do
       end
     end
 
+    context 'when the project also has a plot without any tiles' do
+      before do
+        create(:plot, project:, title: 'Empty Plot',
+                      polygon: 'POLYGON ((-1.02018 52.51576, -1.02002 52.51591, -1.01981 52.51558, -1.02018 52.51576))')
+      end
+
+      it 'never picks the empty plot' do
+        10.times { get :explore, params: { id: project.slug } }
+
+        expect(response.body).not_to include('Empty Plot')
+      end
+    end
+
     context 'when the project has no available tiles' do
       before { create(:subscription, tile:, project:) }
 
