@@ -1,4 +1,4 @@
-<p>
+<div class="mb-3">
   <% if tile.latest_subscription.present? %>
     <p>
       <% if tile.latest_subscription.redeemed_by?(current_user) || tile.latest_subscription.subscribed_by?(current_user) %>
@@ -36,4 +36,4 @@
       to subscribe to this tile.
     </p>
   <% end %>
-</p>
+</div>

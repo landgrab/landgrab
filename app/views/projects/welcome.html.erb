@@ -26,9 +26,7 @@
         <% end %>
       </div>
       <div class="col-xs-12 col-sm-8">
-        <p>
-          <%= markdown(@project.welcome_text) %>
-        </p>
+        <%= markdown(@project.welcome_text) %>
         <% if random_tile.present? %>
           <p>
             <%= link_to 'Pick a random tile for me', tile_path(random_tile), class: 'btn btn-primary' %>
