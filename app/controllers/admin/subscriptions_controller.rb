@@ -30,15 +30,6 @@ module Admin
 
     def edit; end
 
-    def create
-      @subscription = Subscription.new(subscription_params)
-      if @subscription.save
-        redirect_to admin_subscription_url(@subscription), notice: 'Subscription was successfully created.'
-      else
-        render :new, status: :unprocessable_content
-      end
-    end
-
     def refresh
       StripeSubscriptionCreateOrRefreshJob.perform_now(@subscription.stripe_id)
 
