@@ -67,13 +67,13 @@
 
   <div class="row mb-3 g-3 align-items-center">
     <div class="col-sm-2">
-      <label class="col-form-label">Approx Area</label>
+      <%= label_tag :approx_area, 'Approx Area', class: 'col-form-label' %>
     </div>
     <div class="col-sm-3">
-      <%= text_field_tag 'approx_area', nil, { readonly: true, class: 'form-control' } %>
+      <%= text_field_tag 'approx_area', nil, { readonly: true, class: 'form-control', aria: { describedby: 'approxAreaHelp' } } %>
     </div>
     <div class="col-sm-7">
-      <span id="polygonHelp" class="form-text">
+      <span id="approxAreaHelp" class="form-text">
         Will be confirmed once polygon is created.
       </span>
     </div>
