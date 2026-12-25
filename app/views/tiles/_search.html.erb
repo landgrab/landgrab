@@ -17,6 +17,10 @@
 <%= label_tag :filterInput, 'Search', class: 'visually-hidden' %>
 <%= text_field_tag :filterInput, nil, class: 'form-control', placeholder: 'search term' %>
 
+<p id="search_no_matches" class="mt-3 text-muted d-none" role="status">
+  No tiles match your search.
+</p>
+
 <div id="search_results_container" class="mt-3">
 <% tiles.each do |tile| %>
   <span class="search_result">
@@ -32,6 +36,7 @@
       // Get the list and list items
       var list = document.getElementById('search_results_container');
       var items = list.getElementsByClassName('search_result');
+      var matches = 0;
 
       // Loop through all list items, hide those that don't match the filter
       for (var i = 0; i < items.length; i++) {
@@ -45,10 +50,13 @@
           });
 
           if (match) {
+              matches++;
               items[i].style.display = 'inline-flex';
           } else {
               items[i].style.display = 'none';
           }
       }
+
+      document.getElementById('search_no_matches').classList.toggle('d-none', matches > 0);
   });
 </script>
