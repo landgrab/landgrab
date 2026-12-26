@@ -14,7 +14,7 @@ RSpec.describe UsersController do
 
       do_get
 
-      expect(Nokogiri::HTML5(response.body).title).to start_with('Jane | ')
+      expect(response.parsed_body.title).to start_with('Jane | ')
     end
 
     context 'when viewing your own profile' do
