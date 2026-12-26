@@ -4,7 +4,7 @@
 module RedemptionInviteEmailing
   extend ActiveSupport::Concern
 
-  ALREADY_REDEEMED_MESSAGE = "This subscription has already been redeemed, so its invite can't be changed."
+  ALREADY_REDEEMED_MESSAGE = "This subscription has already been redeemed, so its invite can't be created or changed."
 
   private
 

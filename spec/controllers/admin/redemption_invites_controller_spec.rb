@@ -26,6 +26,14 @@ RSpec.describe Admin::RedemptionInvitesController do
       expect { do_post }.not_to change(RedemptionInvite, :count)
       expect(flash[:danger]).to include('already has an invite')
     end
+
+    it 'refuses to create one once the subscription is redeemed' do
+      subscription.update!(redeemer: create(:user))
+
+      expect { do_post }.not_to change(RedemptionInvite, :count)
+      expect(response).to redirect_to(admin_subscription_path(subscription))
+      expect(flash[:danger]).to include('already been redeemed')
+    end
   end
 
   describe 'GET edit' do
