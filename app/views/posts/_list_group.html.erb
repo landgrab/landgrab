@@ -31,9 +31,9 @@
               <%= distance_of_time_in_words(post.published_at || post.created_at, Time.current) %> ago
             </small>
             <% if show_preview && post.preview.present? %>
-              <p class="mb-1">
+              <div class="mb-1">
                 <%= markdown_unlinked(post.preview) %>
-              </p>
+              </div>
             <% end %>
           </div>
         </div>
