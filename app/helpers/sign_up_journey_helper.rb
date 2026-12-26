@@ -2,7 +2,7 @@
 
 module SignUpJourneyHelper
   def sign_up_heading(journey)
-    site_title = ENV.fetch('SITE_TITLE', 'LandGrab')
+    site_title = LandgrabService.site_title
 
     case journey.kind
     when :gift then journey.sender_name.present? ? "A gift from #{journey.sender_name}" : 'This is a gift'

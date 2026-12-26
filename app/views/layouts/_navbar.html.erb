@@ -3,13 +3,13 @@
     <% if ENV.fetch('SITE_LOGO_URL', false) %>
       <a class="navbar-brand" href="/">
         <%= image_tag ENV.fetch('SITE_LOGO_URL'),
-                      alt: "#{ENV.fetch('SITE_TITLE', 'LandGrab')} logo",
+                      alt: "#{LandgrabService.site_title} logo",
                       height: 50,
                       class: 'd-inline-block align-text-top rounded' %>
       </a>
     <% end %>
     <a class="navbar-brand" href="/">
-      <%= ENV.fetch('SITE_TITLE', 'LandGrab') %>
+      <%= LandgrabService.site_title %>
     </a>
     <% if current_project %>
       <a class="navbar-brand border-start ps-3" href="<%= project_path(current_project) %>">

@@ -1,6 +1,6 @@
 <h1><%= profile_user.first_name %></h1>
 
-<p class="text-muted">Part of <%= ENV.fetch('SITE_TITLE', 'Landgrab') %> since <%= profile_user.created_at.strftime('%B %Y') %></p>
+<p class="text-muted">Part of <%= LandgrabService.site_title %> since <%= profile_user.created_at.strftime('%B %Y') %></p>
 
 <% if user_signed_in? && current_user == profile_user %>
   <p class="mb-1">Share your referral link</p>
@@ -9,7 +9,7 @@
              copycta: 'Copy referral link',
              cta_width: '200px' %>
 <% else %>
-  <p><%= link_to "Join #{ENV.fetch('SITE_TITLE', 'Landgrab')} with #{profile_user.first_name}", referral_url(profile_user.referral_token) %></p>
+  <p><%= link_to "Join #{LandgrabService.site_title} with #{profile_user.first_name}", referral_url(profile_user.referral_token) %></p>
 <% end %>
 
 <% if profile_user.website_url.present? %>
@@ -25,7 +25,7 @@
 <% referee_count = profile_user.referees.count %>
 <% if referee_count.positive? %>
   <p class="text-muted">
-    Has referred <%= pluralize(referee_count, 'person') %> to <%= ENV.fetch('SITE_TITLE', 'Landgrab') %>
+    Has referred <%= pluralize(referee_count, 'person') %> to <%= LandgrabService.site_title %>
   </p>
 <% end %>
 

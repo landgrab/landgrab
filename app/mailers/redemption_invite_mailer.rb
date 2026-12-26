@@ -16,7 +16,7 @@ class RedemptionInviteMailer < ApplicationMailer
         @redemption_invite.subscription.subscriber.email,
         LandgrabService.email_from_address
       ].compact,
-      subject: "#{ENV.fetch('SITE_TITLE', 'LandGrab')} - a gift to you from #{@redemption_invite.subscription.subscriber.display_name}!"
+      subject: "#{LandgrabService.site_title} - a gift to you from #{@redemption_invite.subscription.subscriber.display_name}!"
     )
   end
 end

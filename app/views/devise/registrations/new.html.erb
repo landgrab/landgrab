@@ -24,7 +24,7 @@
     <div class="col-md-6 col-lg-4">
       <%= image_tag ENV.fetch('SITE_HERO_IMAGE_URL'),
                     class: 'img-fluid rounded',
-                    alt: "Hero image for #{ENV.fetch('SITE_TITLE', 'LandGrab')}" %>
+                    alt: "Hero image for #{LandgrabService.site_title}" %>
     </div>
   <% end %>
 </div>

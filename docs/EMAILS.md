@@ -12,7 +12,7 @@ Every email is sent from one address, shown as the site's name. For example, wit
 
 | Setting | What it does | If not set |
 | --- | --- | --- |
-| `SITE_TITLE` | The name customers see as the sender. It's also the site's name everywhere else. | `Landgrab` |
+| `SITE_TITLE` | The name customers see as the sender. It's also the site's name everywhere else. | `LandGrab` |
 | `EMAIL_FROM_ADDRESS` | The address emails are sent from. | `landgrab@example.com` |
 
 Gift invitations also copy this address in, so replies and a record of each gift reach you.
