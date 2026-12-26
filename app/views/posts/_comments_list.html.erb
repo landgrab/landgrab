@@ -1,16 +1,16 @@
 <% visible_comments = post.comments.where(public: true).or(post.comments.where(author: current_user)).includes(:author).to_a %>
 <% if visible_comments.empty? %>
-  <% if user_signed_in? %>
+  <% if can_comment %>
     <p>
       None yet; be the first to leave a comment!
     </p>
   <% else %>
     <p>
-      None yet;
-      <%= link_to 'log in', new_user_session_path %>
-      or
-      <%= link_to 'sign up', new_user_registration_path %>
-      to leave a comment.
+      None yet. Only subscribers to a related tile can comment.
+      <% unless user_signed_in? %>
+        If that's you,
+        <%= link_to 'log in', new_user_session_path %>.
+      <% end %>
     </p>
   <% end %>
 <% else %>
