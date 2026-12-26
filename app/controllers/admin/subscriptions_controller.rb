@@ -74,7 +74,9 @@ module Admin
       Tile.find(old_tile_id).reset_latest_subscription!
     end
 
+    # Only a newly chosen tile is checked: the one already held is unavailable because of this subscription
     def validate_new_tile_availability
+      return unless @subscription.will_save_change_to_tile_id?
       return if @subscription.tile.nil?
       return if @subscription.tile.available?(allow_cancelled: true)
 
