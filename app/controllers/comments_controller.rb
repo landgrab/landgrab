@@ -5,7 +5,13 @@ class CommentsController < ApplicationController
   before_action :set_post, only: :create
 
   def create
-    @comment = current_user.comments_authored.build(comment_params.except(:post_id).merge(post: @post))
+    # Holding a shared access link is not enough: it only grants reading the post
+    unless @post.viewable_by?(current_user)
+      redirect_to post_path(@post), flash: { danger: 'Only subscribers and team members connected to this post can comment.' }
+      return
+    end
+
+    @comment = current_user.comments_authored.build(comment_params.merge(post: @post))
 
     if @comment.save
       redirect_to post_path(@comment.post), notice: 'Comment was successfully created.'
@@ -42,9 +48,8 @@ class CommentsController < ApplicationController
     "Comment could not be saved: #{@comment.errors.full_messages.to_sentence}."
   end
 
+  # post_id is deliberately not permitted: it's only used (by set_post) to choose the post on create
   def comment_params
-    params.expect(comment: %i[post_id text public]).tap do |tmp|
-      tmp[:post_id] = Post.decode_id(tmp[:post_id])
-    end
+    params.expect(comment: %i[text public])
   end
 end

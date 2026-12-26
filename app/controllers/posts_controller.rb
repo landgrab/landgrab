@@ -6,6 +6,7 @@ class PostsController < ApplicationController
 
   def show
     @viewable = user_signed_in? && @post.viewable_by?(current_user)
+    @can_comment = @viewable
 
     @latest_post_view = latest_post_view if @viewable
 
@@ -25,6 +26,7 @@ class PostsController < ApplicationController
     end
 
     @viewable = true
+    @can_comment = user_signed_in? && @post.viewable_by?(current_user)
 
     log_event_mixpanel('Posts: Access', { authed: user_signed_in?, viewable: @viewable })
 

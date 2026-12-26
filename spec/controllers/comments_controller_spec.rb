@@ -3,9 +3,14 @@
 RSpec.describe CommentsController do
   let(:user) { create(:user) }
   let(:post_record) { create(:post) }
+  let(:tile) { create(:tile) }
   let!(:comment) { Comment.create!(author: user, post: post_record, text: 'Hello') }
 
-  before { sign_in(user) }
+  before do
+    create(:subscription, tile:, subscriber: user)
+    create(:post_association, post: post_record, postable: tile)
+    sign_in(user)
+  end
 
   describe 'POST comments#create' do
     it 'creates a comment' do
@@ -27,6 +32,36 @@ RSpec.describe CommentsController do
     end
   end
 
+  describe 'POST comments#create on a post the user cannot view' do
+    let(:other_post) { create(:post, :viewed_by_subscriber) }
+
+    def do_post(target)
+      post :create, params: { comment: { post_id: target.hashid, text: 'Sneaky', public: true } }
+    end
+
+    it 'does not create a comment' do
+      expect { do_post(other_post) }.not_to change(Comment, :count)
+
+      expect(response).to redirect_to(post_path(other_post))
+      expect(flash[:danger]).to eq('Only subscribers and team members connected to this post can comment.')
+    end
+
+    it 'does not create a comment on a post with no viewers' do
+      unassociated_post = create(:post)
+
+      expect { do_post(unassociated_post) }.not_to change(Comment, :count)
+    end
+
+    it 'does not create a comment for a user who only has a shared access link' do
+      other_post.post_views.create!(user: other_post.viewers.first, shared_access_key: 'sharedkey')
+
+      expect do
+        post :create, params: { access_key: 'sharedkey',
+                                comment: { post_id: other_post.hashid, text: 'Via link', public: true } }
+      end.not_to change(Comment, :count)
+    end
+  end
+
   describe 'POST comments#create for an unknown post' do
     it 'responds with not found instead of failing' do
       expect do
@@ -43,6 +78,15 @@ RSpec.describe CommentsController do
 
       expect(response).to redirect_to(post_path(post_record))
       expect(comment.reload.text).to eq('Edited')
+    end
+
+    it 'does not move the comment to another post' do
+      other_post = create(:post)
+
+      patch :update, params: { id: comment.hashid, comment: { post_id: other_post.hashid, text: 'Moved' } }
+
+      expect(comment.reload.post).to eq(post_record)
+      expect(response).to redirect_to(post_path(post_record))
     end
 
     it 'redirects with an error instead of failing when the text is blank' do

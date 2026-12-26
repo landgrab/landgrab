@@ -8,7 +8,7 @@ RSpec.describe 'posts/_comments_list' do # rubocop:disable RSpec/DescribeClass
     Comment.create!(post:, author: create(:user), public: true, text:)
     allow(view).to receive_messages(current_user: nil, user_signed_in?: false)
 
-    render partial: 'posts/comments_list', locals: { post: }
+    render partial: 'posts/comments_list', locals: { post:, can_comment: false }
   end
 
   it 'keeps the line breaks in a comment' do

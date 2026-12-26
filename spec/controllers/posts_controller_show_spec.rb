@@ -136,4 +136,33 @@ RSpec.describe PostsController do
       end
     end
   end
+
+  describe 'GET posts#access' do
+    let(:user) { create(:user) }
+    let(:post_record) { create(:post, :viewed_by_subscriber) }
+    let(:sharer) { post_record.viewers.first }
+
+    before do
+      post_record.post_views.create!(user: sharer, shared_access_key: 'sharedkey')
+    end
+
+    def do_get
+      get :access, params: { id: post_record.hashid, access_key: 'sharedkey' }
+    end
+
+    it 'does not offer the comment form to a signed-in non-subscriber' do
+      sign_in(user)
+      do_get
+
+      expect(response.body).to include(post_record.body)
+      expect(response.body).not_to include('Add Comment')
+    end
+
+    it 'offers the comment form to a signed-in subscriber' do
+      sign_in(sharer)
+      do_get
+
+      expect(response.body).to include('Add Comment')
+    end
+  end
 end

@@ -59,8 +59,8 @@
       <h2 class="mt-3">
         Comments
       </h2>
-      <%= render 'comments_list', post: @post %>
-      <% if user_signed_in? %>
+      <%= render 'comments_list', post: @post, can_comment: @can_comment %>
+      <% if @can_comment %>
         <%= render 'comment_form', comment: @post.comments.new %>
       <% end %>
     <% else %>
