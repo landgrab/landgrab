@@ -39,4 +39,14 @@ RSpec.describe 'posts/_list_group' do # rubocop:disable RSpec/DescribeClass
       expect(html.css('a[href="/all"]').text).to include('View all 3 updates')
     end
   end
+
+  context 'with previews shown' do
+    it 'keeps the rendered preview inside its wrapper, without nesting paragraphs' do
+      create_project_post('Newest', 1.day.ago).update!(preview: 'A short preview')
+
+      render partial: 'posts/list_group', locals: locals.merge(show_preview: true)
+
+      expect(html.css('.list-group-item .mb-1 p').text.squish).to eq('A short preview')
+    end
+  end
 end
