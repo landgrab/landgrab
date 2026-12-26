@@ -8,7 +8,7 @@
     you are now part of the
     <%= link_to @redemption_invite.subscription.project.title,
                 project_url(@redemption_invite.subscription.project) %>
-    project on <%= ENV.fetch('SITE_TITLE', 'LandGrab') %>!
+    project on <%= LandgrabService.site_title %>!
 </p>
 
 <p>
@@ -18,7 +18,7 @@
 </p>
 
 <p>
-    Simply connect to <%= ENV.fetch('SITE_TITLE', 'LandGrab') %> to choose or view your tile.
+    Simply connect to <%= LandgrabService.site_title %> to choose or view your tile.
 </p>
 
 <p><%= markdown(@redemption_invite.subscription.project.subscriber_benefits) %></p>
@@ -29,5 +29,5 @@
 </p>
 
 <p>
-    <%= ENV.fetch('SITE_TITLE', 'LandGrab') %>
+    <%= LandgrabService.site_title %>
 </p>

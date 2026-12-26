@@ -35,8 +35,8 @@
   <%= bootstrap_alert 'Warning: Anyone with this link can redeem this subscription. Send it only to the intended recipient.', 'warning' %>
 
   <% share_url = redeem_redemption_invite_url(ri, token: ri.token) %>
-  <% share_subject = "Subscription to #{ENV.fetch('SITE_TITLE', 'Landgrab')}" %>
-  <% share_body = "I've bought you a subscription on #{ENV.fetch('SITE_TITLE', 'Landgrab')}; register here and find your tile! #{share_url}" %>
+  <% share_subject = "Subscription to #{LandgrabService.site_title}" %>
+  <% share_body = "I've bought you a subscription on #{LandgrabService.site_title}; register here and find your tile! #{share_url}" %>
   <p>
     <%= render 'layouts/copy_to_clipboard', copytext: share_body, copycta: 'Copy Message' %>
     <%= render 'layouts/copy_to_clipboard', copytext: share_url, copycta: 'Copy Link Only' %>

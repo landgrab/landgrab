@@ -1,6 +1,6 @@
 <div class="row justify-content-center">
   <div class="col-md-8 col-lg-5 col-xl-4">
-    <% site_title = ENV.fetch('SITE_TITLE', 'LandGrab') %>
+    <% site_title = LandgrabService.site_title %>
     <% title "Log in to #{site_title}" %>
     <h1 class="text-center mb-4">Log in to<br><%= site_title %></h1>
 
