@@ -22,12 +22,10 @@ steps = case journey
 %>
 
 <div class="stepper-wrapper">
-  <% steps.each do |step| %>
-    <% klass = 'completed' if step.fetch(:done) %>
-    <% klass ||= 'active' if step.fetch(:id) == step %>
-    <div class="stepper-item <%= klass %>">
+  <% steps.each do |item| %>
+    <div class="stepper-item <%= 'completed' if item.fetch(:done) %>">
       <div class="step-blob"></div>
-      <div class="step-text"><%= safe_join(step.fetch(:text).split("\n"), tag.br) %></div>
+      <div class="step-text"><%= safe_join(item.fetch(:text).split("\n"), tag.br) %></div>
     </div>
   <% end %>
 </div>
@@ -77,10 +75,6 @@ steps = case journey
   @media (max-width: 512px) {
     display: none;
   }
-}
-
-.stepper-item.active {
-  font-weight: bold;
 }
 
 .stepper-item .step-blob {
