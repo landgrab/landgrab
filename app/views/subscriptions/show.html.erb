@@ -1,7 +1,7 @@
 <h1><%= title 'Subscription Details' %></h1>
 
-<p>
-  <% if @subscription.subscribed? %>
+<% if @subscription.subscribed? %>
+  <p>
     Subscribed by
     <%= @subscription.subscribed_by?(current_user) ? 'you' : @subscription.subscriber.first_name %>
     since
@@ -10,10 +10,10 @@
       and redeemed by
       <%= @subscription.redeemed_by?(current_user) ? 'you' : @subscription.redeemer.first_name %>!
     <% end %>
-  <% else %>
-    <%= bootstrap_alert 'This subscription is not associated with a subscriber yet.' %>
-  <% end %>
-</p>
+  </p>
+<% else %>
+  <%= bootstrap_alert 'This subscription is not associated with a subscriber yet.' %>
+<% end %>
 
 <% if @subscription.trial_referrer.present? %>
   <p class="text-muted">
