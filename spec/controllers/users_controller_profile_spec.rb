@@ -9,6 +9,14 @@ RSpec.describe UsersController do
     let(:profile_user) { create(:user, username: 'jane') }
     let(:expected_url) { referral_url(referral_token: profile_user.referral_token) }
 
+    it 'names the person in the page title' do
+      profile_user.update!(first_name: 'Jane')
+
+      do_get
+
+      expect(response.parsed_body.title).to start_with('Jane | ')
+    end
+
     context 'when viewing your own profile' do
       before { sign_in(profile_user) }
 
