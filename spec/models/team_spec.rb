@@ -46,4 +46,21 @@ RSpec.describe Team do
       expect(team.logo_for_display).to eq 'https://placehold.co/400x400?text=Logo'
     end
   end
+
+  describe 'website validation' do
+    it 'accepts a full web address' do
+      expect(build(:team, website: 'https://example.com')).to be_valid
+    end
+
+    it 'accepts a blank website' do
+      expect(build(:team, website: '')).to be_valid
+    end
+
+    it 'rejects an address which would be followed as a link within this site' do
+      team = build(:team, website: 'www.example.com')
+      team.validate
+
+      expect(team.errors[:website]).to contain_exactly('must be a valid URL, starting with http:// or https://')
+    end
+  end
 end
