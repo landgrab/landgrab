@@ -123,6 +123,26 @@ RSpec.describe SubscriptionsController do
       expect(response.body).to include('Cancel Subscription')
     end
 
+    context 'with a subscription whose first payment expired' do
+      let(:subscription) { create(:subscription, subscriber: user, stripe_status: :incomplete_expired) }
+
+      it 'does not offer to cancel it' do
+        do_get
+
+        expect(response.body).not_to include('Cancel Subscription')
+      end
+    end
+
+    context 'with an externally paid subscription' do
+      let(:subscription) { create(:subscription, subscriber: user, stripe_id: "#{Subscription::EXTERNALLY_PAID_PREFIX}123") }
+
+      it 'does not offer to cancel it' do
+        do_get
+
+        expect(response.body).not_to include('Cancel Subscription')
+      end
+    end
+
     context 'with a gifted subscription redeemed by the user' do
       let(:subscription) { create(:subscription, subscriber: create(:user), redeemer: user) }
 

@@ -104,6 +104,15 @@ class Subscription < ApplicationRecord
     subscribed? && subscriber == user
   end
 
+  # Whether Stripe holds a live subscription to cancel: not one already ended, or one paid for outside Stripe
+  def cancellable?
+    !stripe_status_canceled? && !stripe_status_incomplete_expired? && !externally_paid?
+  end
+
+  def externally_paid?
+    stripe_id.to_s.start_with?(EXTERNALLY_PAID_PREFIX)
+  end
+
   def stripe_status_readable
     stripe_status.to_s.humanize.downcase.gsub('canceled', 'cancelled')
   end
