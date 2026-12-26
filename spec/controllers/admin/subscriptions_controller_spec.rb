@@ -139,6 +139,18 @@ RSpec.describe Admin::SubscriptionsController do
       expect { do_patch }.to change { tile.reload.latest_subscription_id }.from(nil).to(subscription.id)
     end
 
+    context 'when the subscription keeps the tile it already has' do
+      before do
+        subscription.update!(tile:)
+        subscription_params[:tile_id] = tile.hashid
+        subscription_params[:redeemer_id] = subscriber.hashid
+      end
+
+      it 'saves the other changes' do
+        expect { do_patch }.to change { subscription.reload.redeemer_id }.from(redeemer.id).to(subscriber.id)
+      end
+    end
+
     context 'when setting a tile that is already linked to another subscription' do
       let(:other_subscription) { create(:subscription, tile:) }
 
