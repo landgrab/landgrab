@@ -17,6 +17,7 @@ class Team < ApplicationRecord
   validates :title, presence: true
   validates :slug, presence: true, uniqueness: true
   validates :description, internal_links: true
+  validates :website, url: true, allow_blank: true
 
   stored_image :logo, url_attribute: :logo_url, variants: StoredImage::LOGO_VARIANTS,
                       placeholder: -> { PlaceholderImageService.url(width: 400, height: 400, text: 'Logo') }
