@@ -6,7 +6,7 @@
     </p>
   <% else %>
     <p>
-      None yet. Only subscribers to a related tile can comment.
+      None yet. Only subscribers and team members connected to this post can comment.
       <% unless user_signed_in? %>
         If that's you,
         <%= link_to 'log in', new_user_session_path %>.

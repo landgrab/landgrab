@@ -7,7 +7,7 @@ class CommentsController < ApplicationController
   def create
     # Holding a shared access link is not enough: it only grants reading the post
     unless @post.viewable_by?(current_user)
-      redirect_to post_path(@post), flash: { danger: 'You need to be subscribed to an associated tile to comment on this post.' }
+      redirect_to post_path(@post), flash: { danger: 'Only subscribers and team members connected to this post can comment.' }
       return
     end
 

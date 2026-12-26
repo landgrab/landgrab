@@ -43,13 +43,13 @@ RSpec.describe CommentsController do
       expect { do_post(other_post) }.not_to change(Comment, :count)
 
       expect(response).to redirect_to(post_path(other_post))
-      expect(flash[:danger]).to eq('You need to be subscribed to an associated tile to comment on this post.')
+      expect(flash[:danger]).to eq('Only subscribers and team members connected to this post can comment.')
     end
 
-    it 'does not create a comment on an unpublished post' do
-      draft = create(:post, published_at: nil)
+    it 'does not create a comment on a post with no viewers' do
+      unassociated_post = create(:post)
 
-      expect { do_post(draft) }.not_to change(Comment, :count)
+      expect { do_post(unassociated_post) }.not_to change(Comment, :count)
     end
 
     it 'does not create a comment for a user who only has a shared access link' do
