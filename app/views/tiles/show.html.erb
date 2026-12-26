@@ -29,7 +29,7 @@
   </div>
   <div class="col-md-6">
     <% if current_sub.present? && current_sub.tile != @tile %>
-      <%= render 'tiles/already_subscribed_alert', subscribed_tile: current_sub.tile, plot: @plot %>
+      <%= render 'tiles/already_subscribed_alert', subscribed_tile: current_sub.tile, plot: @tile.plot %>
 
       Your tile - <%= current_sub.tile.w3w %> - is
       <%= content_tag(:b, TileService.distance_between_tile_midpoints_human(current_sub.tile, @tile)) %>

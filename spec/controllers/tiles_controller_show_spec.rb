@@ -79,6 +79,28 @@ RSpec.describe TilesController do
       end
     end
 
+    context 'when the user is subscribed to another tile in the same project' do
+      let(:plot) { create(:plot, project:) }
+      let(:tile) { create(:tile, plot:) }
+
+      it 'says the subscribed tile is in this plot when it is' do
+        create(:subscription, subscriber: user, tile: create(:tile, plot:), project:)
+
+        do_get
+
+        expect(response.body).to include('already subscribed to a tile in this plot')
+      end
+
+      it 'says the subscribed tile is in this project when it is in another plot' do
+        other_plot = create(:plot, project:, polygon: 'POLYGON ((1 1, 1 1.001, 1.001 1.001, 1.001 1, 1 1))')
+        create(:subscription, subscriber: user, tile: create(:tile, plot: other_plot), project:)
+
+        do_get
+
+        expect(response.body).to include('already subscribed to a tile in this project')
+      end
+    end
+
     context 'with a tile subscribed by current user' do
       before do
         subscription.update!(tile:)
