@@ -31,17 +31,15 @@ module PostsHelper
     sanitize(html, tags: EXCERPT_ALLOWED_TAGS, attributes: EXCERPT_ALLOWED_ATTRIBUTES)
   end
 
+  # Turns each ///what3words address of a known tile into a markdown link to that tile
   def linkify_tiles(string)
-    mentioned_tiles = Post.new(body: string).mentioned_tiles
+    tiles_by_w3w = Post.new(body: string).mentioned_tiles.index_by(&:w3w)
 
-    mentioned_tiles.each do |tile|
-      string.gsub!(
-        %r{///(#{tile.w3w})},
-        "[///\\1](#{Rails.application.routes.url_helpers.tile_url(tile)})"
-      )
+    # Each address is matched whole, so one that merely starts with a tile's address is left alone
+    string.gsub(Post::W3W_REGEX) do |address|
+      tile = tiles_by_w3w[Regexp.last_match(1)]
+      tile ? "[#{address}](#{Rails.application.routes.url_helpers.tile_url(tile)})" : address
     end
-
-    string
   end
 
   # The post's own hero image is only shown to viewers, so it is only used when `viewable`.
