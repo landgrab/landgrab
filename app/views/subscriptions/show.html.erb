@@ -86,7 +86,7 @@
   </div>
 <% end %>
 
-<% if @subscription.subscribed_by?(current_user) && !@subscription.stripe_status_canceled? %>
+<% if @subscription.subscribed_by?(current_user) && @subscription.cancellable? %>
   <p>
     <%= button_to 'Cancel Subscription',
                   cancel_subscription_path(@subscription),

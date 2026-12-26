@@ -73,6 +73,19 @@ RSpec.describe SubscriptionsController do
       end
     end
 
+    context 'with a subscription which cannot be cancelled' do
+      before do
+        subscription.update!(stripe_status: :incomplete_expired)
+      end
+
+      it 'redirects back to the subscription without opening the billing portal' do
+        do_delete
+
+        expect(response).to redirect_to(subscription_path(subscription))
+        expect(Stripe::BillingPortal::Session).not_to have_received(:create)
+      end
+    end
+
     context 'with a subscription subscribed by another user' do
       before do
         subscription.update!(subscriber: create(:user))
