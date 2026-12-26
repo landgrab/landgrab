@@ -120,4 +120,29 @@ RSpec.describe PostsHelper do
       end
     end
   end
+
+  describe '#linkify_tiles' do
+    let(:tile) { create(:tile, w3w: 'filled.count.soap') }
+    let(:link) { "[///filled.count.soap](#{Rails.application.routes.url_helpers.tile_url(tile)})" }
+
+    before { tile }
+
+    it 'links each mention of a known tile' do
+      expect(helper.linkify_tiles('At ///filled.count.soap and ///filled.count.soap.')).to eq("At #{link} and #{link}.")
+    end
+
+    it 'leaves unknown addresses alone, including longer ones starting with a known address' do
+      create(:tile, w3w: 'filled.count.soaps')
+
+      expect(helper.linkify_tiles('///filled.count.soapy ///not.a.tile')).to eq('///filled.count.soapy ///not.a.tile')
+    end
+
+    it 'does not change the string it is given' do
+      body = +'At ///filled.count.soap'
+
+      helper.linkify_tiles(body)
+
+      expect(body).to eq('At ///filled.count.soap')
+    end
+  end
 end
