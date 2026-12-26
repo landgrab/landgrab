@@ -40,7 +40,8 @@ class PlotTilesPopulateJob < ApplicationJob
 
     while lng < lngmax
       while lat < latmax
-        t = existing_tile(lng, lat) || fetch_and_persist_new_tile(lat, lng)
+        t = existing_tile(lng, lat)
+        t ? reattach_orphaned_tile(t) : (t = fetch_and_persist_new_tile(lat, lng))
 
         # tile_mid = t.midpoint
         tile_maxlat = [t.southwest.y, t.northeast.y].max
@@ -56,8 +57,9 @@ class PlotTilesPopulateJob < ApplicationJob
     end
   end
 
-  def build_point(lat, lng)
-    RGeo::Cartesian::PointImpl.new(RGeo::Cartesian::Factory.new, lat, lng)
+  # Points are (x, y), so longitude comes first
+  def build_point(lng, lat)
+    RGeo::Cartesian::PointImpl.new(RGeo::Cartesian::Factory.new, lng, lat)
   end
 
   def tiles_to_check
@@ -66,11 +68,16 @@ class PlotTilesPopulateJob < ApplicationJob
     @tiles_to_check ||= Tile.where(plot_id: [nil, @plot.id]).to_a
   end
 
-  def existing_tile(lat, lng)
-    point = build_point(lat, lng)
+  def existing_tile(lng, lat)
+    point = build_point(lng, lat)
     tiles_to_check.detect do |tile|
       tile.bounding_box.contains?(point)
     end
+  end
+
+  # Gives back a tile which has no plot, e.g. one dropped when this plot was last made smaller
+  def reattach_orphaned_tile(tile)
+    tile.update!(plot: @plot) if tile.plot_id.nil? && tile.within_plot?(@plot)
   end
 
   def fetch_and_persist_new_tile(lat, lng)
