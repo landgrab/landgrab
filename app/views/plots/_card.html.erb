@@ -21,8 +21,8 @@
       <% else %>
         <%= available_tile_count %>
         of
-        <%= tile_count %>
-        tiles available
+        <%= pluralize(tile_count, 'tile') %>
+        available
       <% end %>
     </p>
     <%= link_to 'View Plot',

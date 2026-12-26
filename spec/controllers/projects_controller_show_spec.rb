@@ -179,7 +179,7 @@ RSpec.describe ProjectsController do
         do_get
 
         expect(response.parsed_body.css('.card-text').map { |text| text.text.squish })
-          .to eq(['1 of 1 tiles available', 'There are no tiles available'])
+          .to eq(['1 of 1 tile available', 'There are no tiles available'])
       end
 
       it 'links to the tile search' do
