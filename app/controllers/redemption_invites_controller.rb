@@ -17,6 +17,9 @@ class RedemptionInvitesController < ApplicationController
 
     return render_not_found unless user_owns_subscription?
 
+    # The page may be out of date, e.g. the subscription was redeemed in another tab
+    return redirect_to subscription_path(@redemption_invite.subscription), flash: { danger: ALREADY_REDEEMED_MESSAGE } if @redemption_invite.subscription.redeemed?
+
     @redemption_invite.save!
 
     queue_redemption_invite_email if @redemption_invite.recipient_email.present?

@@ -42,6 +42,22 @@ RSpec.describe RedemptionInvitesController do
       expect(RedemptionInvite.last.deliveries.map(&:email)).to eq ['recipient@example.com']
     end
 
+    context 'when the subscription has already been redeemed' do
+      let(:subscription) { create(:subscription, subscriber: user, redeemer: user) }
+
+      it 'does not create an invite or queue an email' do
+        expect { do_post }.not_to have_enqueued_job(EmailDeliveryJob)
+        expect(RedemptionInvite.count).to eq 0
+      end
+
+      it 'says why' do
+        do_post
+
+        expect(response).to redirect_to(subscription_path(subscription))
+        expect(flash[:danger]).to include('already been redeemed')
+      end
+    end
+
     context 'without a recipient email' do
       let(:redemption_invite_params) { super().merge(recipient_email: '') }
 

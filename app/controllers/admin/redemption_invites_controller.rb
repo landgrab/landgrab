@@ -23,6 +23,8 @@ module Admin
 
     def create
       @redemption_invite = RedemptionInvite.new(redemption_invite_params_for_create)
+      return reject_if_redeemed if @redemption_invite.subscription&.redeemed?
+
       if @redemption_invite.save
         queue_redemption_invite_email if @redemption_invite.recipient_email.present?
         redirect_to admin_subscription_path(@redemption_invite.subscription), notice: 'Invite was successfully created.'
