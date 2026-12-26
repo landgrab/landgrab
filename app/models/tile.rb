@@ -107,7 +107,8 @@ class Tile < ApplicationRecord
   end
 
   def within_plot?(plot)
-    plot.polygon.contains?(midpoint)
+    # Built by the polygon's own factory, as not every geometry backend accepts a point from another
+    plot.polygon.contains?(plot.polygon.factory.point(midpoint.x, midpoint.y))
   end
 
   def populate_coords
