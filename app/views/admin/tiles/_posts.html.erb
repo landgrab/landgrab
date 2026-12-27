@@ -8,4 +8,4 @@ Posts about this Tile
 
 <%= render 'admin/posts/table',
            cols: %w[title author],
-           posts: [@tile, @tile.plot, @tile.project].compact.map(&:posts).flatten %>
+           posts: Post.associated_with([@tile, @tile.plot, @tile.project].compact).includes(:author).order(id: :desc) %>
