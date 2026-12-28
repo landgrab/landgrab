@@ -24,5 +24,10 @@ RSpec.describe 'Browse a project and find a tile' do
     click_on 'river.stone.moss'
     expect(page).to have_content('river.stone.moss')
     capture 'tile page'
+
+    # The search term is still in the box on going back, so the results must still be filtered by it
+    page.go_back
+    expect(page).to have_field('filterInput', with: '///river.stone.moss')
+    expect(page).to have_no_link('apple.mango.plum')
   end
 end
