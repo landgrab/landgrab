@@ -16,4 +16,6 @@
 
 <%= paginate @tiles, theme: 'bootstrap-5' %>
 
-<%= render 'static_pages/w3w_map', tiles: @tiles %>
+<% if @tiles.any? %>
+  <%= render 'static_pages/w3w_map', tiles: @tiles %>
+<% end %>

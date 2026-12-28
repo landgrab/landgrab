@@ -30,5 +30,12 @@ RSpec.describe TilesController do
       expect(response.body).to include(tile.w3w)
       expect(response.body).not_to include(other_tile.w3w)
     end
+
+    it 'draws no map for a plot without tiles' do
+      get :index, params: { plot: create(:plot, polygon: 'POLYGON ((1 51.5, 1.001 51.5, 1.001 51.501, 1 51.501, 1 51.5))').hashid }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include('data-tiles=')
+    end
   end
 end

@@ -88,6 +88,15 @@ RSpec.describe TeamsController do
     end
   end
 
+  describe 'GET teams#embed for a team without tiles' do
+    it 'says there are no tiles instead of drawing an empty map' do
+      get :embed, params: { id: team.slug }
+
+      expect(response.body).to include('No tiles yet.')
+      expect(response.body).not_to include('data-tiles=')
+    end
+  end
+
   describe 'GET teams#show image alt text' do
     it 'describes the logo with the team title' do
       get :show, params: { id: team.slug }
