@@ -29,34 +29,38 @@
 <% end %>
 
 <script>
-  document.getElementById('filterInput').addEventListener('input', function() {
-      // Split on dots and slashes too, so a full address (e.g. ///filled.count.soap) matches
-      var searchWords = this.value.toLowerCase().split(/[\s.\/]+/).filter(Boolean);
+  function filterTiles() {
+    // Split on dots and slashes too, so a full address (e.g. ///filled.count.soap) matches
+    var searchWords = document.getElementById('filterInput').value.toLowerCase().split(/[\s.\/]+/).filter(Boolean);
 
-      // Get the list and list items
-      var list = document.getElementById('search_results_container');
-      var items = list.getElementsByClassName('search_result');
-      var matches = 0;
+    // Get the list and list items
+    var list = document.getElementById('search_results_container');
+    var items = list.getElementsByClassName('search_result');
+    var matches = 0;
 
-      // Loop through all list items, hide those that don't match the filter
-      for (var i = 0; i < items.length; i++) {
-          var text = items[i].textContent.toLowerCase();
-          var words = text.split('.');
+    // Loop through all list items, hide those that don't match the filter
+    for (var i = 0; i < items.length; i++) {
+        var text = items[i].textContent.toLowerCase();
+        var words = text.split('.');
 
-          var match = searchWords.every(function(searchWord) {
-              return words.some(function(word) {
-                  return word.includes(searchWord);
-              });
-          });
+        var match = searchWords.every(function(searchWord) {
+            return words.some(function(word) {
+                return word.includes(searchWord);
+            });
+        });
 
-          if (match) {
-              matches++;
-              items[i].style.display = 'inline-flex';
-          } else {
-              items[i].style.display = 'none';
-          }
-      }
+        if (match) {
+            matches++;
+            items[i].style.display = 'inline-flex';
+        } else {
+            items[i].style.display = 'none';
+        }
+    }
 
-      document.getElementById('search_no_matches').classList.toggle('d-none', matches > 0);
-  });
+    document.getElementById('search_no_matches').classList.toggle('d-none', matches > 0);
+  }
+
+  document.getElementById('filterInput').addEventListener('input', filterTiles);
+  // Going back to the page can restore the search term without firing an input event
+  window.addEventListener('pageshow', filterTiles);
 </script>
