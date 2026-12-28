@@ -41,4 +41,17 @@ RSpec.describe Admin::CommentsController do
       expect(response).to have_http_status(:not_found)
     end
   end
+
+  describe 'GET index without any comments' do
+    render_views
+
+    it 'says so without drawing an empty table' do
+      Comment.delete_all
+
+      get :index
+
+      expect(response.body).to include('No comments found')
+      expect(response.body).to have_no_css('table')
+    end
+  end
 end

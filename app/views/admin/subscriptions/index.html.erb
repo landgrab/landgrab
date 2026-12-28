@@ -15,7 +15,7 @@
   <%= link_to 'download csv', admin_subscriptions_path(format: :csv, params: request.query_parameters) %>
 </p>
 
-<%= render 'table', subscriptions: @subscriptions %>
+<%= render 'table', subscriptions: @subscriptions if @subscriptions.any? %>
 
 <%= paginate @subscriptions, theme: 'bootstrap-5' %>
 
