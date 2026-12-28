@@ -17,6 +17,27 @@ RSpec.describe Admin::ProjectsController do
     end
   end
 
+  describe 'GET show subscribed users' do
+    def users_link
+      response.parsed_body.xpath("//a[normalize-space()='list of users']").first
+    end
+
+    it 'links to the users subscribed to any of the plots' do
+      plot = create(:plot, project:)
+
+      get :show, params: { id: project.hashid }
+
+      expect(users_link['href']).to eq admin_users_path(redeemed_subscription_to_plot: [plot.hashid])
+    end
+
+    it 'offers no link for a project without plots, which would list every user' do
+      get :show, params: { id: project.hashid }
+
+      expect(users_link).to be_nil
+      expect(response.body).to include('None; this project has no plots yet.')
+    end
+  end
+
   describe 'GET show image alt text' do
     it 'describes the hero image and logo previews with the project title' do
       get :show, params: { id: project.hashid }
