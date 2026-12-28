@@ -8,6 +8,37 @@ RSpec.describe Admin::ProjectsController do
     Project.destroy_all
   end
 
+  describe 'GET index' do
+    def description_cell
+      response.parsed_body.css('tbody td')[1].text.strip
+    end
+
+    it 'shows a short description in full, without an ellipsis' do
+      create(:project, description: 'Planting new hedgerows.')
+
+      get :index
+
+      expect(description_cell).to eq 'Planting new hedgerows.'
+    end
+
+    it 'truncates a long description' do
+      create(:project, description: 'hedge ' * 40)
+
+      get :index
+
+      expect(description_cell).to end_with('...')
+      expect(description_cell.length).to eq 80
+    end
+
+    it 'leaves the cell empty when there is no description' do
+      create(:project, description: nil)
+
+      get :index
+
+      expect(description_cell).to be_empty
+    end
+  end
+
   describe 'GET index with none' do
     it_behaves_like 'an admin index with a single empty state', 'No projects found'
 
