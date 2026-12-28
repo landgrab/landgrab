@@ -28,10 +28,10 @@ jobs:
     services:
       postgres:
         image: postgis/postgis
-        # Authenticate to avoid Docker Hub anonymous pull rate limits (429 Too Many Requests)
-        credentials:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+        # Authenticate, where the secrets are readable, to avoid Docker Hub anonymous pull rate limits
+        # (429 Too Many Requests). Dependabot runs can't read them, and GitHub rejects empty credentials,
+        # so those runs pass an empty mapping and pull anonymously.
+        credentials: ${{ fromJSON(secrets.DOCKERHUB_TOKEN && format('{{"username":{0},"password":{1}}}', toJSON(secrets.DOCKERHUB_USERNAME), toJSON(secrets.DOCKERHUB_TOKEN)) || '{}') }}
         ports:
           - 5432:5432
         env:
