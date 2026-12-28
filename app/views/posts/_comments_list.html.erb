@@ -1,4 +1,4 @@
-<% visible_comments = post.comments.where(public: true).or(post.comments.where(author: current_user)).includes(:author).to_a %>
+<% visible_comments = post.comments.where(public: true).or(post.comments.where(author: current_user)).includes(:author).order(:created_at, :id).to_a %>
 <% if visible_comments.empty? %>
   <% if can_comment %>
     <p>

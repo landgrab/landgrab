@@ -1,6 +1,27 @@
 # frozen_string_literal: true
 
 RSpec.describe PostsController do
+  describe 'GET posts#show comments' do
+    let(:user) { create(:user) }
+    let(:post) { create(:post, published_at: 1.day.ago) }
+
+    before do
+      tile = create(:tile)
+      create(:subscription, tile:, subscriber: user)
+      create(:post_association, post:, postable: tile)
+      sign_in(user)
+    end
+
+    it 'lists them oldest first, whatever order they were saved in' do
+      create(:user).then { |author| post.comments.create!(author:, text: 'Newer remark', public: true, created_at: 1.hour.ago) }
+      post.comments.create!(author: user, text: 'Older remark', public: true, created_at: 2.hours.ago)
+
+      get :show, params: { id: post.hashid }
+
+      expect(response.body).to match(/Older remark.*Newer remark/m)
+    end
+  end
+
   render_views
 
   describe 'GET posts#show' do
