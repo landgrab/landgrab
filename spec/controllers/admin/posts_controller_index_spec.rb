@@ -9,6 +9,14 @@ RSpec.describe Admin::PostsController do
     it_behaves_like 'an admin index with a single empty state', 'No posts found'
   end
 
+  describe 'GET index filters' do
+    it 'labels the author filter for screen readers' do
+      get :index
+
+      expect(response.parsed_body.at_css('label[for=author]').text).to eq 'Author'
+    end
+  end
+
   describe 'GET index filtered by plot or project' do
     let(:plot) { create(:plot) }
     let(:project) { create(:project) }
