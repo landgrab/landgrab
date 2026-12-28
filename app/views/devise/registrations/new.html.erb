@@ -1,5 +1,5 @@
 <% journey = sign_up_journey %>
-<% project = journey.project || Project.random %>
+<% project = journey.project || Project.publicly_listed.random %>
 
 <h1><%= title sign_up_heading(journey) %></h1>
 

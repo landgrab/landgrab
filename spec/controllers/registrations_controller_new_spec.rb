@@ -145,4 +145,22 @@ RSpec.describe RegistrationsController do
       end
     end
   end
+
+  describe 'GET registrations#new when some projects are not public' do
+    it 'does not promote a private project to a visitor who was not invited to it' do
+      create(:project, title: 'Unlisted Pilot', public: false, subscriber_benefits: 'Benefits of the unlisted pilot')
+
+      get :new
+
+      expect(response.body).not_to include('Unlisted Pilot', 'Benefits of the unlisted pilot')
+    end
+
+    it 'promotes a public project' do
+      create(:project, public: true, subscriber_benefits: 'Benefits of the public one')
+
+      get :new
+
+      expect(response.body).to include('Benefits of the public one')
+    end
+  end
 end
