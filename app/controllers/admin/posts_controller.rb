@@ -13,7 +13,7 @@ module Admin
 
       respond_to do |format|
         format.html do
-          @posts = @posts.order(id: :desc).page(params[:page])
+          @posts = @posts.includes(:author).order(id: :desc).page(params[:page])
           render :index
         end
         format.csv { render_csv('posts') }

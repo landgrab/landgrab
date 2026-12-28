@@ -17,6 +17,34 @@ RSpec.describe Admin::TilesController do
     end
   end
 
+  describe 'GET show posts' do
+    let(:tile) { create(:tile, plot: create(:plot)) }
+
+    def listed_titles
+      response.parsed_body.css('tbody td:first-child a').map(&:text)
+    end
+
+    it 'lists a post about both the tile and its plot once' do
+      post = create(:post, title: 'Hedges are in')
+      create(:post_association, post:, postable: tile)
+      create(:post_association, post:, postable: tile.plot)
+
+      get :show, params: { id: tile.hashid }
+
+      expect(listed_titles).to eq ['Hedges are in']
+    end
+
+    it 'lists posts about the tile, its plot and its project newest first' do
+      create(:post_association, post: create(:post, title: 'Oldest'), postable: tile)
+      create(:post_association, post: create(:post, title: 'Middle'), postable: tile.project)
+      create(:post_association, post: create(:post, title: 'Newest'), postable: tile.plot)
+
+      get :show, params: { id: tile.hashid }
+
+      expect(listed_titles).to eq %w[Newest Middle Oldest]
+    end
+  end
+
   describe 'GET index w3w filter' do
     let!(:matching) { create(:tile, w3w: 'abc.def.ghi') }
 

@@ -3,7 +3,7 @@
 module Admin
   class PostViewsController < BaseController
     def index
-      @post_views = apply_scopes(PostView).all
+      @post_views = PostView.all
       @post_views = @post_views.where(user_id: User.decode_id(params[:user])) if params[:user].present?
       @post_views = @post_views.where(post_id: Post.decode_id(params[:post])) if params[:post].present?
 

@@ -2,7 +2,7 @@
   <tbody>
     <tr>
       <th>Text</th>
-      <td><%= comment.text %></td>
+      <td><%= simple_format(h(comment.text), {}, sanitize: false) %></td>
     </tr>
 
     <tr>
