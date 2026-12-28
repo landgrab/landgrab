@@ -6,7 +6,7 @@
 <div class="row justify-content-center">
   <div class="col-md-8">
     <div class="row">
-      <div class="col-xs-12 col-sm-4">
+      <div class="col-12 col-sm-4">
         <% if @team.website %>
           <%= link_to @team.website do %>
             <%= image_tag @team.logo_for_display(:thumb), class: 'img-fluid rounded', alt: "#{@team.title} logo" %>
@@ -15,7 +15,7 @@
           <%= image_tag @team.logo_for_display(:thumb), class: 'img-fluid rounded', alt: "#{@team.title} logo" %>
         <% end %>
       </div>
-      <div class="col-xs-12 col-sm-8">
+      <div class="col-12 col-sm-8">
         <% if user_signed_in? %>
           <% if current_user&.team == @team %>
             <%= bootstrap_alert('You are a member of this team.', 'success') %>
@@ -24,11 +24,11 @@
           <% end %>
         <% end %>
       </div>
-      <div class="col-xs-12 mt-3">
+      <div class="col-12 mt-3">
         <%= markdown(@team.description) %>
       </div>
 
-      <div class="col-xs-12">
+      <div class="col-12">
         <h2><%= "#{@team.title}'s tiles" %></h2>
         <%= render 'teams/tiles_summary', team_map: @team_map %>
       </div>
