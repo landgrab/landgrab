@@ -79,10 +79,11 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
     Subscription.where(subscriber_id: id).or(Subscription.where(redeemer_id: id))
   end
 
-  # Alphabetical by project title
+  # Alphabetical by project title, newest subscription first within each
   def subscriptions_by_project
     associated_subscriptions
       .includes(:redeemer, :project, tile: :plot)
+      .order(id: :desc)
       .group_by(&:project)
       .sort_by { |project, _| project.title.downcase }
       .to_h
