@@ -1,3 +1,7 @@
 <html>
-<%= render 'teams/map', team_map: @team_map, hide_legend: !embed_legend?, legend_style: :banner, map_height: '100%' %>
+<% if @team_map.empty? %>
+  <p>No tiles yet.</p>
+<% else %>
+  <%= render 'teams/map', team_map: @team_map, hide_legend: !embed_legend?, legend_style: :banner, map_height: '100%' %>
+<% end %>
 </html>
