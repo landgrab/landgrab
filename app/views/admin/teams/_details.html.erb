@@ -19,7 +19,13 @@
 
     <tr>
       <th>Website</th>
-      <td><%= team.website %></td>
+      <td>
+        <% if team.website.present? %>
+          <%= link_to team.website, team.website %>
+        <% else %>
+          -
+        <% end %>
+      </td>
     </tr>
 
     <tr>
