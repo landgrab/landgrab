@@ -17,6 +17,9 @@
 <% end %>
 
 <% if selected_project %>
-  <p>Subscribe now and choose a tile later.</p>
-  <%= render 'checkout/checkout_options_form', prices: selected_project.prices.to_a %>
+  <% prices = selected_project.prices.to_a %>
+  <% if prices.any? %>
+    <p>Subscribe now and choose a tile later.</p>
+  <% end %>
+  <%= render 'checkout/checkout_options_form', prices: %>
 <% end %>
