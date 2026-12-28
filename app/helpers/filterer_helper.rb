@@ -50,7 +50,7 @@ module FiltererHelper
 
   def render_filter_submit(col: 2)
     tag.div(class: "col-sm-#{col} d-grid") do
-      button_tag 'Filter', class: 'btn btn-primary btn-block'
+      button_tag 'Filter', class: 'btn btn-primary'
     end
   end
 end

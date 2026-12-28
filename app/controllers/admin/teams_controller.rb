@@ -5,7 +5,7 @@ module Admin
     before_action :set_team, only: %i[show edit update]
 
     def index
-      @teams = apply_scopes(Team).all
+      @teams = Team.all
 
       respond_to do |format|
         format.html do
