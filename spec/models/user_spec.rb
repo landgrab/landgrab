@@ -27,6 +27,19 @@ RSpec.describe User do
     end
   end
 
+  describe '#subscriptions_by_project' do
+    let(:user) { create(:user) }
+    let(:project) { create(:project) }
+
+    it 'lists the newest subscription first within a project' do
+      older = create(:subscription, project:, subscriber: user)
+      newer = create(:subscription, project:, subscriber: user)
+      older.update!(updated_at: 1.minute.from_now) # an updated row moves to the end of an unordered query
+
+      expect(user.subscriptions_by_project).to eq(project => [newer, older])
+    end
+  end
+
   describe '#display_name' do
     it 'uses the first name when present' do
       expect(build(:user, first_name: 'Freya').display_name).to eq('Freya')
