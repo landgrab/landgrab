@@ -12,7 +12,10 @@ module Admin
           @tiles = @tiles.reorder(id: :desc).includes(latest_subscription: :subscriber).page(params[:page])
           render :index
         end
-        format.csv { render_csv('tiles') }
+        format.csv do
+          @tiles = @tiles.includes(latest_subscription: :subscriber)
+          render_csv('tiles')
+        end
       end
     end
 
