@@ -47,6 +47,17 @@ RSpec.describe SubscriptionsController do
       end
     end
 
+    context 'with a public project without prices' do
+      before { project.update!(public: true) }
+
+      it 'does not invite people to subscribe now' do
+        do_get
+
+        expect(response.body).to include('There is no subscription pricing defined')
+        expect(response.body).not_to include('Subscribe now')
+      end
+    end
+
     context 'with several public projects' do
       let(:other_project) { create(:project, title: 'Other Project', public: true) }
 
