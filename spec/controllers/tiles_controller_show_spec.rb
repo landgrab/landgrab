@@ -125,6 +125,18 @@ RSpec.describe TilesController do
       end
     end
 
+    context 'with a tile gifted to the current user' do
+      let(:gift) { create(:subscription, subscriber: create(:user), redeemer: user, tile:) }
+
+      before { gift }
+
+      it 'links to the subscription' do
+        do_get
+
+        expect(response.parsed_body.at_css("a[href='#{subscription_path(gift)}']")&.text).to eq('View Subscription')
+      end
+    end
+
     context 'with a tile subscribed by another user' do
       before do
         subscription.update!(subscriber: create(:user), tile:)
@@ -146,6 +158,12 @@ RSpec.describe TilesController do
         do_get
 
         expect(response.body).to include('Someone has already subscribed to this tile.')
+      end
+
+      it 'does not link to the subscription' do
+        do_get
+
+        expect(response.body).not_to include(subscription_path(subscription))
       end
     end
 
