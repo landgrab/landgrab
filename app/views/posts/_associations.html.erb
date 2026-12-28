@@ -1,21 +1,20 @@
-<% project_assocs = post.post_associations.where(postable_type: 'Project') %>
-<% plot_assocs = post.post_associations.where(postable_type: 'Plot') %>
-<% tile_assocs = post.post_associations.where(postable_type: 'Tile') %>
+<% projects = post.associated_projects.to_a %>
+<% plots = post.associated_plots.to_a %>
 
 <%# Associated tiles are shown on the map above, so only list projects and plots here. %>
-<% if [project_assocs, plot_assocs, tile_assocs].all?(&:empty?) %>
+<% if projects.empty? && plots.empty? && post.associated_tiles.empty? %>
   <h2 class="mt-3">
     Associated Places
   </h2>
   <p>This post isn't associated with any places yet.</p>
-<% elsif project_assocs.any? || plot_assocs.any? %>
+<% elsif projects.any? || plots.any? %>
   <h2 class="mt-3">
     Associated Places
   </h2>
-  <% project_assocs.each do |pa| %>
-    <%= render 'projects/card', project: pa.postable %>
+  <% projects.each do |project| %>
+    <%= render 'projects/card', project: %>
   <% end %>
-  <% plot_assocs.each do |pa| %>
-    <%= render 'plots/card', plot: pa.postable %>
+  <% plots.each do |plot| %>
+    <%= render 'plots/card', plot: %>
   <% end %>
 <% end %>

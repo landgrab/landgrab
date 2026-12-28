@@ -56,6 +56,21 @@ RSpec.describe PostsController do
       end
     end
 
+    context 'with an associated plot and its project' do
+      let(:plot) { create(:plot, title: 'Meadow Edge', project: create(:project, title: 'Hedgerow Revival')) }
+
+      before do
+        create(:post_association, post:, postable: plot)
+        create(:post_association, post:, postable: plot.project)
+      end
+
+      it 'lists both under associated places' do
+        do_get
+
+        expect(response.body).to include('Associated Places', 'Meadow Edge', 'Hedgerow Revival')
+      end
+    end
+
     context 'with an associated tile but no subscription' do
       before do
         create(:post_association, post:, postable: tile)
