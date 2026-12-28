@@ -45,9 +45,16 @@ module SubscriptionsHelper
         "#{msg} (but not yet redeemed)"
       end
     elsif subscription.redeemed_by?(current_user)
-      "Sponsored on your behalf by #{subscription.subscriber.first_name}"
+      sponsored_on_your_behalf_text(subscription)
     else
       raise "Unhandled subscriber/redeemer state for Subscription##{subscription.id}"
     end
+  end
+
+  private
+
+  # An admin can remove the subscriber, leaving only the redeemer, so there may be nobody to name
+  def sponsored_on_your_behalf_text(subscription)
+    ['Sponsored on your behalf', subscription.subscriber&.first_name].compact.join(' by ')
   end
 end
