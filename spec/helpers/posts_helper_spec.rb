@@ -72,7 +72,7 @@ RSpec.describe PostsHelper do
 
     def project_with_hero(title: 'Test Project')
       create(:project, title:).tap do |project|
-        project.hero_image.attach(io: Rails.root.join('spec/fixtures/files/images/pixel.png').open, filename: 'project_hero.png', content_type: 'image/png')
+        project.hero_image.attach(io: file_fixture('images/pixel.png').open, filename: 'project_hero.png', content_type: 'image/png')
       end
     end
 
@@ -107,7 +107,7 @@ RSpec.describe PostsHelper do
 
     context 'when the post has a hero image', if: LandgrabService.attachments_enabled? do
       before do
-        post_record.hero_image.attach(io: Rails.root.join('spec/fixtures/files/images/pixel.png').open, filename: 'pixel.png', content_type: 'image/png')
+        post_record.hero_image.attach(io: file_fixture('images/pixel.png').open, filename: 'pixel.png', content_type: 'image/png')
         create(:post_association, post: post_record, postable: project_with_hero)
       end
 
