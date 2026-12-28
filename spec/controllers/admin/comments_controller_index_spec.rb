@@ -20,6 +20,14 @@ RSpec.describe Admin::CommentsController do
       expect(response.body).to include(match.text, other_post.text, other_author.text)
     end
 
+    it 'keeps line breaks and escapes markup in comment text' do
+      Comment.create!(author:, post: post_record, text: "First line\n<b>Second</b> line")
+
+      get :index
+
+      expect(response.body).to include("First line\n<br />&lt;b&gt;Second&lt;/b&gt; line")
+    end
+
     it 'filters by post and author together' do
       get :index, params: { post: post_record.hashid, author: author.hashid }
 
