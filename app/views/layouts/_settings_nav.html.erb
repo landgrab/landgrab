@@ -12,7 +12,8 @@
     <li class="nav-item">
       <%= link_to page_title,
                   page_path,
-                  class: "nav-link #{'active' if page_slug == current_page}" %>
+                  class: "nav-link #{'active' if page_slug == current_page}",
+                  aria: { current: ('page' if page_slug == current_page) } %>
     </li>
   <% end %>
 </ul>
