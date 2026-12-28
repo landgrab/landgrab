@@ -6,10 +6,10 @@
 <%= render 'layouts/leaflet_helpers' %>
 
 <div class="row">
-  <div class="col-xs-12 col-lg-10 mb-3">
+  <div class="col-12 col-lg-10 mb-3">
     <div id="map" style="width: 100%; height: 500px" class="mb-3"></div>
   </div>
-  <div class="col-xs-12 col-lg-2">
+  <div class="col-12 col-lg-2">
     <%= form_with url: bulk_association_update_admin_post_path do |form| %>
       <%= hidden_field_tag :plot, params[:plot] %>
       <%= form.submit 'Save Associations', class: 'btn btn-primary' %>

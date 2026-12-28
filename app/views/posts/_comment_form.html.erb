@@ -2,7 +2,7 @@
   <%= render 'layouts/form_errors', errors: comment.errors %>
 
   <div class="row mb-3 g-3 align-items-center">
-    <div class="col-xs-12">
+    <div class="col-12">
       <%= form.label :text, 'Your comment', class: 'form-label visually-hidden' %>
       <%= form.text_area :text, required: true, class: 'form-control', rows: 2 %>
     </div>
