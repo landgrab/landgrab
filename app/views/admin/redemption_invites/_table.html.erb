@@ -7,7 +7,7 @@
       <th>Recipient Name</th>
       <th>Recipient Email</th>
       <th>Redeem Link</th>
-      <th></th>
+      <th><span class="visually-hidden">Actions</span></th>
     </tr>
   </thead>
 
@@ -26,7 +26,7 @@
           <% if ri.subscription.redeemed? %>
             <%= link_to ri.subscription.redeemer.display_name, admin_user_path(ri.subscription.redeemer) %>
           <% else %>
-            Not Redemeed Yet
+            Not Redeemed Yet
           <% end %>
         </td>
         <td><%= ri.recipient_name || 'No Name' %></td>
