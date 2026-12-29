@@ -1,6 +1,21 @@
 # frozen_string_literal: true
 
 RSpec.describe TilesController do
+  describe 'GET show with many updates about the tile' do
+    render_views
+
+    it 'lists every one of them' do
+      tile = create(:tile, plot: create(:plot))
+      posts = create_list(:post, 12, published_at: 1.day.ago)
+      posts.each { |post| create(:post_association, post:, postable: tile) }
+
+      get(:show, params: { id: tile.hashid })
+
+      column = response.parsed_body.xpath("//h2[text()='Specific Tile Updates']/..")
+      expect(column.css('a.list-group-item').size).to eq(12)
+    end
+  end
+
   render_views
 
   describe 'GET tiles#show' do
