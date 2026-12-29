@@ -72,7 +72,10 @@ module Admin
         next if hashid.blank?
 
         record = klass.find_by_hashid(hashid)
-        next attributes[key] = record.id if record
+        if record
+          attributes[key] = record.id
+          next
+        end
 
         attributes.delete(key)
         "#{klass.model_name.human} not found: #{hashid}"
