@@ -24,7 +24,8 @@ class StaticPagesController < ApplicationController
   def my_tile
     log_event_mixpanel('My Tile Shortcut', { authed: true })
 
-    subs = current_user.subscriptions_subscribed
+    # Includes subscriptions redeemed by the user, so people given a tile as a gift find it too
+    subs = current_user.associated_subscriptions
     return redirect_to root_path, alert: "You don't have a subscription yet" unless subs.exists?
 
     usable = subs.usable.includes(:tile).to_a
