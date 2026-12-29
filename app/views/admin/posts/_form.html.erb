@@ -53,7 +53,7 @@
         <%= form.label :hero_image, class: 'col-form-label' %>
       </div>
       <div class="col-sm-5">
-        <%= form.file_field :hero_image, class: 'form-control', aria: { describedby: 'heroImageHelp' } %>
+        <%= form.file_field :hero_image, accept: ImageAttachmentValidator::CONTENT_TYPES.join(','), class: 'form-control', aria: { describedby: 'heroImageHelp' } %>
       </div>
       <div class="col-sm-5">
         <span id="heroImageHelp" class="form-text">
