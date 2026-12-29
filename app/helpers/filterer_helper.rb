@@ -52,9 +52,9 @@ module FiltererHelper
   def render_filter_submit(col: 2)
     tag.div(class: "col-sm-#{col} d-flex gap-2") do
       safe_join([
-        button_tag('Filter', class: 'btn btn-primary flex-grow-1'),
-        (link_to('Clear', request.path, class: 'btn btn-outline-secondary') if filtered?)
-      ])
+                  button_tag('Filter', class: 'btn btn-primary flex-grow-1'),
+                  (link_to('Clear', request.path, class: 'btn btn-outline-secondary') if filtered?)
+                ])
     end
   end
 end
