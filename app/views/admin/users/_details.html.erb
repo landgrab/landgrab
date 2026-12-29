@@ -52,7 +52,7 @@
 
 <p>
   <strong>Registered:</strong>
-  <%= user.created_at.strftime('%e %b %Y %H:%M:%S') %>
+  <%= user.created_at.to_fs(:admin_timestamp) %>
 </p>
 
 <p>

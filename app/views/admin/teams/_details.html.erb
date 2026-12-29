@@ -36,7 +36,7 @@
     <tr>
       <th>Created</th>
       <td>
-        <%= team.created_at.strftime('%e %b %Y %H:%M:%S') %>
+        <%= team.created_at.to_fs(:admin_timestamp) %>
       </td>
     </tr>
 
