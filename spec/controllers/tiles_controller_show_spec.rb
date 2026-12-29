@@ -6,8 +6,7 @@ RSpec.describe TilesController do
 
     it 'lists every one of them' do
       tile = create(:tile, plot: create(:plot))
-      posts = create_list(:post, 12, published_at: 1.day.ago)
-      posts.each { |post| create(:post_association, post:, postable: tile) }
+      12.times { create(:post_association, post: create(:post, published_at: 1.day.ago), postable: tile) }
 
       get(:show, params: { id: tile.hashid })
 
