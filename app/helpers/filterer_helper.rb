@@ -48,6 +48,12 @@ module FiltererHelper
     option_groups_from_collection_for_select(Project.includes(:plots).order(:title), :plots, :title, :hashid, :title, selected)
   end
 
+  # <option>s for choosing a user, ordered by name, with emails to tell apart people who share one
+  def user_filter_options(users, selected = nil)
+    options = users.order(:last_name, :first_name).map { |user| ["#{user.full_name} (#{user.email})", user.hashid] }
+    options_for_select(options, selected)
+  end
+
   def render_filter_submit(col: 2)
     tag.div(class: "col-sm-#{col} d-grid") do
       button_tag 'Filter', class: 'btn btn-primary'

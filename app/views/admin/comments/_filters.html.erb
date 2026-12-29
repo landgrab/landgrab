@@ -8,7 +8,7 @@
   <div class="col-sm-2">
     <%= label_tag :author, 'Author', class: 'visually-hidden' %>
     <% all_comment_authors = User.joins(:comments_authored).distinct %>
-    <%= select_tag :author, options_from_collection_for_select(all_comment_authors.order(:last_name, :first_name), :hashid, :full_name, params[:author]),
+    <%= select_tag :author, user_filter_options(all_comment_authors, params[:author]),
                                          { include_blank: '[ Author ]', class: 'form-select' } %>
   </div>
 

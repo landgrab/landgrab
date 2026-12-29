@@ -2,7 +2,7 @@
   <div class="col-sm-5">
     <%= label_tag :user, 'User', class: 'visually-hidden' %>
     <% all_post_users = User.joins(:post_views).distinct %>
-    <%= select_tag :user, options_from_collection_for_select(all_post_users.order(:last_name, :first_name), :hashid, :full_name, params[:user]),
+    <%= select_tag :user, user_filter_options(all_post_users, params[:user]),
                                          { include_blank: '[ User ]', class: 'form-select' } %>
   </div>
 
