@@ -37,8 +37,11 @@ module Admin
     end
 
     def update
-      @subscription.assign_attributes(subscription_params)
+      attributes = subscription_params
+      unknown_ids = extract_unknown_ids(attributes)
+      @subscription.assign_attributes(attributes)
 
+      unknown_ids.each { |message| @subscription.errors.add(:base, message) }
       validate_new_tile_availability
 
       # Do not use `valid?` as that would clear any error added above
@@ -58,11 +61,22 @@ module Admin
     end
 
     def subscription_params
-      permitted = params.expect(subscription: HASHID_PARAM_MODELS.keys).to_h
-      HASHID_PARAM_MODELS.each do |key, klass|
-        permitted[key] = klass.decode_id(permitted[key]) if permitted[key].present?
+      params.expect(subscription: HASHID_PARAM_MODELS.keys).to_h
+    end
+
+    # Swaps each given hashid for its record's id. One matching no record is removed (leaving the current value
+    # alone, where it would otherwise be silently unlinked) and returned as an error message. Blank still unlinks.
+    def extract_unknown_ids(attributes)
+      HASHID_PARAM_MODELS.filter_map do |key, klass|
+        hashid = attributes[key].to_s.strip
+        next if hashid.blank?
+
+        record = klass.find_by_hashid(hashid)
+        next attributes[key] = record.id if record
+
+        attributes.delete(key)
+        "#{klass.model_name.human} not found: #{hashid}"
       end
-      permitted
     end
 
     def reset_previous_tile_latest_subscription

@@ -139,6 +139,23 @@ RSpec.describe Admin::SubscriptionsController do
       expect { do_patch }.to change { tile.reload.latest_subscription_id }.from(nil).to(subscription.id)
     end
 
+    context 'when an ID matches no record' do
+      before do
+        subscription_params[:subscriber_id] = 'UNKNOWN1'
+        subscription_params[:redeemer_id] = subscriber.hashid
+      end
+
+      it 'keeps the current values' do
+        expect { do_patch }.not_to(change { subscription.reload.attributes.slice('subscriber_id', 'redeemer_id') })
+      end
+
+      it 'shows the form again' do
+        do_patch
+
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
+
     context 'when the subscription keeps the tile it already has' do
       before do
         subscription.update!(tile:)
