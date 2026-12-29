@@ -48,4 +48,27 @@ RSpec.describe Admin::ProjectsController do
       expect(response.body).not_to include('<table')
     end
   end
+
+  describe 'GET index plot counts' do
+    def queries_for_index
+      get :index # the first request also loads the signed-in admin
+      count = 0
+      counter = ->(*, payload) { count += 1 unless payload[:cached] || payload[:name] == 'SCHEMA' }
+      ActiveSupport::Notifications.subscribed(counter, 'sql.active_record') { get :index }
+      count
+    end
+
+    def plot_counts
+      response.parsed_body.css('tbody tr').map { |row| row.css('td')[5].text.strip }
+    end
+
+    it 'counts each project\'s plots without a query per project' do
+      create(:plot, project: create(:project))
+      queries_for_one = queries_for_index
+      create(:project)
+
+      expect(queries_for_index).to eq queries_for_one
+      expect(plot_counts).to eq %w[0 1]
+    end
+  end
 end

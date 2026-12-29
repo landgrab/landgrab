@@ -9,7 +9,7 @@ module Admin
 
       respond_to do |format|
         format.html do
-          @projects = @projects.with_attached_logo.order(id: :desc).page(params[:page])
+          @projects = @projects.with_attached_logo.includes(:plots).order(id: :desc).page(params[:page])
           render :index
         end
         format.csv { render_csv('projects') }
