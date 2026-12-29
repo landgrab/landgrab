@@ -25,8 +25,6 @@ class CheckoutController < ApplicationController
   SUBSCRIPTION_PENDING_MESSAGE = "Thanks! We're still setting up your subscription, which can take a minute. " \
                                  'Please refresh this page shortly and it will appear here.'
 
-  UNKNOWN_CHECKOUT_MESSAGE = "We couldn't find that checkout. Any completed subscription is listed below."
-
   # See docs/CHECKOUT.md
   def checkout
     unless user_signed_in?
@@ -53,7 +51,7 @@ class CheckoutController < ApplicationController
 
     session = retrieve_authorised_checkout_session
 
-    return redirect_to subscriptions_path, flash: { danger: UNKNOWN_CHECKOUT_MESSAGE } if session.nil?
+    return redirect_to subscriptions_path, flash: { danger: "We couldn't find that checkout. Any completed subscription is listed below." } if session.nil?
     return redirect_to subscriptions_path, flash: { danger: 'Subscription not completed.' } unless session.status == 'complete'
 
     # Stripe can take a moment to link the subscription to a completed session; the webhook creates it regardless
