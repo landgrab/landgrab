@@ -71,6 +71,16 @@ RSpec.describe StaticPagesController do
       end
     end
 
+    context 'with a tile redeemed by the current user as a gift' do
+      before { create(:subscription, subscriber: create(:user), redeemer: user, tile:) }
+
+      it 'redirects to the tile' do
+        do_get
+
+        expect(response).to redirect_to(tile_path(tile))
+      end
+    end
+
     context 'with a tile subscribed by current user' do
       before do
         subscription.update!(tile:)
