@@ -49,6 +49,8 @@ class CheckoutController < ApplicationController
   def success
     log_event_mixpanel('Checkout: Success')
 
+    return redirect_to_unknown_checkout if params[:session_id].blank?
+
     session = retrieve_authorised_checkout_session
 
     return redirect_to subscriptions_path, flash: { danger: 'Subscription not completed.' } unless session.status == 'complete'
@@ -60,9 +62,18 @@ class CheckoutController < ApplicationController
     @subscription = StripeSubscriptionCreateOrRefreshJob.perform_now(subscription_id)
 
     redirect_to after_subscription_success_location, flash: { success: 'Subscription created successfully!' }
+  rescue Stripe::InvalidRequestError => e
+    # Only a session Stripe doesn't know about is expected, e.g. from a mistyped or truncated link
+    raise e unless e.code == 'resource_missing' && e.param == 'session'
+
+    redirect_to_unknown_checkout
   end
 
   private
+
+  def redirect_to_unknown_checkout
+    redirect_to subscriptions_path, flash: { danger: "We couldn't find that checkout. Any completed subscription is listed below." }
+  end
 
   def build_success_url
     # Manually build URL because encoding '{' and '}' breaks Stripe's template variable substitution

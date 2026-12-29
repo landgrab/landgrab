@@ -47,6 +47,28 @@ RSpec.describe CheckoutController do
       expect(StripeSubscriptionCreateOrRefreshJob).to have_received(:perform_now).with(subscription_stripe_id)
     end
 
+    context 'without a session ID' do
+      it 'redirects to subscriptions' do
+        get :success
+
+        expect(response).to redirect_to(subscriptions_path)
+        expect(flash[:danger]).to start_with("We couldn't find that checkout.")
+      end
+    end
+
+    context 'with a session Stripe does not know' do
+      before do
+        error = Stripe::InvalidRequestError.new('No such checkout.session', 'session', code: 'resource_missing')
+        allow(Stripe::Checkout::Session).to receive(:retrieve).and_raise(error)
+      end
+
+      it 'redirects to subscriptions' do
+        do_get
+
+        expect(response).to redirect_to(subscriptions_path)
+      end
+    end
+
     context 'when user is logged out' do
       before do
         sign_out(user)
