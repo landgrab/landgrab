@@ -25,7 +25,11 @@ steps = case journey
   <% steps.each do |item| %>
     <div class="stepper-item <%= 'completed' if item.fetch(:done) %>">
       <div class="step-blob"></div>
-      <div class="step-text"><%= safe_join(item.fetch(:text).split("\n"), tag.br) %></div>
+      <div class="step-text" aria-hidden="true"><%= safe_join(item.fetch(:text).split("\n"), tag.br) %></div>
+      <%# The filled circle and line are the only visual sign of a finished step, and the text is hidden on small screens %>
+      <span class="visually-hidden">
+        <%= item.fetch(:text).squish %>: <%= item.fetch(:done) ? 'done' : 'not done yet' %>
+      </span>
     </div>
   <% end %>
 </div>

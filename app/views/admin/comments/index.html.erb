@@ -16,6 +16,6 @@
   <% end %>
 </p>
 
-<%= render 'table' %>
+<%= render 'table' if @comments.any? %>
 
 <%= paginate @comments, theme: 'bootstrap-5' %>

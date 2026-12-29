@@ -21,4 +21,8 @@ RSpec.describe PlotTilesPopulateJob do
 
     expect(plot.reload).to be_tile_population_status_succeeded
   end
+
+  it 'reports a missing plot as missing, rather than failing while recording the error' do
+    expect { described_class.perform_now(0) }.to raise_error(ActiveRecord::RecordNotFound)
+  end
 end

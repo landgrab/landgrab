@@ -24,9 +24,13 @@
 <div id="search_results_container" class="mt-3">
 <% tiles.each do |tile| %>
   <span class="search_result">
-    <%= link_to tile.w3w, tile_path(tile), class: tile.available? ? search_result_avail_classes : search_result_unavail_classes %>
+    <%# The colour alone doesn't tell everyone which it is; a title adds no text for the search to match %>
+    <%= link_to tile.w3w, tile_path(tile),
+                class: tile.available? ? search_result_avail_classes : search_result_unavail_classes,
+                title: tile.available? ? 'Available' : 'Unavailable' %>
   </span>
 <% end %>
+</div>
 
 <script>
   function filterTiles() {

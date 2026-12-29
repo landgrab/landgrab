@@ -15,4 +15,11 @@ RSpec.describe 'layouts/_progress_bar' do # rubocop:disable RSpec/DescribeClass
       expect(texts.map(&:inner_html)).to eq(expected)
     end
   end
+
+  it 'tells screen readers which steps are done' do
+    render partial: 'layouts/progress_bar', locals: { step: 1, journey: :register_first }
+
+    announced = Nokogiri::HTML5.fragment(rendered).css('.stepper-item .visually-hidden').map { |step| step.text.squish }
+    expect(announced.first(2)).to eq ['Choose Tile: done', 'Create Profile: not done yet']
+  end
 end

@@ -14,7 +14,7 @@ class PlotTilesPopulateJob < ApplicationJob
 
     @plot.update!(tile_population_status: :succeeded)
   rescue StandardError => e
-    @plot.update!(tile_population_status: :errored)
+    @plot&.update!(tile_population_status: :errored)
     raise e
   end
 

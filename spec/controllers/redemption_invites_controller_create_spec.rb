@@ -83,6 +83,15 @@ RSpec.describe RedemptionInvitesController do
       it 'does not queue an email' do
         expect { do_post }.not_to have_enqueued_job(EmailDeliveryJob)
       end
+
+      it 'does not reveal that the subscription already has an invite' do
+        create(:redemption_invite, subscription:)
+
+        do_post
+
+        expect(response).to have_http_status(:not_found)
+        expect(flash[:danger]).to be_nil
+      end
     end
 
     context 'when logged out' do

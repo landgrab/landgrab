@@ -52,4 +52,20 @@ RSpec.describe Admin::TilesController do
       expect(response.body).to include(second.latest_subscription.subscriber.email)
     end
   end
+
+  describe 'GET index map' do
+    it 'is drawn when there are tiles' do
+      create(:tile)
+
+      get :index
+
+      expect(response.body).to include('data-tiles')
+    end
+
+    it 'is left out when no tiles match' do
+      get :index
+
+      expect(response.body).not_to include('data-tiles')
+    end
+  end
 end

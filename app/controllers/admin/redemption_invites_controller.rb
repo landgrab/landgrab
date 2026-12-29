@@ -23,7 +23,8 @@ module Admin
 
     def create
       @redemption_invite = RedemptionInvite.new(redemption_invite_params_for_create)
-      return reject_if_redeemed if @redemption_invite.subscription&.redeemed?
+      return render_not_found if @redemption_invite.subscription.nil?
+      return reject_if_redeemed if @redemption_invite.subscription.redeemed?
 
       if @redemption_invite.save
         queue_redemption_invite_email if @redemption_invite.recipient_email.present?
