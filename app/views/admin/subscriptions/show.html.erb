@@ -79,7 +79,8 @@
       <td>
         <%= render_subscription_status(@subscription) || 'NOT SET' %>
         -
-        <%= link_to 'refresh', refresh_admin_subscription_path(@subscription) %>
+        <%= button_to 'refresh', refresh_admin_subscription_path(@subscription),
+                      class: 'btn btn-link p-0 align-baseline', form_class: 'd-inline' %>
       </td>
     </tr>
     <tr>
