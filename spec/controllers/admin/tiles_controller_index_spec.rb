@@ -30,6 +30,29 @@ RSpec.describe Admin::TilesController do
     end
   end
 
+  describe 'GET index as CSV' do
+    def queries_for_export
+      get :index, format: :csv # the first request also loads the signed-in admin
+      count = 0
+      counter = ->(*, payload) { count += 1 unless payload[:cached] || payload[:name] == 'SCHEMA' }
+      ActiveSupport::Notifications.subscribed(counter, 'sql.active_record') { get :index, format: :csv }
+      count
+    end
+
+    def subscribed_tile
+      create(:tile).tap { |tile| create(:subscription, tile:, subscriber: create(:user)) }
+    end
+
+    it 'does not look up each tile\'s subscriber separately' do
+      subscribed_tile
+      queries_for_one = queries_for_export
+      second = subscribed_tile
+
+      expect(queries_for_export).to eq queries_for_one
+      expect(response.body).to include(second.latest_subscription.subscriber.email)
+    end
+  end
+
   describe 'GET index map' do
     it 'is drawn when there are tiles' do
       create(:tile)
