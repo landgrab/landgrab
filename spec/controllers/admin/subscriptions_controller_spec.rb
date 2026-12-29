@@ -140,6 +140,8 @@ RSpec.describe Admin::SubscriptionsController do
     end
 
     context 'when an ID matches no record' do
+      render_views
+
       before do
         subscription_params[:subscriber_id] = 'UNKNOWN1'
         subscription_params[:redeemer_id] = subscriber.hashid
@@ -153,6 +155,7 @@ RSpec.describe Admin::SubscriptionsController do
         do_patch
 
         expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('Subscriber not found: UNKNOWN1')
       end
     end
 

@@ -78,7 +78,7 @@ module Admin
         end
 
         attributes.delete(key)
-        "#{klass.model_name.human} not found: #{hashid}"
+        "#{Subscription.human_attribute_name(key)} not found: #{hashid}"
       end
     end
 
