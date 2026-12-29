@@ -10,12 +10,13 @@ class RedemptionInvitesController < ApplicationController
   def create
     @redemption_invite = RedemptionInvite.new(redemption_invite_params_for_create)
 
+    # Checked before validating, so the validation messages can't reveal anything about someone else's subscription
+    return render_not_found unless user_owns_subscription?
+
     if @redemption_invite.invalid?
       redirect_back_or_to(subscriptions_path, flash: { danger: @redemption_invite.errors.full_messages.join(', ') })
       return
     end
-
-    return render_not_found unless user_owns_subscription?
 
     # The page may be out of date, e.g. the subscription was redeemed in another tab
     return redirect_to subscription_path(@redemption_invite.subscription), flash: { danger: ALREADY_REDEEMED_MESSAGE } if @redemption_invite.subscription.redeemed?
