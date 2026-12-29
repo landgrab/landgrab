@@ -25,6 +25,8 @@ class CheckoutController < ApplicationController
   SUBSCRIPTION_PENDING_MESSAGE = "Thanks! We're still setting up your subscription, which can take a minute. " \
                                  'Please refresh this page shortly and it will appear here.'
 
+  UNKNOWN_CHECKOUT_MESSAGE = "We couldn't find that checkout. Any completed subscription is listed below."
+
   # See docs/CHECKOUT.md
   def checkout
     unless user_signed_in?
@@ -49,10 +51,9 @@ class CheckoutController < ApplicationController
   def success
     log_event_mixpanel('Checkout: Success')
 
-    return redirect_to_unknown_checkout if params[:session_id].blank?
-
     session = retrieve_authorised_checkout_session
 
+    return redirect_to subscriptions_path, flash: { danger: UNKNOWN_CHECKOUT_MESSAGE } if session.nil?
     return redirect_to subscriptions_path, flash: { danger: 'Subscription not completed.' } unless session.status == 'complete'
 
     # Stripe can take a moment to link the subscription to a completed session; the webhook creates it regardless
@@ -62,18 +63,9 @@ class CheckoutController < ApplicationController
     @subscription = StripeSubscriptionCreateOrRefreshJob.perform_now(subscription_id)
 
     redirect_to after_subscription_success_location, flash: { success: 'Subscription created successfully!' }
-  rescue Stripe::InvalidRequestError => e
-    # Only a session Stripe doesn't know about is expected, e.g. from a mistyped or truncated link
-    raise e unless e.code == 'resource_missing' && e.param == 'session'
-
-    redirect_to_unknown_checkout
   end
 
   private
-
-  def redirect_to_unknown_checkout
-    redirect_to subscriptions_path, flash: { danger: "We couldn't find that checkout. Any completed subscription is listed below." }
-  end
 
   def build_success_url
     # Manually build URL because encoding '{' and '}' breaks Stripe's template variable substitution
@@ -139,12 +131,17 @@ class CheckoutController < ApplicationController
     add_checkout_warning("We couldn't find the code '#{params[:code]}', so it hasn't been applied.") if @promo_code.nil?
   end
 
+  # nil when there is no such session, e.g. from a mistyped or truncated link
   def retrieve_authorised_checkout_session
+    return if params[:session_id].blank?
+
     Stripe::Checkout::Session.retrieve(params[:session_id]).tap do |session|
       unless current_user.stripe_customer_id == session.customer
         raise "Customer mismatch for User##{current_user.hashid}; user_cust=#{current_user.stripe_customer_id}; session_cust=#{session.customer} (session_id=#{session.id})"
       end
     end
+  rescue Stripe::InvalidRequestError => e
+    raise e unless e.code == 'resource_missing' && e.param == 'session'
   end
 
   def after_subscription_success_location
