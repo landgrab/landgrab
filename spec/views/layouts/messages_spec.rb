@@ -18,8 +18,16 @@ RSpec.describe 'layouts/_messages' do # rubocop:disable RSpec/DescribeClass
 
       render
 
-      expect(alert_classes).to eq(["alert alert-#{style} m-3"])
+      expect(alert_classes).to eq(["alert alert-#{style} alert-dismissible fade show m-3"])
     end
+  end
+
+  it 'can be dismissed' do
+    flash[:notice] = 'Hello there'
+
+    render
+
+    expect(Nokogiri::HTML.fragment(rendered).css('.alert button[data-bs-dismiss="alert"]').size).to eq(1)
   end
 
   it 'does not render the analytics flash' do

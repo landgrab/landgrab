@@ -4,7 +4,8 @@
   next if key == 'a' # analytics handled separately
   alert_class = devise_styles.fetch(key.to_s, key.to_s)
   %>
-  <div class="alert alert-<%= alert_class %> m-3" role="alert">
+  <div class="alert alert-<%= alert_class %> alert-dismissible fade show m-3" role="alert">
     <%= value %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
   </div>
 <% end %>
