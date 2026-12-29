@@ -132,4 +132,12 @@ RSpec.describe Admin::RedemptionInvitesController do
       end
     end
   end
+
+  describe 'POST create for a subscription which does not exist' do
+    it 'responds with not found' do
+      post :create, params: { redemption_invite: { subscription_id: 'NOSUCH', recipient_name: 'Rae' } }
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end
