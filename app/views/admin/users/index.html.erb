@@ -15,6 +15,6 @@
   <%= link_to 'download csv', admin_users_path(format: :csv, params: request.query_parameters) %>
 </p>
 
-<%= render 'table', users: @users %>
+<%= render 'table', users: @users if @users.any? %>
 
 <%= paginate @users, theme: 'bootstrap-5' %>

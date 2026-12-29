@@ -186,4 +186,15 @@ RSpec.describe Admin::UsersController do
       end
     end
   end
+
+  describe 'GET index matching nobody' do
+    before { sign_in(create(:user, admin: true), scope: :user) }
+
+    it 'says so without drawing an empty table' do
+      get :index, params: { email: 'nobody-has-this' }
+
+      expect(response.body).to include('No users found')
+      expect(response.body).to have_no_css('table')
+    end
+  end
 end
