@@ -48,9 +48,13 @@ module FiltererHelper
     option_groups_from_collection_for_select(Project.includes(:plots).order(:title), :plots, :title, :hashid, :title, selected)
   end
 
+  # The filter form's button, joined by a link back to the unfiltered page once any filter is applied
   def render_filter_submit(col: 2)
-    tag.div(class: "col-sm-#{col} d-grid") do
-      button_tag 'Filter', class: 'btn btn-primary'
+    tag.div(class: "col-sm-#{col} d-flex gap-2") do
+      safe_join([
+        button_tag('Filter', class: 'btn btn-primary flex-grow-1'),
+        (link_to('Clear', request.path, class: 'btn btn-outline-secondary') if filtered?)
+      ])
     end
   end
 end
