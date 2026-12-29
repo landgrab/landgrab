@@ -70,8 +70,7 @@
     <tr>
       <th>Stripe ID</th>
       <td>
-        <%= link_to @subscription.stripe_id,
-                    "#{ENV.fetch('STRIPE_DASHBOARD_URL')}/subscriptions/#{@subscription.stripe_id}" %>
+        <%= stripe_dashboard_link 'subscriptions', @subscription.stripe_id %>
       </td>
     </tr>
     <tr>
