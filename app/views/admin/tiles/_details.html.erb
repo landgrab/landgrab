@@ -6,23 +6,23 @@
 
 <p>
   <strong>South West:</strong>
-  <%= rounded_coordinates(@tile.southwest) %>
+  <%= rounded_coordinates(tile.southwest) %>
 </p>
 
 <p>
   <strong>North East:</strong>
-  <%= rounded_coordinates(@tile.northeast) %>
+  <%= rounded_coordinates(tile.northeast) %>
 </p>
 
 <p>
   <strong>Midpoint:</strong>
-  <%= rounded_coordinates(@tile.midpoint) %>
+  <%= rounded_coordinates(tile.midpoint) %>
 </p>
 
 <p>
   <strong>Plot:</strong>
-  <% if @tile.plot.present? %>
-    <%= link_to @tile.plot.title, admin_plot_path(@tile.plot) %>
+  <% if tile.plot.present? %>
+    <%= link_to tile.plot.title, admin_plot_path(tile.plot) %>
   <% else %>
     -
   <% end %>
@@ -30,8 +30,8 @@
 
 <p>
   <strong>Project:</strong>
-  <% if @tile.project.present? %>
-    <%= link_to @tile.project.title, admin_project_path(@tile.project) %>
+  <% if tile.project.present? %>
+    <%= link_to tile.project.title, admin_project_path(tile.project) %>
   <% else %>
     -
   <% end %>
