@@ -3,7 +3,8 @@
 require 'rails_helper'
 
 RSpec.describe RedemptionInviteDelivery do
-  let(:invite) { create(:redemption_invite, recipient_email: 'gift@example.com') }
+  let(:subscription) { create(:subscription, subscriber: create(:user)) }
+  let(:invite) { create(:redemption_invite, recipient_email: 'gift@example.com', subscription:) }
   let(:delivery) { create(:redemption_invite_delivery, deliverable: invite, email: 'gift@example.com') }
 
   describe '#skip_reason' do
