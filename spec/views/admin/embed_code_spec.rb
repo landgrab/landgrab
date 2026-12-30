@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe 'admin/shared/_embed_code' do
+RSpec.describe 'admin/shared/_embed_code' do # rubocop:disable RSpec/DescribeClass
   it 'offers an iframe for the address to copy' do
     render 'admin/shared/embed_code', url: 'https://example.com/plots/abc/embed?legend=1'
 
