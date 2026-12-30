@@ -114,5 +114,6 @@
     <%= link_to 'return to post details', admin_post_path(post), class: 'btn btn-secondary' %>
   <% else %>
     <%= form.submit 'Create Post', class: 'btn btn-primary' %>
+    <%= link_to 'Cancel', admin_posts_path, class: 'btn btn-link' %>
   <% end %>
 <% end %>
