@@ -1,16 +1,11 @@
 # frozen_string_literal: true
 
-# One tile reminder email to one user. The subscription is its deliverable, and metadata['reminder_days']
-# is which reminder it was: how many days after becoming the redeemer it was due.
+# One tile reminder email to one user. The subscription is its deliverable, and its reminder days count
+# from when the user became the redeemer.
 class TileReminderDelivery < EmailDelivery
-  # Deliveries of this reminder, or of a later one, which make this reminder no longer due
-  scope :for_reminder_days_or_later, ->(days) { where("(email_deliveries.metadata->>'reminder_days')::integer >= ?", days) }
+  include ReminderDelivery
 
   alias subscription deliverable
-
-  def reminder_days
-    metadata['reminder_days']
-  end
 
   def mail
     TileReminderMailer.with(subscription:).reminder
