@@ -22,7 +22,7 @@
   </div>
 </div>
 
-<% tiles = tiles.each { |t| t.map_action = associated_tiles.include?(t) ? :w3w : nil } %>
+<% tiles.each { |t| t.map_action = associated_tiles.include?(t) ? :w3w : nil } %>
 <script>
   const styleBase = { color: 'black', weight: 2 }
   const styleAssociated = {...styleBase, ...{ opacity: 0.65, fill: true, fillOpacity: 0.5, fillColor: 'blue' }};
@@ -48,9 +48,7 @@
 
   // Seed the list with every tile already associated with the post (including any outside this plot),
   // so saving never silently drops them.
-  // <% associated_tiles.each do |tile| %>
-  w3wList.add('<%= tile.w3w %>');
-  // <% end %>
+  <%= script_json(associated_tiles.map(&:w3w)) %>.forEach((w3w) => w3wList.add(w3w));
   updateW3WList();
 
   const onEachFeature = (feature, layer) => {
@@ -69,7 +67,6 @@
   }
 
   const tileStyle = (feature) => {
-    const base = { color: 'black', weight: 2 }
     // Style docs: https://leafletjs.com/reference.html#path-option
     if (feature.geometry.properties.focussed) {
       return styleAssociated
@@ -83,8 +80,7 @@
   addFullscreenButton(map);
   addAllLayers(map);
 
-  var allTilesGeoJson;
-  // <%= "\n allTilesGeoJson = [" %><%= tiles.map(&:to_geojson).join(', ').html_safe %>];
+  const allTilesGeoJson = [<%= tiles.map(&:to_geojson).join(', ').html_safe %>];
 
   // Start with the already-associated tiles shown as selected on the map
   allTilesGeoJson.forEach((tile) => { tile.properties.focussed = w3wList.has(tile.properties.w3w); });

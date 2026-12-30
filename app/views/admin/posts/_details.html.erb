@@ -41,7 +41,9 @@
       <td>
         <% if LandgrabService.attachments_enabled? %>
           <% if post.images.each do |image| %>
-            <%= image_tag image, alt: image.filename.to_s, height: '100px', class: 'rounded' %>
+            <%= link_to image do %>
+              <%= image_tag image.variant(:thumb), alt: image.filename.to_s, size: 100, class: 'rounded' %>
+            <% end %>
           <% end.empty? %>
             <p>None</p>
           <% end %>

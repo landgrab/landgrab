@@ -33,8 +33,7 @@
           <% end %>
           <td><%= price.amount_display %></td>
           <td>
-            <%= link_to price.stripe_id,
-                        "#{ENV.fetch('STRIPE_DASHBOARD_URL')}/prices/#{price.stripe_id}" %>
+            <%= stripe_dashboard_link 'prices', price.stripe_id %>
           </td>
           <td><%= price.created_at.to_formatted_s(:short) %></td>
         </tr>

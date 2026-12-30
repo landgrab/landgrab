@@ -9,6 +9,26 @@ RSpec.describe Post do
     expect(post).to be_valid
   end
 
+  # Posts only have a hero image where uploads are configured, which is decided as the class loads
+  describe 'hero image', skip: (LandgrabService.attachments_enabled? ? false : 'attachments are not configured') do
+    def attach(filename, content_type)
+      post.hero_image.attach(io: StringIO.new('not really a file'), filename:, content_type:, identify: false)
+    end
+
+    it 'accepts an image' do
+      attach('hero.png', 'image/png')
+
+      expect(post).to be_valid
+    end
+
+    it 'rejects a file which is not an image' do
+      attach('notes.pdf', 'application/pdf')
+
+      expect(post).not_to be_valid
+      expect(post.errors[:hero_image]).to eq(['must be a PNG, JPEG, WebP or GIF image'])
+    end
+  end
+
   describe 'single-project rule' do
     let(:post) { create(:post) }
     let(:project) { create(:project) }

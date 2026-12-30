@@ -2,7 +2,7 @@
   <div class="col-sm-4">
     <%= label_tag :user, 'User', class: 'visually-hidden' %>
     <% delivered_users = User.where(id: EmailDelivery.select(:user_id)) %>
-    <%= select_tag :user, options_from_collection_for_select(delivered_users.order(:last_name, :first_name), :hashid, :full_name, params[:user]),
+    <%= select_tag :user, user_filter_options(delivered_users, params[:user]),
                           { include_blank: '[ All Users ]', class: 'form-select' } %>
   </div>
 
