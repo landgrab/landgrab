@@ -10,7 +10,7 @@ class MarkdownCustomRenderer < Redcarpet::Render::HTML
   end
 
   def image(link, title, alt_text)
-    %(<img src="#{link}" title="#{title}" alt="#{alt_text}" class="rounded img-fluid" />)
+    %(<img src="#{escape(link)}" title="#{escape(title)}" alt="#{escape(alt_text)}" class="rounded img-fluid" />)
   end
 
   def autolink(link, link_type)
@@ -42,10 +42,17 @@ class MarkdownCustomRenderer < Redcarpet::Render::HTML
   end
 
   def normal_link(link)
-    "<a href=\"#{link}\">#{link}</a>"
+    "<a href=\"#{escape(link)}\">#{escape(link)}</a>"
   end
 
   def email_link(email)
-    "<a href=\"mailto:#{email}\">#{email}</a>"
+    "<a href=\"mailto:#{escape(email)}\">#{escape(email)}</a>"
+  end
+
+  private
+
+  # Redcarpet hands these callbacks the raw text, so a quote or angle bracket would otherwise break the markup
+  def escape(text)
+    ERB::Util.html_escape(text)
   end
 end
