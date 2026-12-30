@@ -23,6 +23,12 @@
         <%= comment.created_at.strftime('%-d %b %Y') %>:
       </b>
       <%= render_comment_text(comment) %>
+      <% if comment.author == current_user %>
+        <%= button_to 'Delete', comment_path(comment),
+                      method: :delete,
+                      class: 'btn btn-link btn-sm link-danger p-0',
+                      form: { onsubmit: "return confirm('Delete this comment?')" } %>
+      <% end %>
     </div>
   <% end %>
 <% end %>
