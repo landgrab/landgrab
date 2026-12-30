@@ -1,16 +1,11 @@
 # frozen_string_literal: true
 
-# One redemption reminder email to one user. The subscription is its deliverable, and metadata['reminder_days']
-# is which reminder it was: how many days after the subscription was created it was due.
+# One redemption reminder email to one user. The subscription is its deliverable, and its reminder days count
+# from when the subscription was created.
 class RedemptionReminderDelivery < EmailDelivery
-  # Deliveries of this reminder, or of a later one, which make this reminder no longer due
-  scope :for_reminder_days_or_later, ->(days) { where("(email_deliveries.metadata->>'reminder_days')::integer >= ?", days) }
+  include ReminderDelivery
 
   alias subscription deliverable
-
-  def reminder_days
-    metadata['reminder_days']
-  end
 
   def mail
     RedemptionReminderMailer.with(subscription:).reminder
