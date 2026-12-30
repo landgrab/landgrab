@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe 'layouts/_navbar' do
+RSpec.describe 'layouts/_navbar' do # rubocop:disable RSpec/DescribeClass
   before do
     # These come from the controller, which a view spec doesn't have
     without_partial_double_verification do
