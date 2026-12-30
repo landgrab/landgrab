@@ -1,6 +1,16 @@
 # frozen_string_literal: true
 
 RSpec.describe FiltererHelper do
+  describe '#user_filter_options' do
+    it 'labels each user with their name and email, preselecting the given one' do
+      user = create(:user, first_name: 'Ada', last_name: 'Byron', email: 'ada@example.com')
+
+      html = helper.user_filter_options(User.all, user.hashid)
+
+      expect(html).to eq(%(<option selected="selected" value="#{user.hashid}">Ada Byron (ada@example.com)</option>))
+    end
+  end
+
   describe '#grouped_plot_options' do
     let!(:project) { create(:project, title: 'Alpha Project') }
     let!(:plot) { create(:plot, project:, title: 'Grouped Plot') }
