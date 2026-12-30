@@ -72,6 +72,11 @@ class Plot < ApplicationRecord
     "#{format('%.3f', area / 4046.86)} acres"
   end
 
+  # A polygon's ring ends on the point it starts from, which isn't another corner
+  def corner_count
+    polygon.coordinates.first.length - 1
+  end
+
   def coordinates_display
     "POLYGON ((#{polygon.coordinates.first.map { |coord| coord.map { |x| format('%.6f', x) }.join(' ') }.join(', ')}))"
   end
