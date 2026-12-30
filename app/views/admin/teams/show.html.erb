@@ -1,4 +1,4 @@
-<%= admin_page_header(title(@team.title)) do %>
+<%= admin_page_header(admin_title(@team)) do %>
   <%= admin_edit_button(@team) %>
   <%= render 'admin/posts/new_post_link', postable: @team, class: 'btn btn-primary' %>
 <% end %>

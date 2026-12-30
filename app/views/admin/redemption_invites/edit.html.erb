@@ -1,4 +1,4 @@
-<h1><%= admin_title 'Editing Redemption Invite' %></h1>
+<h1><%= admin_title @redemption_invite, suffix: 'Edit' %></h1>
 
 <p>
   For subscription <%= link_to @redemption_invite.subscription.hashid, admin_subscription_path(@redemption_invite.subscription) %>.
