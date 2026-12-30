@@ -21,6 +21,7 @@ class RedemptionInviteDelivery < EmailDelivery
   def skip_reason
     if redemption_invite.nil? then 'The invite no longer exists'
     elsif redemption_invite.recipient_email != email then 'The invite has since been sent to a different email'
+    elsif redemption_invite.subscription.subscriber.nil? then 'The subscription has no subscriber to send the gift from'
     end
   end
 end
