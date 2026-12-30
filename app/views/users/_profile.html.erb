@@ -13,7 +13,8 @@
 <% end %>
 
 <% if profile_user.website_url.present? %>
-  <p><%= link_to profile_user.website_link_title, profile_user.website_url %></p>
+  <%# The link is whatever the user typed, so don't lend it the site's search ranking %>
+  <p><%= link_to profile_user.website_link_title, profile_user.website_url, rel: 'nofollow ugc noopener' %></p>
 <% end %>
 
 <% if profile_user.team.present? %>
