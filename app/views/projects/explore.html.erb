@@ -12,7 +12,7 @@
 <% if @available_tiles.size == 1 %>
   <p>
     There is only one tile remaining in this plot -
-    <%= link_to 'view it', tile_path(@available_tiles.sample) %>
+    <%= link_to 'view it', tile_path(@available_tiles.sample) %>.
   </p>
 <% else %>
   <p>
@@ -24,13 +24,13 @@
   </p>
   <p>
     Click a tile on the map below to see subscription options,
-    or <%= link_to 'choose one at random', tile_path(@available_tiles.sample) %>
-    or even <%= link_to 'search for a tile by name', find_tile_project_path(@project) %>
+    or <%= link_to 'choose one at random', tile_path(@available_tiles.sample) %>,
+    or even <%= link_to 'search for a tile by name', find_tile_project_path(@project) %>.
   </p>
 <% end %>
 
 <% if @unavailable_tiles.any? %>
-  <p>Some unavailable (already adopted) tiles are shown in red on the map</p>
+  <p>Some unavailable (already adopted) tiles are shown in red on the map.</p>
 <% end %>
 
 <%= render 'static_pages/w3w_map', tiles: @available_tiles.concat(@unavailable_tiles) %>
