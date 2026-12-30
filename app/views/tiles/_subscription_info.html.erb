@@ -32,12 +32,6 @@
       <%= render 'tiles/subscription_checkout', tile: tile %>
     <% end %>
   <% else %>
-    <p>
-      You need to
-      <%= link_to 'log in', new_user_session_path, class: 'btn btn-primary' %>
-      or
-      <%= link_to 'register', new_user_registration_path, class: 'btn btn-primary' %>
-      to subscribe to this tile.
-    </p>
+    <%= render 'layouts/log_in_or_register', purpose: 'to subscribe to this tile' %>
   <% end %>
 </div>

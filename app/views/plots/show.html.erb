@@ -39,13 +39,7 @@
     <% end %>
 
     <% unless user_signed_in? %>
-      <p>
-        You need to
-        <%= link_to 'log in', new_user_session_path, class: 'btn btn-primary' %>
-        or
-        <%= link_to 'register', new_user_registration_path, class: 'btn btn-primary' %>
-        to subscribe to a tile in this plot.
-      </p>
+      <%= render 'layouts/log_in_or_register', purpose: 'to subscribe to a tile in this plot' %>
 
       <%= markdown(@plot.project&.subscriber_benefits) %>
     <% end %>
