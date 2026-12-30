@@ -58,6 +58,11 @@ module AdminHelper
             class: admin_button_classes('btn-secondary', small:)
   end
 
+  # A link to a record in the Stripe dashboard, e.g. stripe_dashboard_link('customers', 'cus_123')
+  def stripe_dashboard_link(collection, stripe_id)
+    link_to stripe_id, "#{ENV.fetch('STRIPE_DASHBOARD_URL')}/#{collection}/#{stripe_id}"
+  end
+
   def render_id(obj)
     tag.code(obj.hashid, style: 'text-transform: none;')
   end

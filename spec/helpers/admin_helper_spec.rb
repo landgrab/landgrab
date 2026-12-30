@@ -7,6 +7,19 @@ RSpec.describe AdminHelper do
     end
   end
 
+  describe '#stripe_dashboard_link' do
+    before do
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with('STRIPE_DASHBOARD_URL').and_return('https://dashboard.stripe.test')
+    end
+
+    it 'links the Stripe ID to the record in the dashboard' do
+      link = Nokogiri::HTML.fragment(helper.stripe_dashboard_link('customers', 'cus_123')).at_css('a')
+
+      expect([link.text, link['href']]).to eq(['cus_123', 'https://dashboard.stripe.test/customers/cus_123'])
+    end
+  end
+
   describe '#admin_new_button' do
     it 'links to the new form as a primary button' do
       html = Nokogiri::HTML.fragment(helper.admin_new_button(Post))
