@@ -74,7 +74,7 @@ module ApplicationHelper
   def account_navbar_links(user)
     return [] unless user
 
-    [['My Profile', user.username.present? ? user_profile_path(user.username) : '/users/me'],
+    [['My Profile', user.username.present? ? user_profile_path(user.username) : my_profile_path],
      ['Subscriptions', subscriptions_path]]
   end
 end
