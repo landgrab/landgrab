@@ -82,7 +82,7 @@ class PlotTilesPopulateJob < ApplicationJob
 
   def fetch_and_persist_new_tile(lat, lng)
     sleep 0.2 # go easy on W3W API
-    w3w = W3wApiService.convert_to_w3w("#{lat},#{lng}")
+    w3w = W3wApiService.convert_to_w3w!("#{lat},#{lng}")
     persist_tile(w3w)
   end
 

@@ -23,6 +23,14 @@ class W3wApiService
       JSON.parse(resp.body)
     end
 
+    # As convert_to_w3w, but raises Error instead of returning a refusal
+    def convert_to_w3w!(coords)
+      response = convert_to_w3w(coords)
+      raise Error, response.dig('error', 'message') if response['error']
+
+      response
+    end
+
     def api_base_url
       'https://api.what3words.com/v3/'
     end
