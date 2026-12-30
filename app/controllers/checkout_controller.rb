@@ -51,6 +51,7 @@ class CheckoutController < ApplicationController
 
     session = retrieve_authorised_checkout_session
 
+    return redirect_to subscriptions_path, flash: { danger: "We couldn't find that checkout. Any completed subscription is listed below." } if session.nil?
     return redirect_to subscriptions_path, flash: { danger: 'Subscription not completed.' } unless session.status == 'complete'
 
     # Stripe can take a moment to link the subscription to a completed session; the webhook creates it regardless
@@ -128,12 +129,17 @@ class CheckoutController < ApplicationController
     add_checkout_warning("We couldn't find the code '#{params[:code]}', so it hasn't been applied.") if @promo_code.nil?
   end
 
+  # nil when there is no such session, e.g. from a mistyped or truncated link
   def retrieve_authorised_checkout_session
+    return if params[:session_id].blank?
+
     Stripe::Checkout::Session.retrieve(params[:session_id]).tap do |session|
       unless current_user.stripe_customer_id == session.customer
         raise "Customer mismatch for User##{current_user.hashid}; user_cust=#{current_user.stripe_customer_id}; session_cust=#{session.customer} (session_id=#{session.id})"
       end
     end
+  rescue Stripe::InvalidRequestError => e
+    raise e unless e.code == 'resource_missing' && e.param == 'session'
   end
 
   def after_subscription_success_location
