@@ -3,6 +3,7 @@
 class RedemptionInvitesController < ApplicationController
   include SubscriptionRedemptionGuard
   include RedemptionInviteEmailing
+  include RedemptionInviteParams
 
   skip_before_action :authenticate_user!, only: %i[redeem]
   before_action :set_redemption_invite, only: %i[update redeem]
@@ -79,16 +80,6 @@ class RedemptionInvitesController < ApplicationController
   end
 
   private
-
-  def redemption_invite_params_for_update
-    params.expect(redemption_invite: %i[recipient_name recipient_email])
-  end
-
-  def redemption_invite_params_for_create
-    params.expect(redemption_invite: %i[subscription_id recipient_name recipient_email]).tap do |tmp|
-      tmp[:subscription_id] = Subscription.decode_id(tmp[:subscription_id])
-    end
-  end
 
   def set_redemption_invite
     @redemption_invite = RedemptionInvite.find_by_hashid!(params[:id])
