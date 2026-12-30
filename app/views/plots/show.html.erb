@@ -47,7 +47,7 @@
         to subscribe to a tile in this plot.
       </p>
 
-      <%= markdown(@plot.project&.subscriber_benefits) %>
+      <%= markdown(@plot.project.subscriber_benefits) %>
     <% end %>
 
     <%= render 'posts/list_group',

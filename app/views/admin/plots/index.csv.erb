@@ -15,7 +15,7 @@
 <%= csv_line([
     plot.hashid,
     plot.title,
-    plot.project&.title,
+    plot.project.title,
     plot.created_at,
     plot.polygon.coordinates.first.length,
     tile_counts.fetch(plot.id, 0),
