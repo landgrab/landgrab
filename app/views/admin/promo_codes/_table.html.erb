@@ -1,36 +1,38 @@
-<table class="table">
-  <thead>
-    <tr>
-      <th>Promo Code ID</th>
-      <th>Code</th>
-      <th>Stripe ID</th>
-      <th>Free Trial</th>
-      <th>Created</th>
-      <th><span class="visually-hidden">Actions</span></th>
-    </tr>
-  </thead>
-
-  <tbody>
-    <% promo_codes.each do |promo_code| %>
+<div class="table-responsive">
+  <table class="table">
+    <thead>
       <tr>
-        <td><%= promo_code.hashid %></td>
-        <td>
-          <%= content_tag(:code, promo_code.code) %>
-        </td>
-        <td>
-          <% if promo_code.stripe_id.present? %>
-            <%= stripe_dashboard_link 'promotion_codes', promo_code.stripe_id %>
-          <% else %>
-            —
-          <% end %>
-        </td>
-        <td><%= promo_code.free_trial? ? pluralize(promo_code.free_trial_days, 'day') : '—' %></td>
-        <td><%= promo_code.created_at.to_fs(:admin_timestamp) %></td>
-        <td>
-          <%= link_to 'View', admin_promo_code_path(promo_code) %> |
-          <%= admin_edit_button(promo_code, small: true) %>
-        </td>
+        <th>Promo Code ID</th>
+        <th>Code</th>
+        <th>Stripe ID</th>
+        <th>Free Trial</th>
+        <th>Created</th>
+        <th><span class="visually-hidden">Actions</span></th>
       </tr>
-    <% end %>
-  </tbody>
-</table>
+    </thead>
+
+    <tbody>
+      <% promo_codes.each do |promo_code| %>
+        <tr>
+          <td><%= promo_code.hashid %></td>
+          <td>
+            <%= content_tag(:code, promo_code.code) %>
+          </td>
+          <td>
+            <% if promo_code.stripe_id.present? %>
+              <%= stripe_dashboard_link 'promotion_codes', promo_code.stripe_id %>
+            <% else %>
+              —
+            <% end %>
+          </td>
+          <td><%= promo_code.free_trial? ? pluralize(promo_code.free_trial_days, 'day') : '—' %></td>
+          <td><%= promo_code.created_at.to_fs(:admin_timestamp) %></td>
+          <td>
+            <%= link_to 'View', admin_promo_code_path(promo_code) %> |
+            <%= admin_edit_button(promo_code, small: true) %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

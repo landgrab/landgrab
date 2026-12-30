@@ -1,32 +1,34 @@
-<table class="table">
-  <thead>
-    <tr>
-      <th>What3Words</th>
-      <% if @plot.nil? %>
-        <th>Plot</th>
-      <% end %>
-      <th>Available?</th>
-      <th colspan="2"><span class="visually-hidden">Actions</span></th>
-    </tr>
-  </thead>
-
-  <tbody style="font-variant-numeric: tabular-nums;">
-    <% @tiles.each do |tile| %>
+<div class="table-responsive">
+  <table class="table">
+    <thead>
       <tr>
-        <td><%= content_tag(:code, tile.w3w) %></td>
+        <th>What3Words</th>
         <% if @plot.nil? %>
-          <td>
-            <% if tile.plot.present? %>
-              <%= link_to tile.plot.title, plot_path(tile.plot) %>
-            <% else %>
-              -
-            <% end %>
-          </td>
+          <th>Plot</th>
         <% end %>
-        <td><%= tile.available? ? 'Available' : 'Unavailable' %></td>
-        <td><%= link_to 'View on What3Words', tile.w3w_url %></td>
-        <td><%= link_to 'Details', tile %></td>
+        <th>Available?</th>
+        <th colspan="2"><span class="visually-hidden">Actions</span></th>
       </tr>
-    <% end %>
-  </tbody>
-</table>
+    </thead>
+
+    <tbody style="font-variant-numeric: tabular-nums;">
+      <% @tiles.each do |tile| %>
+        <tr>
+          <td><%= content_tag(:code, tile.w3w) %></td>
+          <% if @plot.nil? %>
+            <td>
+              <% if tile.plot.present? %>
+                <%= link_to tile.plot.title, plot_path(tile.plot) %>
+              <% else %>
+                -
+              <% end %>
+            </td>
+          <% end %>
+          <td><%= tile.available? ? 'Available' : 'Unavailable' %></td>
+          <td><%= link_to 'View on What3Words', tile.w3w_url %></td>
+          <td><%= link_to 'Details', tile %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

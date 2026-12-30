@@ -1,39 +1,41 @@
-<table class="table">
-  <thead>
-    <tr>
-      <th>ID</th>
-      <th>South West</th>
-      <th>North East</th>
-      <th>What3Words</th>
-      <% if @plot.nil? %>
-        <th>Plot</th>
-      <% end %>
-      <th>Subscriber</th>
-      <th><span class="visually-hidden">Actions</span></th>
-    </tr>
-  </thead>
-
-  <tbody style="font-variant-numeric: tabular-nums;">
-    <% @tiles.each do |tile| %>
+<div class="table-responsive">
+  <table class="table">
+    <thead>
       <tr>
-        <td><%= link_to tile.hashid, admin_tile_path(tile) %></td>
-        <td><%= rounded_coordinates(tile.southwest) %></td>
-        <td><%= rounded_coordinates(tile.northeast) %></td>
-        <td>
-          <%= link_to render_w3w_code(tile), tile.w3w_url %>
-        </td>
+        <th>ID</th>
+        <th>South West</th>
+        <th>North East</th>
+        <th>What3Words</th>
         <% if @plot.nil? %>
-          <td>
-            <% if tile.plot.present? %>
-              <%= link_to tile.plot.title, admin_plot_path(tile.plot) %>
-            <% else %>
-              -
-            <% end %>
-          </td>
+          <th>Plot</th>
         <% end %>
-        <td><%= tile.latest_subscription&.subscriber&.email || '-' %></td>
-        <td><%= render 'admin/posts/new_post_link', postable: tile %></td>
+        <th>Subscriber</th>
+        <th><span class="visually-hidden">Actions</span></th>
       </tr>
-    <% end %>
-  </tbody>
-</table>
+    </thead>
+
+    <tbody style="font-variant-numeric: tabular-nums;">
+      <% @tiles.each do |tile| %>
+        <tr>
+          <td><%= link_to tile.hashid, admin_tile_path(tile) %></td>
+          <td><%= rounded_coordinates(tile.southwest) %></td>
+          <td><%= rounded_coordinates(tile.northeast) %></td>
+          <td>
+            <%= link_to render_w3w_code(tile), tile.w3w_url %>
+          </td>
+          <% if @plot.nil? %>
+            <td>
+              <% if tile.plot.present? %>
+                <%= link_to tile.plot.title, admin_plot_path(tile.plot) %>
+              <% else %>
+                -
+              <% end %>
+            </td>
+          <% end %>
+          <td><%= tile.latest_subscription&.subscriber&.email || '-' %></td>
+          <td><%= render 'admin/posts/new_post_link', postable: tile %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

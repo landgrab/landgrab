@@ -3,27 +3,29 @@
     No teams found
   </p>
 <% else %>
-  <table class="table">
-    <thead>
-      <tr>
-        <th>Title</th>
-        <th>Slug</th>
-        <th>Website</th>
-        <th>Created</th>
-        <th><span class="visually-hidden">Actions</span></th>
-      </tr>
-    </thead>
-
-    <tbody style="font-variant-numeric: tabular-nums;">
-      <% teams.each do |team| %>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
         <tr>
-          <td><%= link_to team.title, admin_team_path(team) %></td>
-          <td><%= team.slug %></td>
-          <td><%= link_to team.website, team.website if team.website.present? %></td>
-          <td><%= team.created_at.to_fs(:short) %></td>
-          <td><%= render 'admin/posts/new_post_link', postable: team %></td>
+          <th>Title</th>
+          <th>Slug</th>
+          <th>Website</th>
+          <th>Created</th>
+          <th><span class="visually-hidden">Actions</span></th>
         </tr>
-      <% end %>
-    </tbody>
-  </table>
+      </thead>
+
+      <tbody style="font-variant-numeric: tabular-nums;">
+        <% teams.each do |team| %>
+          <tr>
+            <td><%= link_to team.title, admin_team_path(team) %></td>
+            <td><%= team.slug %></td>
+            <td><%= link_to team.website, team.website if team.website.present? %></td>
+            <td><%= team.created_at.to_fs(:short) %></td>
+            <td><%= render 'admin/posts/new_post_link', postable: team %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
 <% end %>

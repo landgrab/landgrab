@@ -1,77 +1,79 @@
-<table class="table">
-  <tbody>
-    <tr>
-      <th>Title</th>
-      <td><%= project.title %></td>
-    </tr>
+<div class="table-responsive">
+  <table class="table">
+    <tbody>
+      <tr>
+        <th>Title</th>
+        <td><%= project.title %></td>
+      </tr>
 
-    <tr>
-      <th>Slug</th>
-      <td><%= link_to project.slug, project_path(project) %></td>
-    </tr>
+      <tr>
+        <th>Slug</th>
+        <td><%= link_to project.slug, project_path(project) %></td>
+      </tr>
 
-    <tr>
-      <th>Description</th>
-      <td><%= markdown(project.description) %></td>
-    </tr>
+      <tr>
+        <th>Description</th>
+        <td><%= markdown(project.description) %></td>
+      </tr>
 
-    <tr>
-      <th>Welcome Text<br>(shown after subscribing)</th>
-      <td><%= markdown(project.welcome_text) %></td>
-    </tr>
+      <tr>
+        <th>Welcome Text<br>(shown after subscribing)</th>
+        <td><%= markdown(project.welcome_text) %></td>
+      </tr>
 
-    <tr>
-      <th>Subscriber Benefits<br>(shown before subscribing)</th>
-      <td><%= markdown(project.subscriber_benefits) %></td>
-    </tr>
+      <tr>
+        <th>Subscriber Benefits<br>(shown before subscribing)</th>
+        <td><%= markdown(project.subscriber_benefits) %></td>
+      </tr>
 
-    <tr>
-      <th>Website</th>
-      <td>
-        <% if project.website.present? %>
-          <%= link_to project.website, project.website %>
-        <% else %>
-          -
-        <% end %>
-      </td>
-    </tr>
+      <tr>
+        <th>Website</th>
+        <td>
+          <% if project.website.present? %>
+            <%= link_to project.website, project.website %>
+          <% else %>
+            -
+          <% end %>
+        </td>
+      </tr>
 
-    <tr>
-      <th>Hero Image</th>
-      <td><%= render 'admin/shared/image_preview', record: project, name: :hero_image %></td>
-    </tr>
+      <tr>
+        <th>Hero Image</th>
+        <td><%= render 'admin/shared/image_preview', record: project, name: :hero_image %></td>
+      </tr>
 
-    <tr>
-      <th>Logo</th>
-      <td><%= render 'admin/shared/image_preview', record: project, name: :logo, height: '100px' %></td>
-    </tr>
+      <tr>
+        <th>Logo</th>
+        <td><%= render 'admin/shared/image_preview', record: project, name: :logo, height: '100px' %></td>
+      </tr>
 
-    <tr>
-      <th>Subscribed Users</th>
-      <td>
-        <%# With no plots the filter would be empty, and so dropped, listing every user %>
-        <% if project.plots.any? %>
-          view a
-          <%= link_to 'list of users', admin_users_path(redeemed_subscription_to_plot: project.plots.map(&:hashid)) %>
-          with an active subscription to any tile in any plot in this project.
-        <% else %>
-          None; this project has no plots yet.
-        <% end %>
-      </td>
-    </tr>
+      <tr>
+        <th>Subscribed Users</th>
+        <td>
+          <%# With no plots the filter would be empty, and so dropped, listing every user %>
+          <% if project.plots.any? %>
+            view a
+            <%= link_to 'list of users', admin_users_path(redeemed_subscription_to_plot: project.plots.map(&:hashid)) %>
+            with an active subscription to any tile in any plot in this project.
+          <% else %>
+            None; this project has no plots yet.
+          <% end %>
+        </td>
+      </tr>
 
-    <tr>
-      <th>Public?</th>
-      <td>
-        <%= project.public? ? 'Yes - visible on explore page and projects list' : 'No - not visible on explore or projects list' %>
-      </td>
-    </tr>
+      <tr>
+        <th>Public?</th>
+        <td>
+          <%= project.public? ? 'Yes - visible on explore page and projects list' : 'No - not visible on explore or projects list' %>
+        </td>
+      </tr>
 
-    <tr>
-      <th>Created</th>
-      <td>
-        <%= admin_created_and_updated(project) %>
-      </td>
-    </tr>
-  </tbody>
-</table>
+      <tr>
+        <th>Created</th>
+        <td>
+          <%= admin_created_and_updated(project) %>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

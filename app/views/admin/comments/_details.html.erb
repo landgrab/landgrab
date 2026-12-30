@@ -1,25 +1,27 @@
-<table class="table">
-  <tbody>
-    <tr>
-      <th>Text</th>
-      <td><%= render_comment_text(comment) %></td>
-    </tr>
+<div class="table-responsive">
+  <table class="table">
+    <tbody>
+      <tr>
+        <th>Text</th>
+        <td><%= render_comment_text(comment) %></td>
+      </tr>
 
-    <tr>
-      <th>Post</th>
-      <td><%= link_to comment.post.title, admin_post_path(comment.post) %></td>
-    </tr>
+      <tr>
+        <th>Post</th>
+        <td><%= link_to comment.post.title, admin_post_path(comment.post) %></td>
+      </tr>
 
-    <tr>
-      <th>Author</th>
-      <td><%= link_to comment.author.display_name, admin_user_path(comment.author) %></td>
-    </tr>
+      <tr>
+        <th>Author</th>
+        <td><%= link_to comment.author.display_name, admin_user_path(comment.author) %></td>
+      </tr>
 
-    <tr>
-      <th>Created</th>
-      <td>
-        <%= comment.created_at.to_fs(:admin_timestamp) %>
-      </td>
-    </tr>
-  </tbody>
-</table>
+      <tr>
+        <th>Created</th>
+        <td>
+          <%= comment.created_at.to_fs(:admin_timestamp) %>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
