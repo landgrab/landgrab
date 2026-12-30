@@ -11,8 +11,6 @@
   <div class="col-md-6">
     <%= render 'static_pages/w3w_map', tiles: [@tile], focus_tiles: [@tile] %>
 
-    <p>
-      <%= render 'admin/shared/embed_code', url: embed_tile_url(@tile, legend: 1) %>
-    </p>
+    <%= render 'admin/shared/embed_code', url: embed_tile_url(@tile, legend: 1) %>
   </div>
 </div>
