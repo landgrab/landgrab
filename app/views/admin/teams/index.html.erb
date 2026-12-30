@@ -8,6 +8,8 @@
 
 <p>
   <%= page_entries_info @teams %>
+  -
+  <%= link_to 'download csv', admin_teams_path(format: :csv, params: request.query_parameters) %>
 </p>
 
 <%= render 'table', teams: @teams if @teams.any? %>

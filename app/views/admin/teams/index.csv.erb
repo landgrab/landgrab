@@ -1,0 +1,19 @@
+<%- headers = [
+  'Team ID',
+  'Title',
+  'Slug',
+  'Website',
+  'Logo URL',
+  'Created At'
+] -%>
+<%= csv_line headers -%>
+<%- @teams.each do |team| -%>
+<%= csv_line([
+    team.hashid,
+    team.title,
+    team.slug,
+    team.website,
+    team.logo_url,
+    team.created_at
+  ]) -%>
+<%- end -%>
