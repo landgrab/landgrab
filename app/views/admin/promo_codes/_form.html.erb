@@ -56,4 +56,5 @@
   </div>
 
   <%= form.submit class: 'btn btn-primary' %>
+  <%= link_to 'Cancel', promo_code.persisted? ? admin_promo_code_path(promo_code) : admin_promo_codes_path, class: 'btn btn-link' %>
 <% end %>

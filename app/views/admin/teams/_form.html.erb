@@ -83,4 +83,5 @@
   <%= render 'admin/shared/markdown_editors', library: (team if LandgrabService.attachments_enabled?) %>
 
   <%= form.submit class: 'btn btn-primary' %>
+  <%= link_to 'Cancel', team.persisted? ? admin_team_path(team.slug_in_database) : admin_teams_path, class: 'btn btn-link' %>
 <% end %>

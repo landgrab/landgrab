@@ -88,4 +88,5 @@
   <%= render 'admin/shared/markdown_editors', library: (plot if LandgrabService.attachments_enabled?) %>
 
   <%= form.submit class: 'btn btn-primary' %>
+  <%= link_to 'Cancel', plot.persisted? ? admin_plot_path(plot) : admin_plots_path, class: 'btn btn-link' %>
 <% end %>

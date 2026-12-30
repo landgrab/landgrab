@@ -87,4 +87,5 @@
     </div>
   </div>
   <%= form.submit class: 'btn btn-primary' %>
+  <%= link_to 'Cancel', price.persisted? ? admin_price_path(price) : admin_prices_path, class: 'btn btn-link' %>
 <% end %>
