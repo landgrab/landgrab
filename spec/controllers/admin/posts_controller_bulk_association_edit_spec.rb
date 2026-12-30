@@ -45,6 +45,17 @@ RSpec.describe Admin::PostsController do
     end
   end
 
+  describe 'GET bulk_association_edit for a plot with no tiles' do
+    it 'says so instead of drawing a blank map' do
+      empty_plot = create(:plot, title: 'Empty Plot', polygon: 'POLYGON ((-2.02018 53.51576, -2.02002 53.51591, -2.01981 53.51558, -2.02018 53.51576))')
+
+      get :bulk_association_edit, params: { id: post_record.hashid, plot: empty_plot.hashid }
+
+      expect(response.body).to include('has no tiles to choose from yet')
+      expect(response.body).not_to include('L.map(')
+    end
+  end
+
   describe 'POST bulk_association_update' do
     it 'makes the post associated with exactly the listed tiles' do
       post :bulk_association_update, params: { id: post_record.hashid, w3w_list: "#{unassociated_tile.w3w},\n#{tile_in_other_plot.w3w}" }
