@@ -17,13 +17,7 @@
     <% end %>
     <div class="row">
       <div class="col-12 col-sm-4">
-        <% if @project.website %>
-          <%= link_to @project.website do %>
-            <%= image_tag @project.logo_for_display(:thumb), class: 'img-fluid', alt: "#{@project.title} logo" %>
-          <% end %>
-        <% else %>
-          <%= image_tag @project.logo_for_display(:thumb), class: 'img-fluid', alt: "#{@project.title} logo" %>
-        <% end %>
+        <%= render 'layouts/linked_logo', record: @project %>
       </div>
       <div class="col-12 col-sm-8">
         <%= markdown(@project.welcome_text) %>
