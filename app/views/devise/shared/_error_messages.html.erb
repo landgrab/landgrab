@@ -1,3 +1,1 @@
-<% resource.errors.full_messages.each do |message| %>
-  <%= bootstrap_alert message %>
-<% end %>
+<%= render 'layouts/form_errors', errors: resource.errors %>
