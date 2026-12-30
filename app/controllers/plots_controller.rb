@@ -5,7 +5,7 @@ class PlotsController < ApplicationController
   skip_before_action :authenticate_user!, only: %i[show embed]
 
   def show
-    log_event_mixpanel('Plots: Show', { authed: user_signed_in?, plot: @plot.hashid, project: @plot.project&.hashid })
+    log_event_mixpanel('Plots: Show', { authed: user_signed_in?, plot: @plot.hashid, project: @plot.project.hashid })
   end
 
   def posts; end

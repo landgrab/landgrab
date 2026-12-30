@@ -26,10 +26,7 @@
       <tr>
         <th>Created</th>
         <td>
-          <%= price.created_at.to_fs(:admin_timestamp) %>
-          <% if price.created_at != price.updated_at %>
-            (updated <%= price.updated_at.to_fs(:admin_timestamp) %>)
-          <% end %>
+          <%= admin_created_and_updated(price) %>
         </td>
       </tr>
     </tbody>

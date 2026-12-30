@@ -31,6 +31,12 @@ RSpec.describe TilesController do
       expect(response.body).not_to include(other_tile.w3w)
     end
 
+    it 'draws no table of headings for a plot without tiles' do
+      get :index, params: { plot: create(:plot).hashid }
+
+      expect(response.parsed_body.at_css('table')).to be_nil
+    end
+
     it 'draws no map for a plot without tiles' do
       get :index, params: { plot: create(:plot, polygon: 'POLYGON ((1 51.5, 1.001 51.5, 1.001 51.501, 1 51.501, 1 51.5))').hashid }
 

@@ -71,10 +71,7 @@
       <tr>
         <th>Created</th>
         <td>
-          <%= project.created_at.to_fs(:admin_timestamp) %>
-          <% if project.created_at != project.updated_at %>
-            (updated <%= project.updated_at.to_fs(:admin_timestamp) %>)
-          <% end %>
+          <%= admin_created_and_updated(project) %>
         </td>
       </tr>
     </tbody>

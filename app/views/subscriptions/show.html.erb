@@ -48,7 +48,7 @@
       <%= link_to 'search for a tile', find_tile_project_path(@subscription.project), class: 'btn btn-primary' %>
       or pick one of the plots below to choose one from the map.
     </p>
-    <% if @subscription.project&.plots&.any? %>
+    <% if @subscription.project.plots.any? %>
       <div class="row">
         <% @subscription.project.plots.reorder(id: :desc).limit(2).each do |plot| %>
           <div class="col-12 col-sm-6 col-lg-4 col-xl-3 mb-4">

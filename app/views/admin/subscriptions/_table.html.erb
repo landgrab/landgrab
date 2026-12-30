@@ -22,7 +22,7 @@
             <% if subscription.subscribed? %>
               <%= link_to subscription.subscriber.full_name, admin_user_path(subscription.subscriber) %>
               <br>
-              <%= subscription.subscriber.email %>
+              <%= mail_to subscription.subscriber.email %>
             <% else %>
               Unregistered
             <% end %>
@@ -31,7 +31,7 @@
             <% if subscription.redeemed? %>
               <%= link_to subscription.redeemer.full_name, admin_user_path(subscription.redeemer) %>
               <br>
-              <%= subscription.redeemer.email %>
+              <%= mail_to subscription.redeemer.email %>
             <% else %>
               Not redeemed yet
             <% end %>

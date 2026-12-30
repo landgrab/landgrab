@@ -25,10 +25,7 @@
       <tr>
         <th>Created</th>
         <td>
-          <%= promo_code.created_at.to_fs(:admin_timestamp) %>
-          <% if promo_code.created_at != promo_code.updated_at %>
-            (updated <%= promo_code.updated_at.to_fs(:admin_timestamp) %>)
-          <% end %>
+          <%= admin_created_and_updated(promo_code) %>
         </td>
       </tr>
     </tbody>

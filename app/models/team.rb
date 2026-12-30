@@ -45,7 +45,8 @@ class Team < ApplicationRecord
     posts.published.order(published_at: :desc)
   end
 
+  # Use the saved slug so a form that is re-rendered with an unsaved slug edit still posts to the right team
   def to_param
-    slug
+    slug_in_database.presence || slug
   end
 end

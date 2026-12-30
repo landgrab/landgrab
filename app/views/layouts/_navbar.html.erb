@@ -1,14 +1,10 @@
 <nav class="navbar navbar-expand-lg navbar-light border-bottom">
   <div class="container-fluid">
-    <% if ENV.fetch('SITE_LOGO_URL', false) %>
-      <a class="navbar-brand" href="/">
-        <%= image_tag ENV.fetch('SITE_LOGO_URL'),
-                      alt: "#{LandgrabService.site_title} logo",
-                      height: 50,
-                      class: 'd-inline-block align-text-top rounded' %>
-      </a>
-    <% end %>
-    <a class="navbar-brand" href="/">
+    <a class="navbar-brand d-flex align-items-center gap-3" href="<%= root_path %>">
+      <% if ENV.fetch('SITE_LOGO_URL', false) %>
+        <%# Decorative: the title beside it already names the link %>
+        <%= image_tag ENV.fetch('SITE_LOGO_URL'), alt: '', height: 50, class: 'rounded' %>
+      <% end %>
       <%= LandgrabService.site_title %>
     </a>
     <% if current_project %>

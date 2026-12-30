@@ -10,6 +10,6 @@ class MarkdownCustomUnlinkedRenderer < MarkdownCustomRenderer
     slug = YoutubeVideo.id_from(link)
     return youtube_embed(slug) if slug.present?
 
-    link
+    ERB::Util.html_escape(link)
   end
 end
