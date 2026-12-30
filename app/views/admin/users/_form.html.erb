@@ -76,7 +76,7 @@
       <%= form.label :team_id, class: 'col-form-label' %>
     </div>
     <div class="col-sm-3">
-      <%= form.collection_select :team_id, Team.order(:title), :id, :title, { include_blank: '[ No team ]' }, { class: 'form-control', aria: { describedby: 'teamHelp' } } %>
+      <%= form.collection_select :team_id, Team.order(:title), :id, :title, { include_blank: '[ No team ]' }, { class: 'form-select', aria: { describedby: 'teamHelp' } } %>
     </div>
     <div class="col-sm-7">
       <span id="teamHelp" class="form-text">

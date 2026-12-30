@@ -31,7 +31,7 @@ module FiltererHelper
     selected_result = params[key].is_a?(Array) ? params[key] : params[key]&.split(',')
     options = enum_hash.keys
     options.unshift('BLANK') if include_blank
-    input = select_tag(key, options_for_select(options, selected_result), multiple: true, size: [options.length, size].min, include_blank: '[ Stripe Status ]', class: 'form-control')
+    input = select_tag(key, options_for_select(options, selected_result), multiple: true, size: [options.length, size].min, include_blank: '[ Stripe Status ]', class: 'form-select')
 
     label = label_tag key, key.to_s.titleize, class: 'visually-hidden'
 
