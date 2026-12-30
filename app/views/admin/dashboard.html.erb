@@ -4,7 +4,7 @@
 <p>The following users currently have admin access:</p>
 <ul>
 <% User.where(admin: true).find_each do |user| %>
-  <li><%= link_to user.full_name, admin_user_path(user) %> - <%= user.email %></li>
+  <li><%= link_to user.full_name, admin_user_path(user) %> - <%= mail_to user.email %></li>
 <% end %>
 </ul>
 
