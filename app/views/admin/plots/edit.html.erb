@@ -1,4 +1,4 @@
-<h1><%= admin_title 'Editing Plot' %></h1>
+<h1><%= admin_title @plot, suffix: 'Edit' %></h1>
 
 <% case @plot.tile_population_status %>
 <% when 'pending' %>
