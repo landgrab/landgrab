@@ -9,34 +9,36 @@
 <p><%= page_entries_info @bulletins %></p>
 
 <% if @bulletins.any? %>
-  <table class="table">
-    <thead>
-      <tr>
-        <th>Subject</th>
-        <th>Posts</th>
-        <th>Status</th>
-        <th>Sent</th>
-        <th>Failed</th>
-        <th>Author</th>
-        <th>Created</th>
-      </tr>
-    </thead>
-
-    <tbody style="font-variant-numeric: tabular-nums;">
-      <% @bulletins.each do |bulletin| %>
-        <% counts = @delivery_counts.fetch(bulletin.id, { sent: 0, failed: 0 }) %>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
         <tr>
-          <td><%= link_to bulletin.subject, admin_bulletin_path(bulletin) %></td>
-          <td><%= truncate(bulletin.posts.map(&:title).to_sentence, length: 75) %></td>
-          <td><%= render_bulletin_status(bulletin) %></td>
-          <td><%= bulletin.confirmed? ? counts[:sent] : '-' %></td>
-          <td><%= bulletin.confirmed? ? counts[:failed] : '-' %></td>
-          <td><%= bulletin.author.display_name %></td>
-          <td><%= bulletin.created_at.to_fs(:short) %></td>
+          <th>Subject</th>
+          <th>Posts</th>
+          <th>Status</th>
+          <th>Sent</th>
+          <th>Failed</th>
+          <th>Author</th>
+          <th>Created</th>
         </tr>
-      <% end %>
-    </tbody>
-  </table>
+      </thead>
+
+      <tbody style="font-variant-numeric: tabular-nums;">
+        <% @bulletins.each do |bulletin| %>
+          <% counts = @delivery_counts.fetch(bulletin.id, { sent: 0, failed: 0 }) %>
+          <tr>
+            <td><%= link_to bulletin.subject, admin_bulletin_path(bulletin) %></td>
+            <td><%= truncate(bulletin.posts.map(&:title).to_sentence, length: 75) %></td>
+            <td><%= render_bulletin_status(bulletin) %></td>
+            <td><%= bulletin.confirmed? ? counts[:sent] : '-' %></td>
+            <td><%= bulletin.confirmed? ? counts[:failed] : '-' %></td>
+            <td><%= bulletin.author.display_name %></td>
+            <td><%= bulletin.created_at.to_fs(:short) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
 <% end %>
 
 <%= paginate @bulletins, theme: 'bootstrap-5' %>

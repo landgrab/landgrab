@@ -9,37 +9,39 @@
     <% end %>
   </p>
 <% else %>
-  <table class="table">
-    <thead>
-      <tr>
-        <th>Title</th>
-        <% if project.nil? %>
-          <th>Project</th>
-        <% end %>
-        <th>Amount</th>
-        <th>Stripe ID</th>
-        <th>Created</th>
-      </tr>
-    </thead>
-
-    <tbody>
-      <% prices.each do |price| %>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
         <tr>
-          <td><%= link_to price.title, admin_price_path(price) %></td>
+          <th>Title</th>
           <% if project.nil? %>
-            <td>
-              <%= link_to price.project.title, admin_project_path(price.project) %>
-            </td>
+            <th>Project</th>
           <% end %>
-          <td><%= price.amount_display %></td>
-          <td>
-            <%= stripe_dashboard_link 'prices', price.stripe_id %>
-          </td>
-          <td><%= price.created_at.to_fs(:short) %></td>
+          <th>Amount</th>
+          <th>Stripe ID</th>
+          <th>Created</th>
         </tr>
-      <% end %>
-    </tbody>
-  </table>
+      </thead>
+
+      <tbody>
+        <% prices.each do |price| %>
+          <tr>
+            <td><%= link_to price.title, admin_price_path(price) %></td>
+            <% if project.nil? %>
+              <td>
+                <%= link_to price.project.title, admin_project_path(price.project) %>
+              </td>
+            <% end %>
+            <td><%= price.amount_display %></td>
+            <td>
+              <%= stripe_dashboard_link 'prices', price.stripe_id %>
+            </td>
+            <td><%= price.created_at.to_fs(:short) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
 <% end %>
 
 <% if project.present? %>

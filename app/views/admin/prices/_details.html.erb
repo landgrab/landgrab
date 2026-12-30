@@ -1,38 +1,40 @@
-<table class="table">
-  <tbody>
-    <tr>
-      <th>Title</th>
-      <td><%= price.title %></td>
-    </tr>
+<div class="table-responsive">
+  <table class="table">
+    <tbody>
+      <tr>
+        <th>Title</th>
+        <td><%= price.title %></td>
+      </tr>
 
-    <tr>
-      <th>Amount & Frequency Display</th>
-      <td><%= price.amount_display %></td>
-    </tr>
+      <tr>
+        <th>Amount & Frequency Display</th>
+        <td><%= price.amount_display %></td>
+      </tr>
 
-    <tr>
-      <th>Description</th>
-      <td><%= price.description.presence || '—' %></td>
-    </tr>
+      <tr>
+        <th>Description</th>
+        <td><%= price.description.presence || '—' %></td>
+      </tr>
 
-    <tr>
-      <th>Stripe ID</th>
-      <td>
-        <%= stripe_dashboard_link 'prices', price.stripe_id %>
-      </td>
-    </tr>
+      <tr>
+        <th>Stripe ID</th>
+        <td>
+          <%= stripe_dashboard_link 'prices', price.stripe_id %>
+        </td>
+      </tr>
 
-    <tr>
-      <th>Created</th>
-      <td>
-        <%= price.created_at.to_fs(:admin_timestamp) %>
-        <% if price.created_at != price.updated_at %>
-          (updated <%= price.updated_at.to_fs(:admin_timestamp) %>)
-        <% end %>
-      </td>
-    </tr>
-  </tbody>
-</table>
+      <tr>
+        <th>Created</th>
+        <td>
+          <%= price.created_at.to_fs(:admin_timestamp) %>
+          <% if price.created_at != price.updated_at %>
+            (updated <%= price.updated_at.to_fs(:admin_timestamp) %>)
+          <% end %>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
 <p>
   Use the link below to send customers directly to the checkout page for this price:
