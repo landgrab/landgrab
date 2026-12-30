@@ -1,7 +1,7 @@
 <% featured ||= false %>
 <%# tile_count and available_tile_count can be passed in when counted for many plots at once %>
 <% tile_count = local_assigns.fetch(:tile_count) { plot.tiles.size } %>
-<% available_tile_count = local_assigns.fetch(:available_tile_count) { plot.non_subscribed_tiles.size } %>
+<% available_tile_count = local_assigns.fetch(:available_tile_count) { plot.tiles.available.size } %>
 
 <div class="card mb-3">
   <%= image_tag plot.hero_image_for_display(:web), class: 'card-img-top img-fluid', alt: "Hero image for #{plot.title} plot" %>

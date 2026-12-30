@@ -76,10 +76,6 @@ class Plot < ApplicationRecord
     "POLYGON ((#{polygon.coordinates.first.map { |coord| coord.map { |x| format('%.6f', x) }.join(' ') }.join(', ')}))"
   end
 
-  def non_subscribed_tiles
-    tiles.where.missing(:latest_subscription)
-  end
-
   def overlapping_polygons
     return if polygon.nil?
 
