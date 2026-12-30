@@ -2,7 +2,10 @@
 
 RSpec.describe 'layouts/_navbar' do
   before do
-    allow(view).to receive_messages(current_project: nil, current_user: nil, user_signed_in?: false)
+    # These come from the controller, which a view spec doesn't have
+    without_partial_double_verification do
+      allow(view).to receive_messages(current_project: nil, current_user: nil, user_signed_in?: false)
+    end
     stub_const('ENV', ENV.to_h.merge('SITE_LOGO_URL' => 'https://example.com/logo.png'))
   end
 
