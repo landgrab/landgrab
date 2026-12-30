@@ -9,11 +9,11 @@ namespace :post do
       view_count = views.map(&:user_id).uniq.count
       data = {
         post_hashid: post.hashid,
-        title: post.title.tr(',', '_'),
+        title: post.title,
         unique_non_admin_view_count: view_count
       }
-      puts data.keys.join(',') if idx.zero?
-      puts data.values.join(',')
+      puts CSV.generate_line(data.keys) if idx.zero?
+      puts CSV.generate_line(data.values)
     end
   end
 end
