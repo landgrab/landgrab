@@ -21,7 +21,7 @@
                       "#{LandgrabService::SOURCE_CODE_REPO_URL}/commit/#{ENV.fetch('HEROKU_SLUG_COMMIT')}" %>
           <% if ENV.fetch('HEROKU_RELEASE_CREATED_AT', nil).present? %>
             <br>
-            (deployed <%= time_ago_in_words(DateTime.strptime(ENV.fetch('HEROKU_RELEASE_CREATED_AT'))) %> ago)
+            (deployed <%= time_ago_in_words(Time.zone.parse(ENV.fetch('HEROKU_RELEASE_CREATED_AT'))) %> ago)
           <% end %>
         <% else %>
           Unknown
