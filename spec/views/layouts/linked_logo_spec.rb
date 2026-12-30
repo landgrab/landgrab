@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe 'layouts/_linked_logo' do
+RSpec.describe 'layouts/_linked_logo' do # rubocop:disable RSpec/DescribeClass
   def logo_link(project)
     render 'layouts/linked_logo', record: project
     Nokogiri::HTML5.fragment(rendered).at_css('a')
