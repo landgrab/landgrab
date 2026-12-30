@@ -11,6 +11,23 @@ RSpec.describe FiltererHelper do
     end
   end
 
+  describe '#render_filter_submit' do
+    let(:links) { Nokogiri::HTML.fragment(helper.render_filter_submit).css('a') }
+
+    it 'has no clear link without any filters' do
+      allow(helper).to receive(:params).and_return(ActionController::Parameters.new(page: '2'))
+
+      expect(links).to be_empty
+    end
+
+    it 'links back to the unfiltered page when filtered' do
+      allow(helper).to receive(:params).and_return(ActionController::Parameters.new(title: 'oak'))
+      helper.request.path = '/admin/posts'
+
+      expect(links.map { |link| [link.text, link['href']] }).to eq([['Clear', '/admin/posts']])
+    end
+  end
+
   describe '#grouped_plot_options' do
     let!(:project) { create(:project, title: 'Alpha Project') }
     let!(:plot) { create(:plot, project:, title: 'Grouped Plot') }
