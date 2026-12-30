@@ -13,6 +13,11 @@
 
     <%= form.submit 'Choose Plot', class: 'btn btn-primary' %>
   <% end %>
+<% elsif @plot.tiles.empty? %>
+  <p>
+    The <%= link_to @plot.title, admin_plot_path(@plot) %> plot has no tiles to choose from yet.
+  </p>
+  <%= link_to 'Choose another plot', bulk_association_edit_admin_post_path(@post), class: 'btn btn-secondary' %>
 <% else %>
   <p>
     Bulk associating post <%= link_to @post.title, admin_post_path(@post) %> to selected tiles in plot:
