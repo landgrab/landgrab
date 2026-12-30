@@ -12,7 +12,7 @@
   <div class="row">
     <div class="col mb-3">
       <%= f.label :password, class: 'form-label' %>
-      <%= f.password_field :password, autocomplete: 'new-password', required: true, class: 'form-control', aria: { describedby: 'passwordHelp' } %>
+      <%= f.password_field :password, autocomplete: 'new-password', required: true, minlength: @minimum_password_length, class: 'form-control', aria: { describedby: 'passwordHelp' } %>
       <div id="passwordHelp" class="form-text">
         (<%= @minimum_password_length %> characters minimum)
       </div>

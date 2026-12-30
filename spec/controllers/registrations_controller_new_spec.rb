@@ -163,4 +163,13 @@ RSpec.describe RegistrationsController do
       expect(response.body).to include('Benefits of the public one')
     end
   end
+
+  describe 'GET registrations#new password field' do
+    it 'has the browser check the length of the new password' do
+      get :new
+
+      password_field = response.parsed_body.at_css('input#user_password')
+      expect(password_field['minlength']).to eq Devise.password_length.min.to_s
+    end
+  end
 end
