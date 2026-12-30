@@ -48,7 +48,7 @@ total_count ||= nil %>
             <td><%= post.author.display_name %></td>
           <% end %>
           <% if cols.include?('created') %>
-            <td><%= post.created_at.to_formatted_s(:short) %></td>
+            <td><%= post.created_at.to_fs(:short) %></td>
           <% end %>
           <% if cols.include?('published') %>
             <td>

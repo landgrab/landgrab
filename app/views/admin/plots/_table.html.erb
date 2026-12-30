@@ -24,7 +24,7 @@
         <tr>
           <td><%= link_to plot.title, admin_plot_path(plot) %></td>
           <td><%= link_to plot.project.title, admin_project_path(plot.project) %></td>
-          <td><%= plot.created_at.to_formatted_s(:short) %></td>
+          <td><%= plot.created_at.to_fs(:short) %></td>
           <td><%= pluralize(plot.polygon.coordinates.first.length, 'point') %></td>
           <td><%= tile_counts.fetch(plot.id, 0) %></td>
           <td>~ <%= plot.area_formatted_metric %></td>
