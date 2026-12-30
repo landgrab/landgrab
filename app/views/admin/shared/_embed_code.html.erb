@@ -1,0 +1,6 @@
+<%# A copyable snippet for putting one of the embeddable maps on another website %>
+<%# locals: (url:) %>
+<%= render 'layouts/copy_to_clipboard',
+           copytext: "<iframe width=\"100%\" height=\"500px\" src=\"#{url}\"></iframe>",
+           copycta: 'Copy Embed Code',
+           cta_width: '200px' %>
