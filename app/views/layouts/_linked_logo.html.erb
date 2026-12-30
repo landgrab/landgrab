@@ -1,0 +1,4 @@
+<%# A project's or team's logo, linking to its website when it has one %>
+<%# locals: (record:, image_class: 'img-fluid') %>
+<% logo = image_tag record.logo_for_display(:thumb), class: image_class, alt: "#{record.title} logo" %>
+<%= link_to_if record.website.present?, logo, record.website %>

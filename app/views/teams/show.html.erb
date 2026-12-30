@@ -7,13 +7,7 @@
   <div class="col-md-8">
     <div class="row">
       <div class="col-12 col-sm-4">
-        <% if @team.website %>
-          <%= link_to @team.website do %>
-            <%= image_tag @team.logo_for_display(:thumb), class: 'img-fluid rounded', alt: "#{@team.title} logo" %>
-          <% end %>
-        <% else %>
-          <%= image_tag @team.logo_for_display(:thumb), class: 'img-fluid rounded', alt: "#{@team.title} logo" %>
-        <% end %>
+        <%= render 'layouts/linked_logo', record: @team, image_class: 'img-fluid rounded' %>
       </div>
       <div class="col-12 col-sm-8">
         <% if user_signed_in? %>
