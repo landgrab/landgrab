@@ -16,7 +16,8 @@
 
   <%= button_to 'Redeem for myself',
               redeem_own_subscription_path(@subscription),
-              class: 'btn btn-secondary' %>
+              class: 'btn btn-secondary',
+              form: { onsubmit: "return confirm('Redeem this subscription for yourself? It can then no longer be given as a gift.')" } %>
 
   <p class="mt-4">
     You can send the gift directly (e.g. via WhatsApp) by sharing the link below.
@@ -66,7 +67,8 @@
 
     <%= button_to 'I want this for myself!',
                 redeem_own_subscription_path(@subscription),
-                class: 'btn btn-primary btn-inline' %>
+                class: 'btn btn-primary btn-inline',
+                form: { onsubmit: "return confirm('Redeem this subscription for yourself? It can then no longer be given as a gift.')" } %>
   </p>
 
   <h2>Send as a gift</h2>
