@@ -11,7 +11,7 @@
     <% else %>
       (but has no subscriber yet)
     <% end %>
-    (since <%= @tile.latest_subscription.created_at.strftime('%e %b %Y %H:%M:%S') %>).
+    (since <%= @tile.latest_subscription.created_at.to_fs(:admin_timestamp) %>).
   <% else %>
     This tile is not currently subscribed.
   <% end %>
@@ -19,7 +19,7 @@
     <p>
       Previous subscription:
       <%= link_to previous_sub.hashid, admin_subscription_path(previous_sub) %>
-      (since <%= previous_sub.created_at.strftime('%e %b %Y %H:%M:%S') %>)
+      (since <%= previous_sub.created_at.to_fs(:admin_timestamp) %>)
     </p>
   <% end %>
 </p>

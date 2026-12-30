@@ -47,8 +47,8 @@
         </td>
         <td><%= render_subscription_price(subscription) || 'Not set' %></td>
         <td><%= render_subscription_status(subscription) || 'NOT SET' %></td>
-        <td><%= subscription.created_at.strftime('%e %b %Y %H:%M:%S') %></td>
-        <td><%= subscription.updated_at.strftime('%e %b %Y %H:%M:%S') %></td>
+        <td><%= subscription.created_at.to_fs(:admin_timestamp) %></td>
+        <td><%= subscription.updated_at.to_fs(:admin_timestamp) %></td>
       </tr>
     <% end %>
   </tbody>
