@@ -16,6 +16,14 @@ module AdminHelper
     "#{days.to_sentence(last_word_connector: ' and ')} days"
   end
 
+  # When a record was created, and last updated if it has been since
+  def admin_created_and_updated(record)
+    created = record.created_at.to_fs(:admin_timestamp)
+    return created if record.created_at == record.updated_at
+
+    "#{created} (updated #{record.updated_at.to_fs(:admin_timestamp)})"
+  end
+
   def admin_title(resource_or_model, prefix: nil, suffix: nil)
     cls = case resource_or_model
           when String

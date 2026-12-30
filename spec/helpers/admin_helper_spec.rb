@@ -7,6 +7,23 @@ RSpec.describe AdminHelper do
     end
   end
 
+  describe '#admin_created_and_updated' do
+    let(:created_at) { Time.zone.local(2026, 1, 2, 9, 30) }
+
+    it 'gives just the creation time for a record never updated' do
+      price = build(:price, created_at:, updated_at: created_at)
+
+      expect(helper.admin_created_and_updated(price)).to eq(created_at.to_fs(:admin_timestamp))
+    end
+
+    it 'adds when it was last updated' do
+      price = build(:price, created_at:, updated_at: created_at + 1.day)
+
+      expect(helper.admin_created_and_updated(price))
+        .to eq("#{created_at.to_fs(:admin_timestamp)} (updated #{(created_at + 1.day).to_fs(:admin_timestamp)})")
+    end
+  end
+
   describe '#stripe_dashboard_link' do
     before do
       allow(ENV).to receive(:fetch).and_call_original
