@@ -34,7 +34,7 @@ module SubscriptionsHelper
 
   def subscription_redemption_text(subscription, current_user)
     if subscription.subscribed_by?(current_user)
-      msg = "Sponsored by you since #{subscription.created_at.to_date.strftime('%d %B %Y')}"
+      msg = "Sponsored by you since #{subscription.created_at.to_date.strftime('%-d %B %Y')}"
       if subscription.redeemed?
         if subscription.redeemed_by?(current_user)
           msg # no need to state that they are both subscribing _and_ redeeming.

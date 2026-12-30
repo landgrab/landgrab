@@ -20,7 +20,7 @@
         <%= comment.author == current_user ? 'You' : comment.author.first_name %>
         <%= comment.public? ? '(publicly)' : '(privately)' %>
         on
-        <%= comment.created_at.strftime('%d %b %Y') %>:
+        <%= comment.created_at.strftime('%-d %b %Y') %>:
       </b>
       <%= render_comment_text(comment) %>
     </div>
