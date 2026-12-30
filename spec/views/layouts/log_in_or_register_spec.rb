@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe 'layouts/_log_in_or_register' do
+RSpec.describe 'layouts/_log_in_or_register' do # rubocop:disable RSpec/DescribeClass
   it 'links to logging in and registering, and says what for' do
     render 'layouts/log_in_or_register', purpose: 'to subscribe to this tile'
 
