@@ -21,13 +21,7 @@
     </tr>
     <tr>
       <th>Project</th>
-      <td>
-        <% if @plot.project.present? %>
-          <%= link_to @plot.project.title, admin_project_path(@plot.project) %>
-        <% else %>
-          None; plot is not associated with a project
-        <% end %>
-      </td>
+      <td><%= link_to @plot.project.title, admin_project_path(@plot.project) %></td>
     </tr>
     <tr>
       <th>Polygon</th>

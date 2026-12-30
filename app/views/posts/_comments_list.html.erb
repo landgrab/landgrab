@@ -22,7 +22,7 @@
         on
         <%= comment.created_at.strftime('%d %b %Y') %>:
       </b>
-      <%= simple_format(h(comment.text), {}, sanitize: false) %>
+      <%= render_comment_text(comment) %>
     </div>
   <% end %>
 <% end %>

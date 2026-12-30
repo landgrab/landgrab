@@ -43,8 +43,7 @@
           <% end %>
         </td>
         <td>
-          <%= link_to subscription.stripe_id,
-                        "#{ENV.fetch('STRIPE_DASHBOARD_URL')}/subscriptions/#{subscription.stripe_id}" %>
+          <%= stripe_dashboard_link 'subscriptions', subscription.stripe_id %>
         </td>
         <td><%= render_subscription_price(subscription) || 'Not set' %></td>
         <td><%= render_subscription_status(subscription) || 'NOT SET' %></td>

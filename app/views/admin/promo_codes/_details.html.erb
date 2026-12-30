@@ -14,8 +14,7 @@
       <th>Stripe ID</th>
       <td>
         <% if promo_code.stripe_id.present? %>
-          <%= link_to promo_code.stripe_id,
-                      "#{ENV.fetch('STRIPE_DASHBOARD_URL')}/promotion_codes/#{promo_code.stripe_id}" %>
+          <%= stripe_dashboard_link 'promotion_codes', promo_code.stripe_id %>
         <% else %>
           —
         <% end %>

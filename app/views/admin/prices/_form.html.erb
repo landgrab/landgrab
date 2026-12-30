@@ -24,7 +24,7 @@
       <%= form.label :project_id, class: 'col-form-label' %>
     </div>
     <div class="col-sm-5">
-      <%= form.collection_select :project_id, Project.order(:title), :id, :title, { include_blank: '[ No Project ]' }, { class: 'form-control', aria: { describedby: 'projectIdHelp' } } %>
+      <%= form.collection_select :project_id, Project.order(:title), :id, :title, { include_blank: '[ Select Project ]' }, { required: true, class: 'form-select', aria: { describedby: 'projectIdHelp' } } %>
     </div>
     <div class="col-sm-5">
       <span id="projectIdHelp" class="form-text">

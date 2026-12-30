@@ -27,8 +27,8 @@ RSpec.describe Admin::PostsController do
     it 'pre-selects every tile already associated, including those outside the plot' do
       do_get
 
-      expect(response.body).to include("w3wList.add('apple.banana.cherry')", "w3wList.add('kiwi.melon.pear')")
-      expect(response.body).not_to include("w3wList.add('grape.orange.lemon')")
+      seeded = response.body[/(\[[^\[\]]*\])\.forEach\(\(w3w\) => w3wList\.add/, 1]
+      expect(JSON.parse(seeded)).to contain_exactly('apple.banana.cherry', 'kiwi.melon.pear')
     end
 
     it 'links back to the post being associated' do

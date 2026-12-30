@@ -53,9 +53,8 @@
   <div class="col-md-6">
     <h2>Specific Tile Updates</h2>
     <%= render 'posts/list_group',
-            posts: @tile.posts.published.order(published_at: :desc).limit(11),
-            show_preview: true,
-            limit: 10 %>
+            posts: @tile.posts.published.order(published_at: :desc),
+            show_preview: true %>
   </div>
   <div class="col-md-6">
     <h2>Latest Project Updates</h2>

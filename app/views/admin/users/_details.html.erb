@@ -43,8 +43,7 @@
 <p>
   <strong>Stripe Customer ID:</strong>
   <% if user.stripe_customer_id.present? %>
-    <%= link_to user.stripe_customer_id,
-                "#{ENV.fetch('STRIPE_DASHBOARD_URL')}/customers/#{user.stripe_customer_id}" %>
+    <%= stripe_dashboard_link 'customers', user.stripe_customer_id %>
   <% else %>
     -
   <% end %>

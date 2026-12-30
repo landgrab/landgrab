@@ -21,6 +21,7 @@ class Post < ApplicationRecord
     has_one_attached :hero_image do |attachable|
       attachable.variant :thumb, resize_to_fill: [100, 100]
     end
+    validates :hero_image, image_attachment: true
   end
 
   validates :title, presence: true

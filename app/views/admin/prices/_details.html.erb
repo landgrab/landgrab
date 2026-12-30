@@ -18,8 +18,7 @@
     <tr>
       <th>Stripe ID</th>
       <td>
-        <%= link_to price.stripe_id,
-                    "#{ENV.fetch('STRIPE_DASHBOARD_URL')}/prices/#{price.stripe_id}" %>
+        <%= stripe_dashboard_link 'prices', price.stripe_id %>
       </td>
     </tr>
 

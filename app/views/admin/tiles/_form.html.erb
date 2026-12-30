@@ -3,7 +3,7 @@
 
   <div class="mb-3">
     <%= form.label :w3w, class: 'form-label' %>
-    <%= form.text_field :w3w, class: 'form-control', aria: { describedby: 'w3wHelp' } %>
+    <%= form.text_field :w3w, required: true, class: 'form-control', aria: { describedby: 'w3wHelp' } %>
     <div id="w3wHelp" class="form-text">
       Enter 3 words from
       <%= link_to 'What3Words', 'https://what3words.com/' %>
