@@ -63,4 +63,21 @@ RSpec.describe Team do
       expect(team.errors[:website]).to contain_exactly('must be a valid URL, starting with http:// or https://')
     end
   end
+
+  describe '#to_param' do
+    it 'keeps pointing at the saved team while a new slug is unsaved' do
+      create(:team, slug: 'taken')
+      team = create(:team, slug: 'mine')
+
+      expect(team.update(slug: 'taken')).to be(false)
+      expect(team.to_param).to eq('mine')
+    end
+
+    it 'follows the slug once it is saved' do
+      team = create(:team, slug: 'mine')
+      team.update!(slug: 'renamed')
+
+      expect(team.to_param).to eq('renamed')
+    end
+  end
 end
