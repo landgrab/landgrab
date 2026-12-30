@@ -5,7 +5,7 @@
     Subscribed by
     <%= @subscription.subscribed_by?(current_user) ? 'you' : @subscription.subscriber.first_name %>
     since
-    <%= @subscription.created_at.to_date.strftime('%d %B %Y') %>
+    <%= @subscription.created_at.to_date.strftime('%-d %B %Y') %>
     <% if @subscription.redeemed? %>
       and redeemed by
       <%= @subscription.redeemed_by?(current_user) ? 'you' : @subscription.redeemer.first_name %>!
