@@ -10,7 +10,7 @@
   title: 'Share via Facebook',
   size: image_size %>
 <% end %>
-<%= link_to "https://www.linkedin.com/shareArticle?mini=true&url=#{CGI.escape(share_url)}", target: '_blank', rel: 'noopener',
+<%= link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{CGI.escape(share_url)}", target: '_blank', rel: 'noopener',
   style: 'text-decoration: none;' do %>
   <%= image_tag 'https://res.cloudinary.com/swra/image/upload/v1717706111/linkedin_ez8atd.png',
   alt: 'Post on LinkedIn',

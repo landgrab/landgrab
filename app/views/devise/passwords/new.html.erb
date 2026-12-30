@@ -7,7 +7,7 @@
 <%= form_for(resource, as: resource_name, url: user_password_path) do |f| %>
   <%= render "devise/shared/error_messages", resource: resource %>
 
-  <%= render 'users/form_email', form: f %>
+  <%= render 'users/form_email', form: f, autofocus: true %>
 
   <%= f.submit 'Send me reset password instructions',
                class: 'btn btn-primary' %>

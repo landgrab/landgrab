@@ -13,7 +13,7 @@
         <tr>
           <td><%= link_to post_view.post.title, admin_post_path(post_view.post) %></td>
           <td><%= link_to post_view.user.display_name, admin_user_path(post_view.user) %></td>
-          <td><%= post_view.created_at.to_formatted_s(:short) %></td>
+          <td><%= post_view.created_at.to_fs(:short) %></td>
         </tr>
       <% end %>
     </tbody>

@@ -85,7 +85,7 @@
     <tr>
       <th>Created</th>
       <td>
-        <%= @subscription.created_at.strftime('%e %b %Y %H:%M:%S') %>
+        <%= @subscription.created_at.to_fs(:admin_timestamp) %>
       </td>
     </tr>
   </tbody>

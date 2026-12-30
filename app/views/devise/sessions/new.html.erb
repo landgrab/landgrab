@@ -5,7 +5,7 @@
     <h1 class="text-center mb-4">Log in to<br><%= site_title %></h1>
 
     <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
-      <%= render 'users/form_email', form: f %>
+      <%= render 'users/form_email', form: f, autofocus: true %>
 
       <div class="mb-3">
         <div class="d-flex justify-content-between align-items-baseline">

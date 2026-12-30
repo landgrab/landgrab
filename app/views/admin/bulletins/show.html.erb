@@ -33,14 +33,14 @@
     </tr>
     <tr>
       <th>Created</th>
-      <td><%= @bulletin.created_at.strftime('%e %b %Y %H:%M:%S') %></td>
+      <td><%= @bulletin.created_at.to_fs(:admin_timestamp) %></td>
     </tr>
     <tr>
       <th>Status</th>
       <td>
         <%= render_bulletin_status(@bulletin) %>
         <% if @bulletin.confirmed? %>
-          confirmed <%= @bulletin.confirmed_at.strftime('%e %b %Y %H:%M:%S') %>
+          confirmed <%= @bulletin.confirmed_at.to_fs(:admin_timestamp) %>
         <% end %>
       </td>
     </tr>
@@ -78,7 +78,7 @@
           </td>
           <td><%= delivery.email || '-' %></td>
           <td><%= render_delivery_status(delivery) %></td>
-          <td><%= (delivery.sent_at || delivery.failed_at)&.to_formatted_s(:short) || '-' %></td>
+          <td><%= (delivery.sent_at || delivery.failed_at)&.to_fs(:short) || '-' %></td>
           <td><%= delivery.error %></td>
         </tr>
       <% end %>
