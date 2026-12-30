@@ -34,12 +34,14 @@
       </div>
 
       <% if current_user&.team == @team %>
-        <h2>Team Updates</h2>
-        <%= render 'posts/list_group',
-                    posts: @team.relevant_posts,
-                    show_preview: true,
-                    view_all_link: posts_team_path(@team),
-                    limit: 10 %>
+        <div class="col-12">
+          <h2>Team Updates</h2>
+          <%= render 'posts/list_group',
+                      posts: @team.relevant_posts,
+                      show_preview: true,
+                      view_all_link: posts_team_path(@team),
+                      limit: 10 %>
+        </div>
       <% end %>
     </div>
   </div>
