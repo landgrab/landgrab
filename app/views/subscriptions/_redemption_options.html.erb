@@ -1,4 +1,4 @@
-<% ri = @subscription.redemption_invite %>
+<% ri = subscription.redemption_invite %>
 <% if ri.present? %>
   <p>
     You've chosen to gift this subscription to
@@ -15,7 +15,7 @@
   </p>
 
   <%= button_to 'Redeem for myself',
-              redeem_own_subscription_path(@subscription),
+              redeem_own_subscription_path(subscription),
               class: 'btn btn-secondary' %>
 
   <p class="mt-4">
@@ -52,7 +52,7 @@
   <p>
     By gifting, you remain responsible for the subscription payment,
     but the gift recipient
-    <% if @subscription.tile.nil? %>
+    <% if subscription.tile.nil? %>
       can choose a tile
     <% else %>
       will enjoy the tile
@@ -65,7 +65,7 @@
     Just click...
 
     <%= button_to 'I want this for myself!',
-                redeem_own_subscription_path(@subscription),
+                redeem_own_subscription_path(subscription),
                 class: 'btn btn-primary btn-inline' %>
   </p>
 
@@ -88,5 +88,5 @@
     <%= mail_to LandgrabService.email_from_address, subject: 'Custom Certificate Request' %>.
   </p>
 
-  <%= render 'redemption_invites/form', redemption_invite: @subscription.build_redemption_invite %>
+  <%= render 'redemption_invites/form', redemption_invite: subscription.build_redemption_invite %>
 <% end %>
