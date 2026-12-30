@@ -3,8 +3,8 @@
 
 <% copyid = SecureRandom.hex %>
 
-<%= link_to '#',
-  style: 'text-decoration: none;',
+<%= button_tag type: 'button',
+  class: 'btn btn-link p-0 border-0 align-baseline',
   data: { clipboard_text: url, clipboard_status: "status_copy_#{copyid}" } do %>
   <%= image_tag 'https://res.cloudinary.com/swra/image/upload/v1717706111/link_prnvpr.png',
     alt: 'Copy Link',
