@@ -5,11 +5,9 @@
 
 <p>
 This plot
-<% if @plot.project.present? %>
-  is part of the
-  <%= link_to @plot.project.title, project_path(@plot.project) %>
-  project and
-<% end %>
+is part of the
+<%= link_to @plot.project.title, project_path(@plot.project) %>
+project and
 covers <%= @plot.area_formatted_acres %>
 (~ <%= @plot.area_formatted_metric %>).
 </p>

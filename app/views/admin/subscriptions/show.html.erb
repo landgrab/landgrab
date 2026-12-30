@@ -59,13 +59,7 @@
     </tr>
     <tr>
       <th>Project</th>
-      <td>
-        <% if @subscription.project.present? %>
-          <%= link_to @subscription.project.title, admin_project_path(@subscription.project) %>
-        <% else %>
-          NOT PRESENT
-        <% end %>
-      </td>
+      <td><%= link_to @subscription.project.title, admin_project_path(@subscription.project) %></td>
     </tr>
     <tr>
       <th>Stripe ID</th>
