@@ -13,32 +13,35 @@ namespace :subscription do
   desc 'Create fake subscription for testing'
   task fake_subscription: :environment do
     n = Integer(ENV.fetch('COUNT', '3'), 10)
-    Tile.available.sample(n).each do |tile|
+    Tile.available.where.not(plot_id: nil).includes(plot: :project).sample(n).each do |tile|
       fake_id = Array.new(8) { rand(0..9) }.join
       Subscription.create!(
         stripe_id: "sub_fake#{fake_id}",
         stripe_status: :trialing,
+        project: tile.project,
         tile:
       )
     end
   end
 
-  desc 'Create externally paid subscriptions'
+  desc 'Create externally paid subscriptions (PROJECT=slug)'
   task create_external: :environment do
     n = Integer(ENV.fetch('COUNT', '3'), 10)
+    project = Project.find_from_param!(ENV.fetch('PROJECT') { abort 'Set PROJECT to the slug of the project they belong to' })
     n.times do
       fake_id = Array.new(8) { rand(0..9) }.join
       Subscription.create!(
         stripe_id: "#{Subscription::EXTERNALLY_PAID_PREFIX}#{fake_id}",
-        stripe_status: :active
+        stripe_status: :active,
+        project:
       )
     end
   end
 
   desc 'Validate Stripe Customer Ownership'
   task validate_stripe_customer_ownership: :environment do
-    Subscription.where.not(stripe_id: nil).joins(:user).find_each do |subscr|
-      next if subscr.stripe_status_canceled?
+    Subscription.joins(:subscriber).includes(:subscriber).find_each do |subscr|
+      next if subscr.stripe_status_canceled? || subscr.stripe_id.start_with?('sub_fake', Subscription::EXTERNALLY_PAID_PREFIX)
 
       stripe_sub = Stripe::Subscription.retrieve(subscr.stripe_id).to_hash
       customer_id = stripe_sub.fetch(:customer)
