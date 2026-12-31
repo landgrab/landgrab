@@ -130,5 +130,13 @@ RSpec.describe PlotsController do
 
       expect(response.body).not_to include('tile-legend')
     end
+
+    # Following a tile inside the frame shows nothing, as the tile page refuses to be framed on another site
+    it 'opens a popup linking out of the frame when a tile is clicked' do
+      get :embed, params: { id: plot.hashid }
+
+      tiles = JSON.parse(response.parsed_body.at_css('[data-tiles]')['data-tiles'])
+      expect(tiles.sole.dig('properties', 'popupContent')).to include(tile_path(tile), 'target="_top"')
+    end
   end
 end
