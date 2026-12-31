@@ -19,13 +19,11 @@
       shown on the map below.
     <% end %>
   </p>
-  <% shown_tiles = linked_tiles + mentioned_tiles %>
-  <%# The map zooms to the plot when given one, so only give it when no tile would be left off screen %>
-  <% plot = post.associated_plots.first %>
-  <% plot = nil if plot && shown_tiles.any? { |tile| tile.plot_id != plot.id } %>
+  <% post_map = PostMap.new(post) %>
   <%= render 'static_pages/w3w_map',
-    tiles: shown_tiles,
-    plot:,
-    focus_tiles: shown_tiles,
+    tiles: post_map.tiles,
+    plot: post_map.plot,
+    plot_overview: post_map.plot_overview,
+    focus_tiles: post_map.tiles,
     focus_title: 'Tiles in this post' %>
 <% end %>

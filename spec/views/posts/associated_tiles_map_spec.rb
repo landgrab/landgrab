@@ -19,12 +19,11 @@ RSpec.describe 'posts/_associated_tiles_map' do # rubocop:disable RSpec/Describe
     expect(rendered).to include(fit_to_plot)
   end
 
-  it 'zooms to the tiles when one is outside the plot' do
+  it 'opens on an overview of the plots when the tiles are in several' do
     create(:post_association, post:, postable: create(:tile, plot: create(:plot, project: plot.project, polygon: 'POLYGON ((-0.01 51.52, -0.0098 51.5201, -0.0096 51.52, -0.01 51.52))')))
 
     render 'posts/associated_tiles_map', post: post.reload
 
-    expect(rendered).not_to include(fit_to_plot)
-    expect(rendered).to include('map.fitBounds(tiles.getBounds())')
+    expect(rendered).to include('var tilesByPlot', 'Test Plot: 1 tile')
   end
 end
