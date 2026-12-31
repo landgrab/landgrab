@@ -3,6 +3,7 @@
 module Admin
   class RedemptionInvitesController < BaseController
     include RedemptionInviteEmailing
+    include RedemptionInviteParams
 
     before_action :set_redemption_invite, only: %i[edit update]
     before_action :reject_if_redeemed, only: %i[edit update]
@@ -53,16 +54,6 @@ module Admin
       return unless @redemption_invite.subscription.redeemed?
 
       redirect_to admin_subscription_path(@redemption_invite.subscription), flash: { danger: ALREADY_REDEEMED_MESSAGE }
-    end
-
-    def redemption_invite_params_for_create
-      params.expect(redemption_invite: %i[subscription_id recipient_name recipient_email]).tap do |tmp|
-        tmp[:subscription_id] = Subscription.decode_id(tmp[:subscription_id])
-      end
-    end
-
-    def redemption_invite_params_for_update
-      params.expect(redemption_invite: %i[recipient_name recipient_email])
     end
   end
 end
