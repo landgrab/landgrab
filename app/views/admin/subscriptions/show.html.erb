@@ -99,6 +99,17 @@
   </table>
 </div>
 
+<h3>Subscription emails</h3>
+<p>
+  Reminders and confirmations sent for this subscription. Invite emails are listed under the invite below.
+</p>
+<% deliveries = EmailDelivery.where(deliverable: @subscription).includes(:user).order(:created_at) %>
+<% if deliveries.any? %>
+  <%= render 'admin/email_deliveries/table', email_deliveries: deliveries %>
+<% else %>
+  <p>No emails have been sent for this subscription.</p>
+<% end %>
+
 <h3>Redemption Invite</h3>
 <p>
   This is created to invite someone to redeem the subscription. A subscription has at most one.
