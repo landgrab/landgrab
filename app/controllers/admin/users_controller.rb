@@ -35,8 +35,12 @@ module Admin
     def edit; end
 
     def update
+      # Assign everything first, so a form shown again after an error keeps what was typed
+      @user.assign_attributes(user_params_for_update)
       assign_referrer
-      if @user.errors.none? && @user.update(user_params_for_update)
+
+      # Do not use `valid?` as that would clear any error added above
+      if @user.errors.none? && @user.save
         redirect_to admin_user_path(@user), notice: 'User was successfully updated.'
       else
         render :edit, status: :unprocessable_content
