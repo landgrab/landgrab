@@ -17,9 +17,6 @@ total_count ||= nil %>
           <% if cols_remaining.delete('preview') %>
             <th>Preview</th>
           <% end %>
-          <% if cols_remaining.delete('body') %>
-            <th>Body</th>
-          <% end %>
           <% if cols_remaining.delete('author') %>
             <th>Author</th>
           <% end %>
@@ -40,10 +37,7 @@ total_count ||= nil %>
               <td><%= link_to post.title, admin_post_path(post) %></td>
             <% end %>
             <% if cols.include?('preview') %>
-              <td><%= truncate(post.preview || '-', length: 75) %></td>
-            <% end %>
-            <% if cols.include?('body') %>
-              <td><%= truncate(post.body, length: 75) %></td>
+              <td><%= truncate(markdown_plain_text(post.preview).presence || '-', length: 75) %></td>
             <% end %>
             <% if cols.include?('author') %>
               <td><%= post.author.display_name %></td>
