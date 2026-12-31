@@ -13,7 +13,10 @@ module Admin
           @plots = @plots.reorder(id: :desc).page(params[:page])
           render :index
         end
-        format.csv { render_csv('plots') }
+        format.csv do
+          @plots = @plots.with_attached_hero_image
+          render_csv('plots')
+        end
       end
     end
 

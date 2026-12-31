@@ -12,7 +12,10 @@ module Admin
           @projects = @projects.with_attached_logo.includes(:plots).order(id: :desc).page(params[:page])
           render :index
         end
-        format.csv { render_csv('projects') }
+        format.csv do
+          @projects = @projects.with_attached_logo.with_attached_hero_image
+          render_csv('projects')
+        end
       end
     end
 

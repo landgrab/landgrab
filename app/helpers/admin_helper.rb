@@ -11,6 +11,11 @@ module AdminHelper
     CSV.generate_line(values).html_safe # rubocop:disable Rails/OutputSafety
   end
 
+  # An absolute link to an image for the CSV exports, from a stored attachment or an external URL
+  def csv_image_url(source)
+    source.is_a?(ActiveStorage::Attached) ? rails_blob_url(source) : source
+  end
+
   # Days as a phrase, e.g. [3, 10, 30] as "3, 10 and 30 days"
   def reminder_days(days)
     "#{days.to_sentence(last_word_connector: ' and ')} days"

@@ -19,6 +19,18 @@ RSpec.describe Admin::TeamsController do
     end
   end
 
+  describe 'GET index as CSV with an uploaded logo' do
+    before { allow(LandgrabService).to receive(:attachments_enabled?).and_return(true) }
+
+    it 'links to the stored image' do
+      create(:team, logo: Rack::Test::UploadedFile.new(file_fixture('images/pixel.png'), 'image/png'))
+
+      get(:index, format: :csv)
+
+      expect(CSV.parse(response.body, headers: true).first['Logo URL']).to match(%r{\Ahttp://test\.host/rails/active_storage/.+pixel\.png\z})
+    end
+  end
+
   describe 'GET index with a team' do
     it 'labels the actions column for screen readers' do
       create(:team)
