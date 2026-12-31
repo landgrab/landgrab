@@ -16,7 +16,7 @@ RSpec.describe Admin::PlotsController do
   describe 'GET index ordering' do
     it 'lists the newest plots first' do
       create(:plot, title: 'Older Plot')
-      create(:plot, title: 'Newer Plot')
+      create(:plot, :elsewhere, title: 'Newer Plot')
 
       get :index
 

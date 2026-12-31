@@ -86,10 +86,8 @@ class Plot < ApplicationRecord
 
     Plot
       .select('plots.id, plots.title, plots.polygon')
-      .joins('INNER JOIN plots p2 ON plots.id != p2.id')
       .where('ST_Intersects(plots.polygon, ST_GeomFromText(?, 0))', polygon.as_json)
       .where.not(id:)
-      .distinct
   end
 
   delegate :viewable_by, to: :tiles, prefix: true

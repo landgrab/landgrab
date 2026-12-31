@@ -16,7 +16,7 @@ RSpec.describe Admin::PlotsController do
 
       let!(:subscribed_tile) { create(:tile, plot:, w3w: 'sub.scribed.tile') }
       let!(:cancelled_tile) { create(:tile, plot:, w3w: 'can.celled.tile') }
-      let!(:other_plot_tile) { create(:tile, plot: create(:plot), w3w: 'other.plot.tile') }
+      let!(:other_plot_tile) { create(:tile, plot: create(:plot, :elsewhere), w3w: 'other.plot.tile') }
 
       def manifest_tiles
         Zip::InputStream.open(StringIO.new(response.body)) do |zip|
