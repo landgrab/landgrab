@@ -74,6 +74,25 @@
       </tr>
 
       <tr>
+        <th>Bulletins</th>
+        <td>
+          <% bulletins = post.bulletins.order(:created_at).to_a %>
+          <% if bulletins.any? %>
+            <ul class="list-unstyled mb-0">
+              <% bulletins.each do |bulletin| %>
+                <li>
+                  <%= link_to bulletin.subject, admin_bulletin_path(bulletin) %>
+                  <%= render_bulletin_status(bulletin) %>
+                </li>
+              <% end %>
+            </ul>
+          <% else %>
+            Not included in any bulletin
+          <% end %>
+        </td>
+      </tr>
+
+      <tr>
         <th>Comments</th>
         <td>
           <%= post.comments.size %>
