@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "postgis"
@@ -362,6 +362,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_210000) do
     t.string "w3w", null: false
     t.index ["latest_subscription_id"], name: "index_tiles_on_latest_subscription_id"
     t.index ["plot_id"], name: "index_tiles_on_plot_id"
+    t.index ["w3w"], name: "index_tiles_on_w3w", unique: true
   end
 
   create_table "users", force: :cascade do |t|

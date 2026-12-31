@@ -35,10 +35,17 @@ RSpec.describe Tile do
       expect(build(:tile, w3w: 'filled.count.soap')).not_to be_valid
     end
 
-    it 'can still be saved if it was stored before this was checked' do
-      duplicate = build(:tile, w3w: 'filled.count.soap').tap { |tile| tile.save!(validate: false) }
+    it 'cannot be made by changing the address of another tile' do
+      tile = create(:tile, w3w: 'apple.mango.plum')
 
-      expect(duplicate.reload).to be_valid
+      expect(tile.update(w3w: 'filled.count.soap')).to be(false)
+      expect(tile.errors[:w3w]).to include('already has a tile')
+    end
+
+    it 'is refused by the database even when validations are skipped' do
+      duplicate = build(:tile, w3w: 'filled.count.soap')
+
+      expect { duplicate.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
     end
   end
 
