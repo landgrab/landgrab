@@ -17,4 +17,13 @@ RSpec.describe Devise::Mailer do
       expect(greeting(create(:user, first_name: nil, email: 'sam.field@example.com'))).to eq 'Hey sam.field!'
     end
   end
+
+  describe 'the password reset link' do
+    it 'says how long it lasts' do
+      body = described_class.reset_password_instructions(create(:user), 'token').body.decoded
+
+      expect(Devise.reset_password_within).to eq 6.hours
+      expect(body).to include('This link expires in 6 hours.')
+    end
+  end
 end
