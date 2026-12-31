@@ -24,5 +24,15 @@ RSpec.describe Admin::SubscriptionsController do
 
       expect(response.body).to have_css('table', text: subscription.hashid)
     end
+
+    it "lists only the chosen project's subscriptions" do
+      subscription, other = create_list(:subscription, 2)
+
+      get :index, params: { project: subscription.project.hashid }
+
+      expect(response.body).to have_css('table', text: subscription.hashid)
+      expect(response.body).to have_no_css('table', text: other.hashid)
+      expect(response.body).to have_select('project', selected: subscription.project.title)
+    end
   end
 end

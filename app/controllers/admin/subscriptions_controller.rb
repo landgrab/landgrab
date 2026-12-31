@@ -10,6 +10,7 @@ module Admin
     has_scope :with_stripe_id, as: :stripe_id
     has_scope :with_subscriber, as: :subscriber_id
     has_scope :with_redeemer, as: :redeemer_id
+    has_scope :with_project, as: :project
 
     def index
       @subscriptions = apply_scopes(Subscription).all

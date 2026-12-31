@@ -1,4 +1,10 @@
 <%= form_tag(admin_subscriptions_path, method: :get, class: 'row g-3 mb-3', data: { squish_inputs: true }) do %>
+  <div class="col-sm-2">
+    <%= label_tag :project, 'Project', class: 'visually-hidden' %>
+    <%= select_tag :project, options_from_collection_for_select(Project.order(:title), :hashid, :title, params[:project]),
+                             { include_blank: '[ All Projects ]', class: 'form-select' } %>
+  </div>
+
   <%= render_filter_text(:subscriber_id, 'Subscriber User ID', col: 2) %>
   <%= render_filter_text(:redeemer_id, 'Redeemer User ID', col: 2) %>
 
