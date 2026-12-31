@@ -32,7 +32,7 @@ RSpec.describe Admin::PlotsController do
     it 'shows the number of tiles in each plot' do
       get :index
 
-      expect(response.body).to match(%r{Counted Plot.*?<td>3</td>}m)
+      expect(response.body).to have_link('3', href: admin_tiles_path(plot:))
     end
 
     it 'does not HTML-escape the csv' do
