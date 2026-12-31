@@ -18,6 +18,12 @@ RSpec.describe RedemptionInviteDelivery do
       expect(delivery.skip_reason).to eq 'The invite has since been sent to a different email'
     end
 
+    it 'notes the subscription is no longer usable' do
+      subscription.update!(stripe_status: :canceled)
+
+      expect(delivery.skip_reason).to eq 'The subscription is no longer usable'
+    end
+
     it 'notes the invite no longer exists' do
       delivery.update!(deliverable: nil)
 
