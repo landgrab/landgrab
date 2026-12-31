@@ -54,7 +54,7 @@
           <% if project.plots.any? %>
             view a
             <%= link_to 'list of users', admin_users_path(redeemed_subscription_to_plot: project.plots.map(&:hashid)) %>
-            with an active subscription to any tile in any plot in this project.
+            with an active redeemed subscription to any tile in any plot in this project.
           <% else %>
             None; this project has no plots yet.
           <% end %>
