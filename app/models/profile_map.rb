@@ -22,6 +22,6 @@ class ProfileMap
   end
 
   def plot_overview
-    @plot_overview ||= PlotOverview.new(plots:, tiles: impact_tiles)
+    @plot_overview ||= PlotOverview.new(plots:, tile_counts: impact_tiles.map(&:plot_id).tally)
   end
 end

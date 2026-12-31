@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 # What a project page's map shows: an overview of the project's plot outlines,
-# coloured and labelled by how many available tiles each has, drilling into a
-# sample of each plot's tiles. Also totals the project's tiles.
+# coloured and labelled by how many available tiles each has. Each plot's tiles
+# are fetched by the page only when it drills into that plot. Also totals the
+# project's tiles.
 class ProjectMap
   attr_reader :project, :plots
 
@@ -13,31 +14,32 @@ class ProjectMap
 
   delegate :empty?, to: :plots
 
-  def tiles
-    @tiles ||= plots.flat_map(&:tiles_for_map)
-  end
-
   def plot_overview
     @plot_overview ||= PlotOverview.new(
       plots:,
-      tiles: tiles.select(&:available?),
+      tile_counts: plots.to_h { |plot| [plot.id, counts.available(plot)] },
       tile_name: 'available tile',
-      count_limit: exact_available_tile_count_limit,
-      colour: ->(count) { count.positive? ? TileMap::GREEN : TileMap::RED }
+      colour: ->(count) { count.positive? ? TileMap::GREEN : TileMap::RED },
+      tiles_url: ->(plot) { Rails.application.routes.url_helpers.map_tiles_plot_path(plot, format: :json) }
     )
   end
 
   def tile_count
-    @tile_count ||= Tile.where(plot: plots).count
+    @tile_count ||= plots.sum { |plot| counts.total(plot) }
+  end
+
+  # Enough of the project's tiles to build the map's legend before any are fetched: every
+  # tile highlighted for the viewer, plus one available and one other unavailable tile
+  def legend_tiles(highlighter)
+    highlighted = highlighter.highlighted_tiles(plot: plots).to_a
+    tiles = Tile.where(plot: plots)
+
+    highlighted + [tiles.available.first, tiles.unavailable.where.not(id: highlighted).first].compact
   end
 
   private
 
-  # A plot's map sample holds at least MAP_TILE_LIMIT - MAP_UNAVAILABLE_TILE_LIMIT of its
-  # available tiles (or all of them, if it has fewer). A sample holding exactly that many
-  # can't tell "that many" from "more", so counts are only exact up to one below it, and a
-  # count above that means there are more.
-  def exact_available_tile_count_limit
-    Plot::MAP_TILE_LIMIT - Plot::MAP_UNAVAILABLE_TILE_LIMIT - 1
+  def counts
+    @counts ||= PlotTileCounts.new(plots)
   end
 end
