@@ -86,19 +86,24 @@ RSpec.describe UsersController do
         create(:subscription, tile: create(:tile, plot:), subscriber:, redeemer:)
       end
 
-      it 'summarises the impact and shows a map per plot, busiest first' do
+      def plot_labels
+        map = response.parsed_body.at_css('[data-plots]')
+        JSON.parse(map['data-plots']).map { |plot| plot.dig('properties', 'label') }
+      end
+
+      it 'summarises the impact and shows one map of the plots, counting tiles in each' do
         do_get
 
         expect(response.body).to include('Freya has').and include('1 tile, 1 gifted tile, and 1 referred tile across 2 plots')
-        expect(response.body.index('Freya&#39;s impact in Busy Plot')).to be < response.body.index('Freya&#39;s impact in Quiet Plot')
-        expect(response.body).not_to include('Ignored Plot')
+        expect(response.parsed_body.css('[data-plots]').size).to eq(1)
+        expect(plot_labels).to eq(['Busy Plot: 2 tiles', 'Quiet Plot: 1 tile'])
       end
 
       it 'says "My" on your own profile' do
         sign_in(profile_user)
         do_get
 
-        expect(response.body).to include('You have').and include('My impact in Busy Plot')
+        expect(response.body).to include('You have').and include('My impact')
       end
     end
   end

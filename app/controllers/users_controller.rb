@@ -17,12 +17,15 @@ class UsersController < ApplicationController
 
   private
 
-  # The profile user's own, gifted and referred tiles, grouped by plot (most first)
+  # Counts and maps the profile user's own, gifted and referred tiles
   def load_impact
     highlighter = TileHighlightService.new(viewer: @profile_user)
     tiles = highlighter.highlighted_tiles.includes(:plot, :latest_subscription).select(&:plot)
 
     @impact_counts = tiles.map { |tile| highlighter.category_for(tile) }.tally
-    @impact_plots = tiles.group_by(&:plot).sort_by { |_plot, plot_tiles| -plot_tiles.size }.map(&:first)
+    @profile_map = ProfileMap.new(
+      impact_tiles: tiles,
+      highlighter: TileHighlightService.new(viewer: current_user, subject: @profile_user)
+    )
   end
 end

@@ -33,7 +33,7 @@
 <% own_profile = user_signed_in? && current_user == profile_user %>
 <% owner = own_profile ? 'My' : "#{profile_user.first_name}'s" %>
 
-<% if impact_plots.empty? %>
+<% if profile_map.empty? %>
   <p>No tiles yet.</p>
   <% if own_profile %>
     <p class="text-muted">Refer friends and their tiles show up here.</p>
@@ -46,11 +46,12 @@
      ].compact.to_sentence %>
   <p class="lead">
     <%= own_profile ? 'You have' : "#{profile_user.first_name} has" %>
-    <%= impact_summary %> across <%= pluralize(impact_plots.size, 'plot') %>.
+    <%= impact_summary %> across <%= pluralize(profile_map.plots.size, 'plot') %>.
   </p>
 
-  <% impact_plots.each do |plot| %>
-    <h2 class="mt-4"><%= "#{owner} impact in #{plot.title.presence || plot.id}" %></h2>
-    <%= render 'static_pages/w3w_map', tiles: plot.tiles_for_map, plot:, subject: profile_user %>
-  <% end %>
+  <h2 class="mt-4"><%= "#{owner} impact" %></h2>
+  <%= render 'static_pages/w3w_map',
+      tiles: profile_map.tiles,
+      highlighter: profile_map.highlighter,
+      plot_overview: profile_map.plot_overview %>
 <% end %>
