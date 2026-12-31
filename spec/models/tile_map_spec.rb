@@ -13,8 +13,8 @@ RSpec.describe TileMap do
     end
   end
 
-  def build_map(**options)
-    described_class.new(highlighter: TileHighlightService.new(viewer:, subject: profile_user), **options)
+  def build_map(**)
+    described_class.new(highlighter: TileHighlightService.new(viewer:, subject: profile_user), **)
   end
 
   describe '#tiles' do
