@@ -19,7 +19,7 @@
           <td><%= truncate(project.description, length: 80) %></td>
           <td><%= project.public? ? 'PUBLIC' : 'PRIVATE' %></td>
           <td><%= image_tag project.logo_for_display(:thumb), alt: "#{project.title} logo", height: '50' %></td>
-          <td><%= project.created_at.to_fs(:short) %></td>
+          <td><%= project.created_at.to_fs(:admin_timestamp) %></td>
           <td><%= link_to_if project.plots.any?, project.plots.size, admin_plots_path(project: project.hashid) %></td>
           <td><%= render 'admin/posts/new_post_link', postable: project %></td>
         </tr>

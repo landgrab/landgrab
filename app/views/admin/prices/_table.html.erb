@@ -36,7 +36,7 @@
             <td>
               <%= stripe_dashboard_link 'prices', price.stripe_id %>
             </td>
-            <td><%= price.created_at.to_fs(:short) %></td>
+            <td><%= price.created_at.to_fs(:admin_timestamp) %></td>
           </tr>
         <% end %>
       </tbody>

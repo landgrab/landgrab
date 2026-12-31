@@ -81,7 +81,7 @@
             </td>
             <td><%= delivery.email || '-' %></td>
             <td><%= render_delivery_status(delivery) %></td>
-            <td><%= (delivery.sent_at || delivery.failed_at)&.to_fs(:short) || '-' %></td>
+            <td><%= (delivery.sent_at || delivery.failed_at)&.to_fs(:admin_timestamp) || '-' %></td>
             <td><%= delivery.error %></td>
           </tr>
         <% end %>

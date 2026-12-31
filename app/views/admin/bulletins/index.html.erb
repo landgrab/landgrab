@@ -33,7 +33,7 @@
             <td><%= bulletin.confirmed? ? counts[:sent] : '-' %></td>
             <td><%= bulletin.confirmed? ? counts[:failed] : '-' %></td>
             <td><%= bulletin.author.display_name %></td>
-            <td><%= bulletin.created_at.to_fs(:short) %></td>
+            <td><%= bulletin.created_at.to_fs(:admin_timestamp) %></td>
           </tr>
         <% end %>
       </tbody>
