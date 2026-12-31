@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 module MediaLibraryHelper
-  # Everything the admin editor needs to show and insert one of a record's images
+  # Everything the admin editor needs to show and insert one of a record's images.
+  # web_url and full_url are saved in the record's text, so are relative and always in the redirect form.
   def media_image_json(blob)
     {
       id: blob.signed_id,
@@ -11,8 +12,8 @@ module MediaLibraryHelper
       width: blob.metadata[:width],
       height: blob.metadata[:height],
       thumb_url: polymorphic_url(blob.variant(**MediaLibrary::VARIANTS.fetch(:thumb))),
-      web_url: polymorphic_url(blob.variant(**MediaLibrary::VARIANTS.fetch(:web))),
-      full_url: polymorphic_url(blob)
+      web_url: rails_storage_redirect_path(blob.variant(**MediaLibrary::VARIANTS.fetch(:web))),
+      full_url: rails_storage_redirect_path(blob)
     }
   end
 

@@ -40,6 +40,9 @@ module Landgrab
     # Gzip responses, as Heroku's router does not. Placed ahead of
     # ActionDispatch::Static so that files in public/ are compressed too.
     config.middleware.insert_before ActionDispatch::Static, Rack::Deflater
+    # Serve uploaded files through the app, rather than redirecting to the storage provider, so that a CDN
+    # in front of the site can cache them. See docs/FILE_UPLOADS.md
+    config.active_storage.resolve_model_to_route = :rails_storage_proxy if ENV['ACTIVE_STORAGE_PROXY'] == 'true'
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Don't generate system test files.

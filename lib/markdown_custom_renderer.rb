@@ -1,6 +1,16 @@
 # frozen_string_literal: true
 
 class MarkdownCustomRenderer < Redcarpet::Render::HTML
+  # A link or image source pointing at an uploaded file's redirect URL, up to the "redirect"
+  REDIRECTED_FILE_ATTRIBUTE = %r{((?:src|href)=["']/rails/active_storage/(?:blobs|representations))/redirect/}
+
+  # Saved text always holds the redirect form, so it is switched here when files are served through the app
+  def postprocess(html)
+    return html unless ActiveStorage.resolve_model_to_route == :rails_storage_proxy
+
+    html.gsub(REDIRECTED_FILE_ATTRIBUTE, '\\1/proxy/')
+  end
+
   def block_quote(quote)
     %(<blockquote class="blockquote">#{quote}</blockquote>)
   end

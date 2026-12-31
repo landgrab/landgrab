@@ -42,6 +42,15 @@ RSpec.describe Admin::MediaImagesController do
         expect(urls.uniq.size).to eq 3
       end
 
+      it 'gives relative redirect links to save in text, even when files are served through the app' do
+        allow(ActiveStorage).to receive(:resolve_model_to_route).and_return(:rails_storage_proxy)
+
+        post :create, params: { file: image_upload }
+
+        expect(response.parsed_body.values_at('web_url', 'full_url'))
+          .to all(match(%r{\A/rails/active_storage/(blobs|representations)/redirect/}))
+      end
+
       it 'rejects files that are not images' do
         file = Rack::Test::UploadedFile.new(StringIO.new('just text'), 'text/plain', original_filename: 'notes.txt')
 

@@ -23,6 +23,33 @@ To use AWS S3 (or a compatible service such as Cloudflare R2) instead, set;
 
 Files are served by public URL (see `config/storage/production.yml`), so the bucket must allow public reads. These S3 settings are only read in production.
 
+## Serve files through a CDN
+
+By default, a page links to an app URL which redirects to the file on the storage provider. The provider may well serve the file from its own CDN, but every image on a page still costs a request to the app, as the redirect is only cached for a few minutes.
+
+Setting `ACTIVE_STORAGE_PROXY` to "true" changes these links so that the app serves the files itself, marked as cacheable for a year. With a CDN in front of the whole site, the app is then only asked for a file when the CDN doesn't already hold it. (Without a CDN, leave it unset: it would mean every file passing through the app.) See [why](adr/0001-serve-uploads-through-the-app.md).
+
+To set this up with Cloudflare and Heroku, on your own domain (a `herokuapp.com` address can't go behind your Cloudflare account):
+
+1. Add the domain to the app (`heroku domains:add www.example.com`), and note the `herokudns.com` target it gives.
+2. In Cloudflare's DNS settings, add a proxied (orange cloud) `CNAME` record from your domain to that target.
+3. Give Heroku a certificate, as Heroku [advises against](https://devcenter.heroku.com/articles/automated-certificate-management) its automatic certificates behind Cloudflare: create an [Origin CA certificate](https://developers.cloudflare.com/ssl/origin-configuration/origin-ca/) in Cloudflare and add it with `heroku certs:add server.pem server.key`.
+4. Set Cloudflare's SSL/TLS encryption mode to "Full (strict)". Avoid "Flexible", which doesn't encrypt traffic between Cloudflare and the app.
+5. Set `APP_DOMAIN` to your domain, and `ACTIVE_STORAGE_PROXY` to "true".
+
+No cache rules are needed: Cloudflare [caches images by default](https://developers.cloudflare.com/cache/concepts/default-cache-behavior/), going by the extension in their URL, and doesn't cache pages. To check, request an image twice and look for `cf-cache-status: HIT` in the response headers.
+
+Anyone with a file's URL can see it, with or without this setting, and a CDN may keep a copy for a while after the file is removed from the site.
+
+### Links saved in text
+
+Text refers to uploaded files by relative links, such as `/rails/active_storage/blobs/redirect/...`, which are switched to the proxied form when the page or email is rendered. Text saved before this was the case holds full links, which keep working but skip the CDN. To list them, and then make them relative:
+
+```sh
+bin/rails images:relativise_links
+bin/rails images:relativise_links APPLY=1
+```
+
 ## Development
 
 Uploads are switched off unless `ACTIVE_STORAGE_SERVICE_PROVIDER` is set, and there is no option to store them on local disk: to try uploads in development, use Cloudinary.

@@ -73,6 +73,10 @@
     "WHAT3WORDS_API_KEY": {
       "description": "What3Words.com API key for converting coords to 3 word addresses (e.g. to generate tiles for a plot)"
     },
+    "ACTIVE_STORAGE_PROXY": {
+      "description": "Optional. Set to true to serve uploaded files through the app, so a CDN in front of the site can cache them. See docs/FILE_UPLOADS.md",
+      "required": false
+    },
     "ARCGIS_API_KEY": {
       "description": "Optional. ArcGIS Location Platform API key (Static basemap tiles privilege) that adds the Esri Satellite map layer. See docs/MAPS.md",
       "required": false
