@@ -5,6 +5,7 @@
         <th>Subscription ID</th>
         <th>Subscriber</th>
         <th>Redeemer</th>
+        <th>Project</th>
         <th>Tile</th>
         <th>Stripe ID</th>
         <th>Price</th>
@@ -36,6 +37,7 @@
               Not redeemed yet
             <% end %>
           </td>
+          <td><%= link_to subscription.project.title, admin_project_path(subscription.project) %></td>
           <td>
             <% if subscription.tile.present? %>
               <%= link_to subscription.tile.w3w, admin_tile_path(subscription.tile) %>
