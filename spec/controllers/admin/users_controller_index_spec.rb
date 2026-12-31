@@ -156,6 +156,14 @@ RSpec.describe Admin::UsersController do
         expect(response.body).not_to include(user.hashid)
       end
 
+      it 'includes users whose payment is being retried' do
+        subscription.update!(stripe_status: 'past_due')
+
+        get(:index, params: { redeemed_subscription_to_plot: [plot.hashid] })
+
+        expect(response.body).to include(user.hashid)
+      end
+
       it 'excludes users with inactive subscriptions' do
         subscription.update!(stripe_status: 'canceled')
 
