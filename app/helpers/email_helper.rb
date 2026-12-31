@@ -17,6 +17,13 @@ module EmailHelper
     EmailMarkdownService.render(text)
   end
 
+  # Rendered HTML with relative links made absolute but nothing removed, for copy which may use any formatting
+  def email_absolute_links(html)
+    return if html.blank?
+
+    EmailMarkdownService.absolutise_links(html).html_safe # rubocop:disable Rails/OutputSafety
+  end
+
   def email_greeting(name)
     format(GREETING, name:)
   end

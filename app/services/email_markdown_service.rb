@@ -27,6 +27,14 @@ class EmailMarkdownService
       ActionController::Base.helpers.sanitize(fragment.to_html, tags: ALLOWED_TAGS, attributes: ALLOWED_ATTRIBUTES)
     end
 
+    # Makes the relative links and images in already rendered HTML absolute, keeping all of its elements
+    def absolutise_links(html)
+      fragment = Nokogiri::HTML5.fragment(html)
+      fragment.css('[href], [src]').each { |element| absolutise(element) }
+
+      fragment.to_html
+    end
+
     # Plain-English names of the unsupported things in the markdown, such as ["a table", "code"]
     def unsupported_elements(markdown)
       return [] if markdown.blank?
