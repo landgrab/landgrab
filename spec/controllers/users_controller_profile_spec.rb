@@ -31,10 +31,10 @@ RSpec.describe UsersController do
     context 'when viewing someone else\'s profile' do
       before { sign_in(create(:user)) }
 
-      it 'shows the clickable referral link' do
+      it 'does not invite a member to join' do
         do_get
 
-        expect(response.body).to include(%(href="#{expected_url}"))
+        expect(response.body).not_to include(expected_url)
         expect(response.body).not_to include('Copy referral link')
       end
     end
