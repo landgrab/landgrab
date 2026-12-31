@@ -1,7 +1,8 @@
 <% journey = sign_up_journey %>
 <% project = journey.project || Project.publicly_listed.random %>
 
-<h1><%= title sign_up_heading(journey) %></h1>
+<% title sign_up_page_title(journey) %>
+<h1><%= sign_up_heading(journey) %></h1>
 
 <% journey.warnings.each do |warning| %>
   <%= bootstrap_alert warning, 'warning' %>
