@@ -76,9 +76,37 @@ RSpec.describe PlotsController do
       end
 
       it 'shows option to subscribe to the plot' do
+        tile
         do_get
 
         expect(response.body).to match(/Click an available tile .+ to subscribe/)
+      end
+    end
+
+    context 'when every tile in the plot is taken' do
+      before { create(:subscription, tile:, subscriber: create(:user)) }
+
+      it 'does not ask for a tile to be chosen' do
+        do_get
+
+        expect(response.body.squish).to include('There are 0 tiles still available')
+        expect(response.body).not_to include('Click an available tile')
+      end
+
+      it 'links to the project when it has other plots' do
+        create(:plot, :elsewhere, project: plot.project)
+
+        do_get
+
+        expect(response.body).to include("See the other plots in #{plot.project.title}")
+      end
+
+      it 'does not ask a visitor to log in to subscribe' do
+        sign_out(user)
+
+        do_get
+
+        expect(response.body).not_to include('to subscribe to a tile in this plot')
       end
     end
 
