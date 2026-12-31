@@ -62,6 +62,13 @@
       </tr>
 
       <tr>
+        <th>Subscriptions</th>
+        <td>
+          <%= link_to pluralize(project.subscriptions.size, 'subscription'), admin_subscriptions_path(project: project.hashid) %>
+        </td>
+      </tr>
+
+      <tr>
         <th>Public?</th>
         <td>
           <%= project.public? ? 'Yes - visible on explore page and projects list' : 'No - not visible on explore or projects list' %>
