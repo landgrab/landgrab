@@ -12,7 +12,8 @@
   'Stripe ID',
   'Stripe Status',
   'Price (pence)',
-  'Recurring Interval'
+  'Recurring Interval',
+  'Redeemed At'
 ] -%>
 <%= csv_line headers -%>
 <%- @subscriptions.each do |subscription| -%>
@@ -30,6 +31,7 @@
     subscription.stripe_id,
     subscription.stripe_status,
     subscription.price_pence,
-    subscription.recurring_interval
+    subscription.recurring_interval,
+    subscription.redeemed_at
   ]) -%>
 <%- end -%>
