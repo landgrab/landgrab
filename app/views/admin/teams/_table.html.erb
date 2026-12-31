@@ -26,7 +26,7 @@
             <td><%= link_to team.website, team.website if team.website.present? %></td>
             <% user_count = user_counts.fetch(team.id, 0) %>
             <td><%= link_to_if user_count.positive?, user_count, admin_users_path(team: team.hashid) %></td>
-            <td><%= team.created_at.to_fs(:short) %></td>
+            <td><%= team.created_at.to_fs(:admin_timestamp) %></td>
             <td><%= render 'admin/posts/new_post_link', postable: team, name: team.title %></td>
           </tr>
         <% end %>

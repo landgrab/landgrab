@@ -43,7 +43,7 @@ total_count ||= nil %>
               <td><%= post.author.display_name %></td>
             <% end %>
             <% if cols.include?('created') %>
-              <td><%= post.created_at.to_fs(:short) %></td>
+              <td><%= post.created_at.to_fs(:admin_timestamp) %></td>
             <% end %>
             <% if cols.include?('published') %>
               <td>

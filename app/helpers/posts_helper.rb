@@ -73,7 +73,7 @@ module PostsHelper
           concat(content_tag(:span, 'PUBLISHED', class: 'badge bg-success'))
         end
         concat(' ')
-        concat(post.published_at.to_fs(:short))
+        concat(post.published_at.to_fs(:admin_timestamp))
       else
         concat(content_tag(:span, 'DRAFT', class: 'badge bg-danger'))
         concat(' (not scheduled)')
