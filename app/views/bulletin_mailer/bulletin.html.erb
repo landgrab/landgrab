@@ -15,7 +15,7 @@
       <% end %>
       <td class="summary" valign="top">
         <h2><%= link_to post.title, post_url(post) %></h2>
-        <%= email_markdown(post.preview) %>
+        <%= email_markdown(post.preview, link_images_to: post_url(post)) %>
         <p class="read-more"><%= link_to 'Read more', post_url(post) %></p>
       </td>
     </tr>

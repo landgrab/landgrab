@@ -43,6 +43,20 @@ RSpec.describe BulletinMailer do
       expect(html).to include('href="http://example.com/projects"')
     end
 
+    it 'links an unlinked image in a preview to its post' do
+      post.update!(preview: '![A sapling](https://example.org/sapling.jpg)')
+      image = Nokogiri::HTML5(html).at_css('img[alt="A sapling"]')
+
+      expect(image.parent.to_h).to include('href' => post_url(post))
+    end
+
+    it 'leaves an image in the intro unlinked' do
+      bulletin.intro = '![A meadow](https://example.org/meadow.jpg)'
+      image = Nokogiri::HTML5(html).at_css('img[alt="A meadow"]')
+
+      expect(image.parent.name).not_to eq 'a'
+    end
+
     it 'links to the user\'s tiles' do
       expect(html).to include(%(href="#{my_tile_url}"), 'View your tile(s)')
     end
