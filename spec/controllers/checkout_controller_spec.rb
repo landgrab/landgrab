@@ -61,6 +61,20 @@ RSpec.describe CheckoutController do
       end
     end
 
+    context 'when a free trial checkout is refused' do
+      let(:promo_code) { create(:promo_code, :free_trial) }
+      let(:taken_tile) { create(:tile, plot: create(:plot, project: price.project)) }
+
+      before { create(:subscription, tile: taken_tile, project: price.project) }
+
+      it 'drops the trial heading and offers a way forward' do
+        get :checkout, params: { price: price.hashid, tile: taken_tile.hashid, code: promo_code.code }
+
+        expect(response.body).not_to include('Start your free trial')
+        expect(response.body).to include(find_tile_project_path(price.project), subscriptions_path)
+      end
+    end
+
     context 'with a tile which someone else has taken' do
       it 'refuses to start a checkout' do
         taken_tile = create(:tile, plot: create(:plot, project: price.project))
