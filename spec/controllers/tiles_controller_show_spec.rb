@@ -36,6 +36,20 @@ RSpec.describe TilesController do
         sign_out(user)
       end
 
+      it 'shows progress with the tile chosen' do
+        do_get
+
+        expect(response.body).to include('Choose Tile: done')
+      end
+
+      it 'shows no progress for a tile which is already taken' do
+        create(:subscription, tile:)
+
+        do_get
+
+        expect(response.body).not_to include('Choose Tile: done')
+      end
+
       it 'offers to find another tile when this one is taken' do
         tile.update!(plot: create(:plot, project:))
         create(:subscription, tile:, project:)
