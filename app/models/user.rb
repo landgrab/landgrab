@@ -136,6 +136,9 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   def normalize_name(name)
     return name if name.blank?
 
-    name == name.downcase || name == name.upcase ? name.capitalize : name
+    return name unless name == name.downcase || name == name.upcase
+
+    # Capitalise each word and hyphenated part, not just the first
+    name.downcase.gsub(/(?<=\A|[\s-])\p{L}/, &:upcase)
   end
 end
