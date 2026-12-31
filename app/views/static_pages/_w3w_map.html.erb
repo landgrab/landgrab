@@ -209,6 +209,7 @@ tile_map = TileMap.new(tiles:, plot:, highlighter:, focus_tiles:, focus_title:)
     }
 
     map.whenReady(drawGrid);
-    map.on('move', drawGrid);
+    // Not 'move', which fires on every frame of a pan and would request the grid each time
+    map.on('moveend', drawGrid);
   })();
 </script>
