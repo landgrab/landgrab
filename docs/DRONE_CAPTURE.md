@@ -37,11 +37,11 @@ Draw the area to fly as a polygon and export it as KML:
 - Easiest: draw it in Google Earth or [geojson.io](https://geojson.io) and export KML.
 - Or take the plot polygons from the `plots` table (PostGIS) and export them with `ogr2ogr`.
 
-Make the polygon **slightly larger than the plots** (about 10 m of margin). Edge pixels are the least reliable in an orthomosaic, and the margin means the plots sit in the good part of the map.
+Make the polygon **slightly smaller than the plots** (inset by about 5 m). Edge pixels are the least reliable in an orthomosaic, so check that the outer tiles are still sharp enough.
 
 Copy the KML to the controller (USB or the controller's storage) so Pilot 2 can import it.
 
-> **Easiest:** on the admin plot page, click **Download flight area (KML)**. It gives you the plot polygon plus a 10 m margin, so you don't need to draw it by hand. The drone can't take a pasted script: Pilot 2 imports files, and it works out the actual flight path itself from the polygon and the settings below.
+> **Easiest:** on the admin plot page, click **Download flight area (KML)**. It gives you the plot polygon inset by 5 m, so you don't need to draw it by hand. The drone can't take a pasted script: Pilot 2 imports files, and it works out the actual flight path itself from the polygon and the settings below.
 
 ## 2. Plan the mission
 

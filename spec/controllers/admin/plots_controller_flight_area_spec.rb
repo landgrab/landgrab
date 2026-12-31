@@ -24,10 +24,21 @@ RSpec.describe Admin::PlotsController do
         expect(ring.first).to eq ring.last
       end
 
-      it 'extends about 10 metres beyond every side of the plot' do
+      it 'stays about 5 metres inside every side of a rectangular plot' do
+        plot.update!(polygon: 'POLYGON ((1 51.5, 1.001 51.5, 1.001 51.501, 1 51.501, 1 51.5))')
+
         get :flight_area, params: { id: plot.hashid }
 
-        expect(margins_in_metres.values).to all(be_within(0.5).of(10))
+        expect(margins_in_metres.values).to all(be_within(0.5).of(-5))
+      end
+
+      it 'redirects with an explanation when the plot is too narrow to inset' do
+        plot.update!(polygon: 'POLYGON ((1 51.5, 1.001 51.5, 1.001 51.50005, 1 51.50005, 1 51.5))')
+
+        get :flight_area, params: { id: plot.hashid }
+
+        expect(response).to redirect_to(admin_plot_path(plot))
+        expect(flash[:alert]).to eq 'This plot is too narrow for a flight area.'
       end
     end
 
