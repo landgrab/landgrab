@@ -8,6 +8,16 @@ RSpec.describe ProjectsController do
   let(:plot) { create(:plot, project:) }
   let(:tile) { create(:tile, plot:) }
 
+  describe 'the image used when a project page is shared' do
+    it 'is the hero image of the project' do
+      project.update!(hero_image_url: 'https://images.example.com/project.jpg')
+
+      get :show, params: { id: project.slug }
+
+      expect(response.parsed_body.at_css('meta[property="og:image"]')['content']).to eq('https://images.example.com/project.jpg')
+    end
+  end
+
   describe 'GET projects#show subscribe button' do
     let(:subscribe_link) { subscriptions_path(project: project.slug) }
 
