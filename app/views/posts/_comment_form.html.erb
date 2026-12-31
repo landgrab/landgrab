@@ -9,8 +9,9 @@
   </div>
 
   <div class="mb-3 form-check">
-    <%= form.check_box :public, { checked: true, class: 'form-check-input' } %>
+    <%= form.check_box :public, { checked: true, class: 'form-check-input', aria: { describedby: 'commentPublicHelp' } } %>
     <%= form.label :public, 'Comment publicly (showing my first name)', class: 'form-check-label' %>
+    <div id="commentPublicHelp" class="form-text">If unticked, only you and the site team can see it.</div>
   </div>
 
   <%= form.hidden_field :post_id, { value: form.object.post.hashid } %>
