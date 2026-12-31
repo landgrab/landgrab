@@ -56,7 +56,7 @@
 
       <tr>
         <th>Author</th>
-        <td><%= link_to post.author.full_name, admin_user_path(post.author) %></td>
+        <td><%= link_to admin_user_name(post.author), admin_user_path(post.author) %></td>
       </tr>
 
       <tr>

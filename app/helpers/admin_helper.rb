@@ -76,6 +76,11 @@ module AdminHelper
     link_to stripe_id, "#{ENV.fetch('STRIPE_DASHBOARD_URL')}/#{collection}/#{stripe_id}"
   end
 
+  # Text for a link to a user, who may not have given a name
+  def admin_user_name(user)
+    user.full_name.presence || user.display_name
+  end
+
   def render_id(obj)
     tag.code(obj.hashid, style: 'text-transform: none;')
   end

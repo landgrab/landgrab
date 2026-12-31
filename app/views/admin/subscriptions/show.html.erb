@@ -9,7 +9,7 @@
         <th>Subscriber</th>
         <td>
           <% if @subscription.subscribed? %>
-            <%= link_to @subscription.subscriber.full_name, admin_user_path(@subscription.subscriber) %>
+            <%= link_to admin_user_name(@subscription.subscriber), admin_user_path(@subscription.subscriber) %>
             <%= " (that's you!)" if @subscription.subscribed_by?(current_user) %>
           <% else %>
             There is no subscriber (user) linked to this subscription.
@@ -20,7 +20,7 @@
         <th>Redeemer</th>
         <td>
           <% if @subscription.redeemed? %>
-            <%= link_to @subscription.redeemer.full_name, admin_user_path(@subscription.redeemer) %>
+            <%= link_to admin_user_name(@subscription.redeemer), admin_user_path(@subscription.redeemer) %>
             <%= " (that's you!)" if @subscription.redeemed_by?(current_user) %>
           <% else %>
             Subscription not yet redeemed.
@@ -31,7 +31,7 @@
         <th>Trial referrer</th>
         <td>
           <% if @subscription.trial_referrer.present? %>
-            <%= link_to @subscription.trial_referrer.full_name, admin_user_path(@subscription.trial_referrer) %>
+            <%= link_to admin_user_name(@subscription.trial_referrer), admin_user_path(@subscription.trial_referrer) %>
           <% else %>
             <%= @subscription.free_trial? ? 'Free trial, not from a trial referral' : '-' %>
           <% end %>
