@@ -5,8 +5,9 @@ module UsernameLookup
   extend ActiveSupport::Concern
 
   class_methods do
+    # Ignoring case, as no two usernames may differ only by case
     def find_from_param(param)
-      find_by(username: param.to_s)
+      find_by('LOWER(users.username) = LOWER(?)', param.to_s)
     end
   end
 end
