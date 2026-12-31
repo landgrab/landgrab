@@ -37,6 +37,9 @@ module Landgrab
     # in config/environments, which are processed later.
     #
     config.time_zone = 'Europe/London'
+    # Gzip responses, as Heroku's router does not. Placed ahead of
+    # ActionDispatch::Static so that files in public/ are compressed too.
+    config.middleware.insert_before ActionDispatch::Static, Rack::Deflater
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Don't generate system test files.
