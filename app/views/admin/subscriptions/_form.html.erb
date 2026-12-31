@@ -58,6 +58,5 @@
   </div>
 
   <%= form.submit 'Update Subscription', class: 'btn btn-primary' %>
-  or
-  <%= link_to 'return to subscription details', admin_subscription_path(subscription), class: 'btn btn-secondary' %>
+  <%= link_to 'Cancel', admin_subscription_path(subscription), class: 'btn btn-link' %>
 <% end %>
