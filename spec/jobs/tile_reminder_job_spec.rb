@@ -54,6 +54,15 @@ RSpec.describe TileReminderJob do
     expect { described_class.perform_now }.not_to change(TileReminderDelivery, :count)
   end
 
+  it 'still reminds others after a reminded subscription has been deleted' do
+    deleted = redeemed_subscription(days_ago: 3)
+    create(:tile_reminder_delivery, deliverable: deleted, user: redeemer, metadata: { reminder_days: 3 })
+    deleted.destroy!
+    redeemed_subscription(days_ago: 3)
+
+    expect { described_class.perform_now }.to have_enqueued_job(EmailDeliveryJob).once
+  end
+
   it 'queues a later reminder after an earlier one' do
     subscription = redeemed_subscription(days_ago: 10)
     create(:tile_reminder_delivery, deliverable: subscription, user: redeemer, metadata: { reminder_days: 3 })
