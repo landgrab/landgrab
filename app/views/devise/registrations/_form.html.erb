@@ -3,6 +3,7 @@
              url: registration_path(resource_name),
              html: { class: 'mb-3', data: unsaved_changes_data(resource) } do |f| %>
   <% resource.email = params[:email] if resource.email.blank? && params[:email].present? %>
+  <% resource.first_name = params[:first_name] if resource.first_name.blank? && params[:first_name].present? %>
   <%= render "devise/shared/error_messages", resource: resource %>
 
   <%= render 'users/form_names', form: f %>

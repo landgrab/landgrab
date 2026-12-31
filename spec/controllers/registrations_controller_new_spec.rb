@@ -13,6 +13,16 @@ RSpec.describe RegistrationsController do
       session['user_return_to'] = path
     end
 
+    context 'with invite details in the link' do
+      before { get :new, params: { first_name: 'Sam', email: 'sam@example.com' } }
+
+      it 'pre-fills the first name and email' do
+        form = response.parsed_body
+        expect(form.at_css('#user_first_name')['value']).to eq('Sam')
+        expect(form.at_css('#user_email')['value']).to eq('sam@example.com')
+      end
+    end
+
     context 'with no stored location' do
       before { get :new }
 
