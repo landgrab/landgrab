@@ -16,6 +16,8 @@ RSpec.describe 'Member copies their referral link twice in a row' do
     click_on 'Copy referral link'
     click_on 'Copied!'
 
+    # Both reset timers have had time to fire by now
+    sleep 2.5
     expect(page).to have_button('Copy referral link')
     capture 'copy button restored'
   end
