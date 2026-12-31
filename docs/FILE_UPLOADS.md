@@ -27,7 +27,7 @@ Files are served by public URL (see `config/storage/production.yml`), so the buc
 
 By default, a page links to an app URL which redirects to the file on the storage provider. The provider may well serve the file from its own CDN, but every image on a page still costs a request to the app, as the redirect is only cached for a few minutes.
 
-Setting `ACTIVE_STORAGE_PROXY` to "true" changes these links so that the app serves the files itself, marked as cacheable for a year. With a CDN in front of the whole site, the app is then only asked for a file when the CDN doesn't already hold it. (Without a CDN, leave it unset: it would mean every file passing through the app.) See [why](adr/0001-serve-uploads-through-the-app.md).
+Setting `ACTIVE_STORAGE_PROXY` to "true" changes these links so that the app serves the files itself, marked as cacheable for a year. With a CDN in front of the whole site, the app is then only asked for a file when the CDN doesn't already hold it. (Without a CDN, leave it unset: it would mean every file passing through the app.)
 
 To set this up with Cloudflare and Heroku, on your own domain (a `herokuapp.com` address can't go behind your Cloudflare account):
 
