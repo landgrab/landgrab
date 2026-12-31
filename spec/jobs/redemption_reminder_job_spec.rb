@@ -56,6 +56,15 @@ RSpec.describe RedemptionReminderJob do
     expect { described_class.perform_now }.not_to change(RedemptionReminderDelivery, :count)
   end
 
+  it 'still reminds others after a reminded subscription has been deleted' do
+    deleted = unredeemed_subscription(days_ago: 3)
+    create(:redemption_reminder_delivery, deliverable: deleted, user: subscriber, metadata: { reminder_days: 3 })
+    deleted.destroy!
+    unredeemed_subscription(days_ago: 3)
+
+    expect { described_class.perform_now }.to have_enqueued_job(EmailDeliveryJob).once
+  end
+
   it 'queues a later reminder after an earlier one' do
     subscription = unredeemed_subscription(days_ago: 10)
     create(:redemption_reminder_delivery, deliverable: subscription, user: subscriber, metadata: { reminder_days: 3 })
