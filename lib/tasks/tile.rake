@@ -3,7 +3,7 @@
 namespace :tile do
   desc "Populate tiles within a given plot's polygon"
   task populate_from_polygon: :environment do
-    plot = Plot.find!(ENV.fetch('PLOT_ID'))
+    plot = Plot.find_by_hashid!(ENV.fetch('PLOT_ID'))
 
     PlotTilesPopulateJob.perform_now(plot.id)
   end
