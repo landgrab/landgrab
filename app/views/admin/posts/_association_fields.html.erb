@@ -39,7 +39,7 @@
   <div class="col-sm-5">
     <%= hidden_field_tag 'post[plot_ids][]', '', id: nil %>
     <%= select_tag 'post[plot_ids][]',
-                   option_groups_from_collection_for_select(Project.includes(:plots).order(:title), :plots, :title, :hashid, :title, selected[:plot_ids]),
+                   grouped_plot_options(selected[:plot_ids]),
                    multiple: true, id: 'post_plot_ids', class: 'form-select' %>
   </div>
 </div>
