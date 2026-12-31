@@ -19,9 +19,11 @@
       shown on the map below.
     <% end %>
   </p>
+  <% post_map = PostMap.new(post) %>
   <%= render 'static_pages/w3w_map',
-    tiles: linked_tiles + mentioned_tiles,
-    plot: post.associated_plots.first,
-    focus_tiles: linked_tiles + mentioned_tiles,
+    tiles: post_map.tiles,
+    plot: post_map.plot,
+    plot_overview: post_map.plot_overview,
+    focus_tiles: post_map.tiles,
     focus_title: 'Tiles in this post' %>
 <% end %>

@@ -144,7 +144,8 @@ tile_map = TileMap.new(tiles:, plot:, highlighter:, focus_tiles:, focus_title:)
       }
 
       if (plotZooms.length > 1) {
-        map.fitBounds(overviewBounds, { maxZoom: tilesZoom - 1 });
+        // Padded at the sides so the labels, centred on each outline, stay on narrow maps
+        map.fitBounds(overviewBounds, { maxZoom: tilesZoom - 1, padding: [80, 20] });
         map.on('moveend', showPlotsForView);
       } else {
         showTiles(allOutlines[0]);
