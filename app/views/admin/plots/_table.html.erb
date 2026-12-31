@@ -1,5 +1,6 @@
 <% project ||= nil %>
 <% tile_counts = plot_tile_counts(plots) %>
+<% Plot.preload_areas(plots) %>
 
 <% if plots.none? %>
   <p>
