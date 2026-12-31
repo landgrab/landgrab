@@ -3,7 +3,10 @@
 <% current_sub = current_user.presence && @tile.plot.presence && (current_user.subscription_for_plot(@tile.plot) || current_user.subscription_for_project(@tile.plot.project)) %>
 
 <% if !user_signed_in? %>
-  <%= render 'layouts/progress_bar', step: 1, journey: :register_first %>
+  <%# Its first step is "Choose Tile", which a taken tile doesn't complete %>
+  <% if @tile.available? %>
+    <%= render 'layouts/progress_bar', step: 1, journey: :register_first %>
+  <% end %>
 <% elsif ready_to_choose && !current_sub %>
   <% if @tile.available? %>
     <%= render 'layouts/progress_bar', step: 4, journey: :pay_first %>

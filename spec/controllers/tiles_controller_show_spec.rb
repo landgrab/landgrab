@@ -36,6 +36,20 @@ RSpec.describe TilesController do
         sign_out(user)
       end
 
+      it 'shows progress with the tile chosen' do
+        do_get
+
+        expect(response.body).to include('Choose Tile: done')
+      end
+
+      it 'shows no progress for a tile which is already taken' do
+        create(:subscription, tile:)
+
+        do_get
+
+        expect(response.body).not_to include('Choose Tile: done')
+      end
+
       it 'returns a 200 status code' do
         do_get
 
