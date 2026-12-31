@@ -2,6 +2,8 @@
 <% current_sub = current_user.presence && (current_user.subscription_for_plot(@plot) || current_user.subscription_for_project(@plot.project)) %>
 <% random_tile = @plot.random_available_tile %>
 
+<% content_for(:og_image, hero_image_share_url(@plot) || hero_image_share_url(@plot.project) || ENV.fetch('SITE_HERO_IMAGE_URL', nil)) %>
+
 <% if !user_signed_in? %>
   <%= render 'layouts/progress_bar', step: 1, journey: :register_first %>
 <% elsif ready_to_choose && !current_sub %>

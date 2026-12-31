@@ -137,6 +137,34 @@ RSpec.describe PlotsController do
     end
   end
 
+  describe 'the image used when a plot page is shared' do
+    let(:og_image) { response.parsed_body.at_css('meta[property="og:image"]')&.[]('content') }
+
+    before { sign_in(user) }
+
+    it 'is the image of the plot' do
+      plot.update!(hero_image_url: 'https://images.example.com/plot.jpg')
+
+      get :show, params: { id: plot.hashid }
+
+      expect(og_image).to eq('https://images.example.com/plot.jpg')
+    end
+
+    it 'falls back to the image of its project' do
+      plot.project.update!(hero_image_url: 'https://images.example.com/project.jpg')
+
+      get :show, params: { id: plot.hashid }
+
+      expect(og_image).to eq('https://images.example.com/project.jpg')
+    end
+
+    it 'is not a placeholder' do
+      get :show, params: { id: plot.hashid }
+
+      expect(og_image).to be_nil
+    end
+  end
+
   describe 'GET plots#embed' do
     before { tile }
 
