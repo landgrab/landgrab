@@ -3,8 +3,8 @@
 <% view_all_link ||= nil %>
 <% show_preview ||= false %>
 <% posts = posts.includes(:hero_image_attachment) if LandgrabService.attachments_enabled? %>
-<% sorted_posts = posts.sort_by { |x| [x.published_at.nil? ? 0 : 1, x.published_at] }.reverse %>
-<% sorted_posts = sorted_posts.first(limit) if limit.present? %>
+<%# Callers pass published posts newest first, so the database can apply the limit %>
+<% shown_posts = limit.present? ? posts.limit(limit) : posts %>
 
 <% if posts.none? %>
   <p>
@@ -12,7 +12,7 @@
   </p>
 <% else %>
   <div class="list-group">
-    <% sorted_posts.each do |post| %>
+    <% shown_posts.each do |post| %>
       <a href="<%= post_path(post) %>" class="list-group-item list-group-item-action">
         <div class="d-flex align-items-center">
           <% if LandgrabService.attachments_enabled? && post.hero_image.attached? %>
