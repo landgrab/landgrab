@@ -64,6 +64,13 @@
   <% end %>
 <% end %>
 
+<% if @subscription.subscribed_by?(current_user) && (@subscription.stripe_status_past_due? || @subscription.stripe_status_unpaid?) %>
+  <%= bootstrap_alert 'Your last payment failed. Update your payment details to keep your subscription going.', 'warning' %>
+  <%= button_to 'Update payment details',
+                manage_billing_subscriptions_path(subscription_id: @subscription.hashid),
+                class: 'btn btn-primary', form_class: 'mb-3' %>
+<% end %>
+
 <% if @subscription.subscribed_by?(current_user) && (@subscription.stripe_status_trialing? || @subscription.stripe_status_paused?) %>
   <% if @subscription.stripe_status_paused? %>
     <p>
