@@ -9,9 +9,13 @@
 module StoredImage
   extend ActiveSupport::Concern
 
+  # Variants are re-encoded, as photos uploaded as PNGs are many times larger than they need to be.
+  # The ones shown on the site are WebP, which keeps any transparency. Link previews don't all
+  # support WebP, so the one shared with them is a JPEG, with any transparency filled with white.
   HERO_IMAGE_VARIANTS = {
-    thumb: { resize_to_fill: [600, 300] },
-    web: { resize_to_limit: [1600, 800] }
+    thumb: { resize_to_fill: [600, 300], format: :webp, saver: { quality: 80 } },
+    web: { resize_to_limit: [1600, 800], format: :webp, saver: { quality: 80 } },
+    share: { resize_to_limit: [1600, 800], format: :jpeg, saver: { quality: 80, background: 255 } }
   }.freeze
 
   LOGO_VARIANTS = {
