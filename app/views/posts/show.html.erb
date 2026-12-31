@@ -1,4 +1,5 @@
-<% content_for(:og_description, truncate(@post.preview, length: 75)) if @post.preview.present? %>
+<% preview_text = markdown_plain_text(@post.preview) %>
+<% content_for(:og_description, truncate(preview_text, length: 75)) if preview_text.present? %>
 <% content_for(:og_image, post_og_image_url(@post, viewable: @viewable)) %>
 <% content_for(:og_url, request.original_url) %>
 
