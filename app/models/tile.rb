@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Tile < ApplicationRecord
+class Tile < ApplicationRecord # rubocop:disable Metrics/ClassLength
   W3W_REGEX = /\A[a-z]+\.[a-z]+\.[a-z]+\z/
 
   after_initialize :sanitize_w3w
