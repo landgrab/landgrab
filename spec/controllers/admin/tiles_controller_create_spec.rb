@@ -30,6 +30,15 @@ RSpec.describe Admin::TilesController do
       expect(response).to redirect_to(admin_tile_path(Tile.reorder(:id).last))
     end
 
+    it 'refuses a second tile for the same address' do
+      create(:tile, w3w: 'filled.count.soap')
+      stub_request(:get, api_url).to_return(body: { square: { southwest: { lng: 0, lat: 0 }, northeast: { lng: 0, lat: 0 } } }.to_json)
+
+      expect { post :create, params: { tile: { w3w: '///Filled.Count.Soap' } } }.not_to change(Tile, :count)
+
+      expect(response.parsed_body.text).to include('What3Words already has a tile')
+    end
+
     it 'shows the reason on the form when What3Words refuses the address' do
       stub_request(:get, api_url)
         .to_return(status: 400, body: { error: { code: 'BadWords', message: 'words must be a valid 3 word address' } }.to_json)
