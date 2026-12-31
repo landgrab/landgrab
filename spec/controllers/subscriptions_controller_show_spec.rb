@@ -159,4 +159,26 @@ RSpec.describe SubscriptionsController do
       expect(response.body).not_to include('free trial from')
     end
   end
+
+  describe 'a subscription whose last payment failed' do
+    let(:user) { create(:user) }
+
+    before { sign_in(user) }
+
+    it 'asks the subscriber to update their payment details' do
+      subscription = create(:subscription, subscriber: user, redeemer: user, stripe_status: :past_due)
+
+      get :show, params: { id: subscription.hashid }
+
+      expect(response.body).to include('Your last payment failed', 'Update payment details')
+    end
+
+    it 'does not ask someone who was gifted the subscription' do
+      subscription = create(:subscription, subscriber: create(:user), redeemer: user, stripe_status: :past_due)
+
+      get :show, params: { id: subscription.hashid }
+
+      expect(response.body).not_to include('Your last payment failed')
+    end
+  end
 end
