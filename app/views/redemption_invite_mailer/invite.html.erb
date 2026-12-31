@@ -21,7 +21,7 @@
     Simply connect to <%= LandgrabService.site_title %> to choose or view your tile.
 </p>
 
-<div><%= markdown(@redemption_invite.subscription.project.subscriber_benefits) %></div>
+<div><%= email_absolute_links(markdown(@redemption_invite.subscription.project.subscriber_benefits)) %></div>
 
 <p>
     <%= link_to 'Connect to your gift',
