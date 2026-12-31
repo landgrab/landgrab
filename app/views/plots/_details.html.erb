@@ -1,26 +1,26 @@
 
-<% if @plot.description.present? %>
-  <%= markdown(@plot.description) %>
+<% if plot.description.present? %>
+  <%= markdown(plot.description) %>
 <% end %>
 
 <p>
 This plot
 is part of the
-<%= link_to @plot.project.title, project_path(@plot.project) %>
+<%= link_to plot.project.title, project_path(plot.project) %>
 project and
-covers <%= @plot.area_formatted_acres %>
-(~ <%= @plot.area_formatted_metric %>).
+covers <%= plot.area_formatted_acres %>
+(~ <%= plot.area_formatted_metric %>).
 </p>
 
-<%= image_tag @plot.hero_image_for_display(:web),
+<%= image_tag plot.hero_image_for_display(:web),
               class: 'rounded mb-3 img-fluid',
-              alt: "Hero image for #{@plot.title} plot" %>
+              alt: "Hero image for #{plot.title} plot" %>
 
-<% available_tile_count = @plot.tiles.available.size %>
+<% available_tile_count = plot.tiles.available.size %>
 <p>
 There <%= available_tile_count == 1 ? 'is' : 'are' %>
 <%= pluralize(available_tile_count, 'tile') %>
 still available to subscribe to, out of
-<%= @plot.tiles.size %>
+<%= plot.tiles.size %>
 total in the plot.
 </p>
