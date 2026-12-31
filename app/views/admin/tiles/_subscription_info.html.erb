@@ -12,6 +12,7 @@
       (but has no subscriber yet)
     <% end %>
     (since <%= tile.latest_subscription.created_at.to_fs(:admin_timestamp) %>).
+    <%= render_subscription_status(tile.latest_subscription) %>
   <% else %>
     This tile is not currently subscribed.
   <% end %>
@@ -21,5 +22,6 @@
     Previous subscription:
     <%= link_to previous_sub.hashid, admin_subscription_path(previous_sub) %>
     (since <%= previous_sub.created_at.to_fs(:admin_timestamp) %>)
+    <%= render_subscription_status(previous_sub) %>
   </p>
 <% end %>
