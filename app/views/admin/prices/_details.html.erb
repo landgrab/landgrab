@@ -41,4 +41,4 @@
 <p>
   Use the link below to send customers directly to the checkout page for this price:
 </p>
-<%= render 'layouts/copy_to_clipboard', copytext: checkout_generate_url(price: price.hashid), copycta: 'Copy Link', cta_width: '200px' %>
+<%= render 'layouts/copy_to_clipboard', copytext: checkout_checkout_url(price: price.hashid), copycta: 'Copy Link', cta_width: '200px' %>

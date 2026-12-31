@@ -16,4 +16,12 @@ RSpec.describe Admin::PricesController do
 
     expect(response.parsed_body.at_css("td a[href='#{admin_project_path(price.project)}']")&.text).to eq(price.project.title)
   end
+
+  it 'offers a link straight to the checkout, not the legacy address which redirects there' do
+    price = create(:price)
+
+    get :show, params: { id: price.hashid }
+
+    expect(response.parsed_body.at_css('input[readonly]')['value']).to eq(checkout_checkout_url(price: price.hashid))
+  end
 end
