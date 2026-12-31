@@ -169,7 +169,7 @@ The users who receive a bulletin: the viewers of every post in it, which is the 
 _Avoid_: Recipients, mailing list, subscribers
 
 **Email delivery**:
-The record of one email to one recipient, noting the address and subject it went out with and whether it has been sent. The recipient is normally a user, but not always (a redemption invite goes to someone who may not have registered). Every kind of email the site sends is recorded this way, for an admin to look back on.
+The record of one email to one recipient, noting the address and subject it went out with and whether it has been sent. The recipient is normally a user, but not always (a redemption invite goes to someone who may not have registered). Every kind of email the site sends is recorded this way, for an admin to look back on, except password resets and test sends of a bulletin.
 _Avoid_: Recipient, send, email log
 
 **Bulletin delivery**:
