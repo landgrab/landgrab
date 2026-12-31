@@ -26,20 +26,25 @@
 
     <% if current_sub.present? %>
       <%= render 'tiles/already_subscribed_alert', subscribed_tile: current_sub.tile, plot: @plot %>
+    <% elsif random_tile.nil? %>
+      <%# The count above already says there are none, so only point the way on %>
+      <% if @plot.project.plots.many? %>
+        <p><%= link_to "See the other plots in #{@plot.project.title}", project_path(@plot.project) %>.</p>
+      <% end %>
     <% elsif user_signed_in? %>
       <p>
         Click an available tile (small green square) on the map to subscribe or view details.
       </p>
 
-      <% if random_tile.present? %>
-        <p>
-          <%= link_to 'Pick a random tile for me', tile_path(random_tile), class: 'btn btn-primary' %>
-        </p>
-      <% end %>
+      <p>
+        <%= link_to 'Pick a random tile for me', tile_path(random_tile), class: 'btn btn-primary' %>
+      </p>
     <% end %>
 
     <% unless user_signed_in? %>
-      <%= render 'layouts/log_in_or_register', purpose: 'to subscribe to a tile in this plot' %>
+      <% if random_tile.present? %>
+        <%= render 'layouts/log_in_or_register', purpose: 'to subscribe to a tile in this plot' %>
+      <% end %>
 
       <%= markdown(@plot.project.subscriber_benefits) %>
     <% end %>
