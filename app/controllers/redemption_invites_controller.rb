@@ -24,10 +24,8 @@ class RedemptionInvitesController < ApplicationController
 
     @redemption_invite.save!
 
-    queue_redemption_invite_email if @redemption_invite.recipient_email.present?
-
     redirect_to subscription_path(@redemption_invite.subscription),
-                notice: 'Invite successfully created.'
+                notice: email_new_invite
   end
 
   def update
@@ -80,6 +78,14 @@ class RedemptionInvitesController < ApplicationController
   end
 
   private
+
+  # Emails a new invite if it has an address, and returns the notice saying which happened
+  def email_new_invite
+    return 'Invite successfully created. No email was sent, so share the link below with them.' if @redemption_invite.recipient_email.blank?
+
+    queue_redemption_invite_email
+    'Invite successfully created. We are emailing it to them now.'
+  end
 
   def set_redemption_invite
     @redemption_invite = RedemptionInvite.find_by_hashid!(params[:id])
