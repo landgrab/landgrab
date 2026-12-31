@@ -115,6 +115,23 @@ RSpec.describe TilesController do
       end
     end
 
+    context 'when the user holds two tiles in the same plot' do
+      let(:plot) { create(:plot, project:) }
+      let(:tile) { create(:tile, plot:) }
+
+      before do
+        create(:subscription, subscriber: user, tile:, project:)
+        create(:subscription, subscriber: user, tile: create(:tile, plot:), project:)
+      end
+
+      it 'shows the older tile as theirs' do
+        do_get
+
+        expect(response.body).to include('Your subscription to this tile')
+        expect(response.body).not_to include('already subscribed to a tile')
+      end
+    end
+
     context 'with a tile subscribed by current user' do
       before do
         subscription.update!(tile:)
