@@ -36,6 +36,15 @@ RSpec.describe TilesController do
         sign_out(user)
       end
 
+      it 'offers to find another tile when this one is taken' do
+        tile.update!(plot: create(:plot, project:))
+        create(:subscription, tile:, project:)
+
+        do_get
+
+        expect(response.body).to include(find_tile_project_path(project))
+      end
+
       it 'returns a 200 status code' do
         do_get
 
