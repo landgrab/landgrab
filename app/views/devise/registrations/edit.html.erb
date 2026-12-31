@@ -3,7 +3,7 @@
 
   <%= render 'layouts/settings_nav', current_page: :profile %>
 
-  <h1 class="h2"><%= title 'Profile' %></h1>
+  <h1><%= title 'Profile' %></h1>
 
   <p>
     Fill in your
@@ -28,7 +28,7 @@
 
 <hr>
 
-<h2 class="h3">Sign-in methods</h2>
+<h2>Sign-in methods</h2>
 <% if current_user.auth_identities.any? %>
   <ul>
     <% current_user.auth_identities.each do |identity| %>
@@ -42,7 +42,7 @@
 
 <hr>
 
-<h2 class="h3">Referral link</h2>
+<h2>Referral link</h2>
 <p class="text-muted">Share this link with friends. When they register using it, they'll be associated with your account.</p>
 <%= render 'layouts/copy_to_clipboard',
            copytext: referral_url(referral_token: current_user.referral_token),
