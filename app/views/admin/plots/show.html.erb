@@ -85,9 +85,7 @@
 
 <%= render 'admin/plots/map', plot: @plot %>
 
-<p>
-  <%= render 'admin/shared/embed_code', url: embed_plot_url(@plot, legend: 1) %>
-</p>
+<%= render 'admin/shared/embed_code', url: embed_plot_url(@plot, legend: 1) %>
 
 <h2 class="mt-3">Posts about this Plot</h2>
 <%= render 'admin/posts/table',
