@@ -60,7 +60,12 @@
     </div>
     <div class="col-sm-7">
       <span id="polygonHelp" class="form-text">
-        Use the polygon icon on the map below to set this.
+        <% if plot.persisted? %>
+          Drag the corners on the map below to change this. Tiles left outside the new outline are removed
+          from the plot, including subscribed ones, and new tiles are added inside it.
+        <% else %>
+          Use the polygon icon on the map below to set this.
+        <% end %>
       </span>
     </div>
   </div>
