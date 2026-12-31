@@ -32,8 +32,17 @@
               <% end %>
             </td>
           <% end %>
-          <td><%= tile.latest_subscription&.subscriber&.email || '-' %></td>
-          <td><%= render 'admin/posts/new_post_link', postable: tile %></td>
+          <td>
+            <% subscription = tile.latest_subscription %>
+            <% if subscription.nil? %>
+              -
+            <% elsif subscription.subscribed? %>
+              <%= link_to subscription.subscriber.email, admin_user_path(subscription.subscriber) %>
+            <% else %>
+              <%= link_to 'Subscription with no subscriber', admin_subscription_path(subscription) %>
+            <% end %>
+          </td>
+          <td><%= render 'admin/posts/new_post_link', postable: tile, name: tile.w3w %></td>
         </tr>
       <% end %>
     </tbody>

@@ -31,7 +31,7 @@
             <% tile_count = tile_counts.fetch(plot.id, 0) %>
             <td><%= link_to_if tile_count.positive?, tile_count, admin_tiles_path(plot: plot) %></td>
             <td>~ <%= plot.area_formatted_metric %></td>
-            <td><%= render 'admin/posts/new_post_link', postable: plot %></td>
+            <td><%= render 'admin/posts/new_post_link', postable: plot, name: plot.title %></td>
           </tr>
         <% end %>
       </tbody>

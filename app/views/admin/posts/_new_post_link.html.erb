@@ -1,4 +1,6 @@
-<%# Link to a new post form with the given team, project, plot or tile pre-associated %>
-<%= link_to "Create a post about this #{postable.model_name.human.downcase}",
+<%# Link to a new post form with the given team, project, plot or tile pre-associated.
+    Give `name` in lists, so screen readers can tell each row's link apart. %>
+<% context = tag.span(local_assigns[:name], class: 'visually-hidden') if local_assigns[:name] %>
+<%= link_to safe_join(["Create a post about this #{postable.model_name.human.downcase}", context].compact, ' '),
             new_admin_post_path(postable_type: postable.class.name, postable_id: postable.hashid),
             class: local_assigns.fetch(:class, 'btn btn-primary btn-sm') %>

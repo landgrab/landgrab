@@ -21,6 +21,14 @@ RSpec.describe Admin::ProjectsController do
       expect(description_cell).to eq 'Planting new hedgerows.'
     end
 
+    it 'shows the words of a Markdown description without its syntax' do
+      create(:project, description: "## Why?\n\nHedges give **shelter** to [birds](https://example.com).")
+
+      get :index
+
+      expect(description_cell).to eq 'Why? Hedges give shelter to birds.'
+    end
+
     it 'truncates a long description' do
       create(:project, description: 'hedge ' * 40)
 

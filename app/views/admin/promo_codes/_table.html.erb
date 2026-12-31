@@ -28,8 +28,10 @@
           <td><%= promo_code.free_trial? ? pluralize(promo_code.free_trial_days, 'day') : '—' %></td>
           <td><%= promo_code.created_at.to_fs(:admin_timestamp) %></td>
           <td>
-            <%= link_to 'View', admin_promo_code_path(promo_code) %> |
-            <%= admin_edit_button(promo_code, small: true) %>
+            <%= link_to admin_promo_code_path(promo_code) do %>
+              View <span class="visually-hidden"><%= promo_code.code %></span>
+            <% end %> |
+            <%= admin_edit_button(promo_code, small: true, context: promo_code.code) %>
           </td>
         </tr>
       <% end %>

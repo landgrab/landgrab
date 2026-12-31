@@ -13,8 +13,8 @@ module EmailHelper
                  'text-decoration: none; border-radius: 4px;'
 
   # Markdown as simple, sanitised email HTML (see EmailMarkdownService)
-  def email_markdown(text)
-    EmailMarkdownService.render(text)
+  def email_markdown(text, link_images_to: nil)
+    EmailMarkdownService.render(text, link_images_to:)
   end
 
   # Rendered HTML with relative links made absolute but nothing removed, for copy which may use any formatting

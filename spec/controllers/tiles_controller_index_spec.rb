@@ -14,6 +14,13 @@ RSpec.describe TilesController do
       expect(response.body).to include(tile.w3w)
     end
 
+    it 'names each row\'s links after its tile' do
+      get :index
+
+      link_texts = response.parsed_body.css('tbody a').map { |link| link.text.squish }
+      expect(link_texts).to include("Details of #{tile.w3w}", "View on What3Words (#{tile.w3w})")
+    end
+
     it 'lists the newest tiles first' do
       newer_tile = create(:tile, plot:)
 

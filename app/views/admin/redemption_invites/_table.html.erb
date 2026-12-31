@@ -3,8 +3,10 @@
     <thead>
       <tr>
         <th>Subscription</th>
+        <th>Subscription Created</th>
         <th>Subscriber</th>
         <th>Redeemer</th>
+        <th>Redeemed At</th>
         <th>Recipient Name</th>
         <th>Recipient Email</th>
         <th>Redeem Link</th>
@@ -16,6 +18,7 @@
       <% redemption_invites.each do |ri| %>
         <tr>
           <td><%= link_to ri.subscription.hashid, admin_subscription_path(ri.subscription) %></td>
+          <td><%= ri.subscription.created_at.to_fs(:admin_timestamp) %></td>
           <td>
             <% if ri.subscription.subscribed? %>
               <%= link_to ri.subscription.subscriber.display_name, admin_user_path(ri.subscription.subscriber) %>
@@ -30,6 +33,7 @@
               Not Redeemed Yet
             <% end %>
           </td>
+          <td><%= ri.subscription.redeemed_at&.to_fs(:admin_timestamp) || '-' %></td>
           <td><%= ri.recipient_name || 'No Name' %></td>
           <td><%= ri.recipient_email || 'No Email' %></td>
           <td>
@@ -43,7 +47,9 @@
           </td>
           <td>
             <% unless ri.subscription.redeemed? %>
-              <%= link_to 'Edit', edit_admin_redemption_invite_path(ri) %>
+              <%= link_to edit_admin_redemption_invite_path(ri) do %>
+                Edit <span class="visually-hidden">invite for subscription <%= ri.subscription.hashid %></span>
+              <% end %>
             <% end %>
           </td>
         </tr>

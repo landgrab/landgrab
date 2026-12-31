@@ -16,13 +16,18 @@ class EmailMarkdownService
     'h1' => 'a heading', 'h2' => 'a heading', 'h3' => 'a heading', 'h4' => 'a heading', 'h5' => 'a heading', 'h6' => 'a heading'
   }.freeze
 
+  # The blob and representation URLs of a stored file; the capture is the file's signed ID
+  STORED_FILE_PATH = %r{/rails/active_storage/(?:blobs|representations)/(?:(?:redirect|proxy)/)?([^/]+)/}
+
   class << self
-    # Sanitised HTML with relative links and images made absolute
-    def render(markdown)
+    # Sanitised HTML with relative links and images made absolute. With link_images_to, an image
+    # which is not linked, or only linked to its own full-size file, links to that URL instead.
+    def render(markdown, link_images_to: nil)
       return ''.html_safe if markdown.blank?
 
       fragment = fragment_for(markdown)
       fragment.css('[href], [src]').each { |element| absolutise(element) }
+      link_images(fragment, link_images_to) if link_images_to
 
       ActionController::Base.helpers.sanitize(fragment.to_html, tags: ALLOWED_TAGS, attributes: ALLOWED_ATTRIBUTES)
     end
@@ -46,6 +51,27 @@ class EmailMarkdownService
     end
 
     private
+
+    def link_images(fragment, url)
+      fragment.css('img').each do |image|
+        link = image.ancestors.find { |node| node.name == 'a' }
+
+        if link.nil?
+          link = image.add_next_sibling(fragment.document.create_element('a', href: url))
+          link.add_child(image)
+        elsif same_file?(link['href'], image['src'])
+          link['href'] = url
+        end
+      end
+    end
+
+    def same_file?(href, src)
+      return false if href.blank?
+      return true if href == src
+
+      file_id = href[STORED_FILE_PATH, 1]
+      file_id.present? && file_id == src.to_s[STORED_FILE_PATH, 1]
+    end
 
     def fragment_for(markdown)
       Nokogiri::HTML5.fragment(MarkdownRenderer.render(markdown))
