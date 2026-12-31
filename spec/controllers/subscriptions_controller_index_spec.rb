@@ -150,4 +150,35 @@ RSpec.describe SubscriptionsController do
       end
     end
   end
+
+  describe 'choosing a tile from the list' do
+    let(:user) { create(:user) }
+    let(:invitation) { 'Find a tile you like!' }
+
+    before { sign_in(user) }
+
+    it 'is offered for a redeemed subscription without a tile' do
+      create(:subscription, subscriber: user, redeemer: user)
+
+      get :index
+
+      expect(response.body).to include(invitation)
+    end
+
+    it 'is not offered for a subscription which has not been redeemed' do
+      create(:subscription, subscriber: user)
+
+      get :index
+
+      expect(response.body).not_to include(invitation)
+    end
+
+    it 'is not offered for a cancelled subscription' do
+      create(:subscription, subscriber: user, redeemer: user, stripe_status: :canceled)
+
+      get :index
+
+      expect(response.body).not_to include(invitation)
+    end
+  end
 end
