@@ -20,6 +20,19 @@ RSpec.describe Admin::TilesController do
     end
   end
 
+  describe 'GET index of tiles with no plot' do
+    let!(:loose) { create(:tile, plot: nil) }
+    let!(:placed) { create(:tile, plot: create(:plot)) }
+
+    it 'offers them in the plot filter and lists only them' do
+      get :index, params: { plot: 'BLANK' }
+
+      expect(response.body).to have_select('plot', selected: '[ No plot ]')
+      expect(response.body).to have_link(loose.hashid, href: admin_tile_path(loose))
+      expect(response.body).to have_no_link(placed.hashid, href: admin_tile_path(placed))
+    end
+  end
+
   describe 'GET index with none' do
     it_behaves_like 'an admin index with a single empty state', 'No tiles found'
 

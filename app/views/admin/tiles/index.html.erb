@@ -10,6 +10,8 @@
   <%= page_entries_info @tiles %>
   <% if @plot.present? %>
     from the <%= link_to @plot.title, admin_plot_path(@plot) %> plot
+  <% elsif params[:plot] == 'BLANK' %>
+    with no plot
   <% end %>
   <% if filtered?(:plot) %>
     matching selected filters.
