@@ -168,6 +168,14 @@ RSpec.describe PlotsController do
   describe 'GET plots#embed' do
     before { tile }
 
+    it 'does not become the page to return to after logging in' do
+      sign_out(user)
+
+      get :embed, params: { id: plot.hashid }
+
+      expect(session[:user_return_to]).to be_nil
+    end
+
     it 'hides the legend by default' do
       get :embed, params: { id: plot.hashid }
 
