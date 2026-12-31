@@ -42,6 +42,12 @@ RSpec.describe RedemptionInvitesController do
       expect(RedemptionInvite.last.deliveries.map(&:email)).to eq ['recipient@example.com']
     end
 
+    it 'says the invite is being emailed' do
+      do_post
+
+      expect(flash[:notice]).to eq('Invite successfully created. We are emailing it to them now.')
+    end
+
     context 'when the subscription has already been redeemed' do
       let(:subscription) { create(:subscription, subscriber: user, redeemer: user) }
 
@@ -64,6 +70,12 @@ RSpec.describe RedemptionInvitesController do
       it 'does not queue an email' do
         expect { do_post }.not_to have_enqueued_job(EmailDeliveryJob)
         expect(EmailDelivery.count).to eq 0
+      end
+
+      it 'says to share the link, as no email was sent' do
+        do_post
+
+        expect(flash[:notice]).to eq('Invite successfully created. No email was sent, so share the link below with them.')
       end
     end
 
