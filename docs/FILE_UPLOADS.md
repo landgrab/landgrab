@@ -31,10 +31,10 @@ Setting `ACTIVE_STORAGE_PROXY` to "true" changes these links so that the app ser
 
 To set this up with Cloudflare and Heroku, on your own domain (a `herokuapp.com` address can't go behind your Cloudflare account):
 
-1. Add the domain to the app (`heroku domains:add www.example.com`), and note the `herokudns.com` target it gives.
-2. In Cloudflare's DNS settings, add a proxied (orange cloud) `CNAME` record from your domain to that target.
-3. Give Heroku a certificate, as Heroku [advises against](https://devcenter.heroku.com/articles/automated-certificate-management) its automatic certificates behind Cloudflare: create an [Origin CA certificate](https://developers.cloudflare.com/ssl/origin-configuration/origin-ca/) in Cloudflare and add it with `heroku certs:add server.pem server.key`.
-4. Set Cloudflare's SSL/TLS encryption mode to "Full (strict)". Avoid "Flexible", which doesn't encrypt traffic between Cloudflare and the app.
+1. Add the domain to the app (`heroku domains:add www.example.com`), and note the `herokudns.com` target it gives. If the domain is already added, `heroku domains` shows its target.
+2. Set Cloudflare's SSL/TLS encryption mode to "Full (strict)". Avoid "Flexible", which doesn't encrypt traffic between Cloudflare and the app.
+3. In Cloudflare's DNS settings, add a proxied (orange cloud) `CNAME` record from your domain to that target, or switch the existing record to proxied.
+4. Give Heroku a certificate, as Heroku [advises against](https://devcenter.heroku.com/articles/automated-certificate-management) its automatic certificates behind Cloudflare: create an [Origin CA certificate](https://developers.cloudflare.com/ssl/origin-configuration/origin-ca/) in Cloudflare and add it with `heroku certs:add server.pem server.key` (or `heroku certs:update` if you've added one before). This replaces Heroku's automatic certificate. Do it after step 3, as only Cloudflare trusts an Origin CA certificate, so visitors reaching Heroku directly would see an error.
 5. Set `APP_DOMAIN` to your domain, and `ACTIVE_STORAGE_PROXY` to "true".
 
 No cache rules are needed: Cloudflare [caches images by default](https://developers.cloudflare.com/cache/concepts/default-cache-behavior/), going by the extension in their URL, and doesn't cache pages. To check, request an image twice and look for `cf-cache-status: HIT` in the response headers.
