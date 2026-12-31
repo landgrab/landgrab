@@ -50,6 +50,10 @@ namespace :subscription do
 
       puts "Subscription #{subscr.hashid} (stripe:#{subscr.stripe_id}) has mismatched customer_id: #{customer_id}"
       puts "User.find_by_hashid!('#{subscr.subscriber.hashid}').update!(stripe_customer_id: '#{customer_id}')"
+    rescue Stripe::InvalidRequestError => e
+      raise unless e.code == 'resource_missing'
+
+      puts "Subscription #{subscr.hashid} (stripe:#{subscr.stripe_id}) NOT FOUND in Stripe"
     end
   end
 end
