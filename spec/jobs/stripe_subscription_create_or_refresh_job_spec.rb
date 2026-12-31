@@ -182,6 +182,13 @@ RSpec.describe StripeSubscriptionCreateOrRefreshJob do
 
         expect(subscription.tile).to be_nil
       end
+
+      it 'sets the tile if its previous subscription was cancelled' do
+        create(:subscription, tile:, stripe_status: :canceled)
+
+        expect(perform.tile).to eq tile
+        expect(tile.reload.latest_subscription).to eq Subscription.find_by!(stripe_id: subscription_stripe_id)
+      end
     end
 
     context 'with existing subscription for current user' do

@@ -108,8 +108,9 @@ class StripeSubscriptionCreateOrRefreshJob < ApplicationJob
 
     tile = Tile.find_by_hashid!(subscription_metadata.fetch(:tile))
 
-    # Ignore tile chosen metadata if it's since been linked to another subscription
-    return if tile.unavailable?
+    # Ignore tile chosen metadata if it's since been linked to another subscription. A cancelled one
+    # doesn't count, matching what checkout allows.
+    return if tile.unavailable?(allow_cancelled: true)
 
     tile
   end
