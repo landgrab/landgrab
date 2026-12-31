@@ -20,6 +20,24 @@ RSpec.describe Admin::TilesController do
     end
   end
 
+  describe 'GET index of subscribed tiles' do
+    it 'links each subscriber to their admin page' do
+      subscription = create(:subscription, tile: create(:tile), subscriber: create(:user))
+
+      get :index
+
+      expect(response.body).to have_link(subscription.subscriber.email, href: admin_user_path(subscription.subscriber))
+    end
+
+    it 'does not show a subscription with no subscriber as an unsubscribed tile' do
+      subscription = create(:subscription, tile: create(:tile))
+
+      get :index
+
+      expect(response.body).to have_link('Subscription with no subscriber', href: admin_subscription_path(subscription))
+    end
+  end
+
   describe 'GET index with none' do
     it_behaves_like 'an admin index with a single empty state', 'No tiles found'
 
