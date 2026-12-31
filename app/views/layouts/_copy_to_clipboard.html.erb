@@ -10,7 +10,7 @@
            value="<%= copytext %>"
            readonly="readonly"
            class="form-control"
-           aria-label="Copy to clipboard"
+           aria-label="<%= copycta.delete_prefix('Copy ').upcase_first %>"
            aria-describedby="status_copy_<%= copyid %>">
     <button class="btn btn-outline-primary"
             type="button"
