@@ -66,6 +66,15 @@ RSpec.describe PostsHelper do
     end
   end
 
+  describe '#hero_image_share_url' do
+    it 'links to the JPEG variant of a stored image, as not every link preview supports WebP' do
+      allow(LandgrabService).to receive(:attachments_enabled?).and_return(true)
+      project = create(:project, hero_image: Rack::Test::UploadedFile.new(file_fixture('images/pixel.png'), 'image/png'))
+
+      expect(helper.hero_image_share_url(project)).to eq helper.polymorphic_url(project.hero_image.variant(:share))
+    end
+  end
+
   describe '#post_og_image_url' do
     let(:post_record) { create(:post) }
     let(:site_default) { 'https://example.com/site.png' }

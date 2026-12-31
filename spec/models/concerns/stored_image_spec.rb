@@ -173,4 +173,43 @@ RSpec.describe StoredImage do
       expect(project.reload.hero_image).to be_attached
     end
   end
+
+  describe 'hero image variants' do
+    let(:attachments_enabled) { true }
+    # A half transparent PNG, wider than any variant
+    let(:png) do
+      Vips::Image.black(2000, 1200, bands: 4).new_from_image([0, 128, 0, 128]).cast(:uchar)
+                 .copy(interpretation: :srgb).write_to_buffer('.png')
+    end
+    let(:plot) do
+      create(:plot).tap do |plot|
+        plot.hero_image.attach(io: StringIO.new(png), filename: 'field.png', content_type: 'image/png')
+      end
+    end
+
+    def processed(variant)
+      Vips::Image.new_from_buffer(plot.hero_image.variant(variant).processed.download, '')
+    end
+
+    it 'makes a small WebP, cropped to 2:1, for cards' do
+      image = processed(:thumb)
+
+      expect([image.get('vips-loader'), image.width, image.height]).to eq ['webpload_buffer', 600, 300]
+    end
+
+    it 'makes an uncropped WebP which keeps transparency for pages' do
+      image = processed(:web)
+
+      expect([image.get('vips-loader'), image.width, image.height, image.has_alpha?])
+        .to eq ['webpload_buffer', 1333, 800, true]
+    end
+
+    it 'makes a JPEG on a white background for link previews' do
+      image = processed(:share)
+
+      # Half green over white; JPEG is lossy, so only roughly
+      expect([image.get('vips-loader'), image.getpoint(0, 0)])
+        .to match ['jpegload_buffer', [be_within(3).of(127), be_within(3).of(191), be_within(3).of(127)]]
+    end
+  end
 end

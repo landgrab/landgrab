@@ -60,7 +60,7 @@ module PostsHelper
   def hero_image_share_url(record)
     return if record.hero_image_placeholder?
 
-    image = record.hero_image_for_display(:web)
+    image = record.hero_image_for_display(:share)
     image.respond_to?(:variation) ? polymorphic_url(image) : image
   end
 
