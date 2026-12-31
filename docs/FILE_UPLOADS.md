@@ -14,6 +14,19 @@ You'll need an account on Cloudinary and will need to set the following environm
 - set `CLOUDINARY_URL` to the authentication url provided in your Cloudinary dashboard.
 - set `ACTIVE_STORAGE_SERVICE_PROVIDER` to "Cloudinary" so the system knows which configuration to use.
 
+## Or set up S3-compatible storage
+
+To use AWS S3 (or a compatible service such as Cloudflare R2) instead, set;
+- `ACTIVE_STORAGE_SERVICE_PROVIDER` to "s3".
+- `ACTIVE_STORAGE_S3_ACCESS_KEY_ID`, `ACTIVE_STORAGE_S3_SECRET_ACCESS_KEY`, `ACTIVE_STORAGE_S3_BUCKET_NAME` and `ACTIVE_STORAGE_S3_REGION`.
+- `ACTIVE_STORAGE_S3_ENDPOINT` for services other than AWS.
+
+Files are served by public URL (see `config/storage/production.yml`), so the bucket must allow public reads. These S3 settings are only read in production.
+
+## Development
+
+Uploads are switched off unless `ACTIVE_STORAGE_SERVICE_PROVIDER` is set, and there is no option to store them on local disk: to try uploads in development, use Cloudinary.
+
 ## Add Image Processing Dependencies
 
 In order to generate thumbnails, the server requires a few dependencies (details [here](https://guides.rubyonrails.org/active_storage_overview.html#requirements)).
@@ -31,7 +44,7 @@ Any Markdown textarea can become one of these editors: make it with `markdown_te
 Below the editors is the record's image library, a collapsed "Image library (n)" panel that opens when an image is added:
 
 - Images are added immediately (`Admin::MediaImagesController`), before the record is saved, and stay unattached until it is saved with their signed ids. An image is either an uploaded file or an external URL, which the server downloads into storage (`ImageDownloadService`) rather than linking to it.
-- Every way of adding an image (the library's file input and URL field, the editor's image button, and pasting or dropping a file) goes through one client-side function, then inserts the image at the cursor. The image button's "Description" becomes the image's alt text. `PurgeUnattachedBlobsJob` removes uploads that never got attached, or that were removed from a record, after two days.
+- Every way of adding an image (the library's file input and URL field, the editor's image button, and pasting or dropping a file) goes through one client-side function, then inserts the image at the cursor. The image button's "Description" becomes the image's alt text. `PurgeUnattachedBlobsJob` runs daily and removes unattached uploads (never attached, or since removed from a record) which were uploaded more than two days ago.
 - Each image's alt text lives in its blob's `custom_metadata` and defaults to a cleaned-up version of the file name. Editing it in the library saves it straight away.
 - Dragging an image into the text, or using its Insert button, adds Markdown for the `web` variant (`![alt](url)`). Ticking "Link to full size" wraps that in a link to the original image.
 - Removing an image whose URL is still in the text asks for confirmation first.

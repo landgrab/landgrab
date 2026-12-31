@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 # Removes uploads that never made it onto a record, such as media library images from a form that
-# was abandoned, or images an admin has since removed from a record.
+# was abandoned, or images an admin has since removed from a record. The grace period counts from
+# the upload, so an older image removed from a record goes at the next run.
 class PurgeUnattachedBlobsJob < ApplicationJob
   queue_as :default
 
