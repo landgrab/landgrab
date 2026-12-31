@@ -21,6 +21,15 @@ RSpec.describe Admin::EmailDeliveriesController do
       expect(response.body).to include('Freya Stark', 'freya@example.com', 'Spring news', admin_bulletin_path(bulletin))
     end
 
+    it 'links an invite delivery to its subscription' do
+      invite = create(:redemption_invite)
+      create(:redemption_invite_delivery, deliverable: invite, subject: 'A gift for you')
+
+      get :index
+
+      expect(response.body).to have_link('A gift for you', href: admin_subscription_path(invite.subscription))
+    end
+
     it 'filters by user' do
       create(:bulletin_delivery, deliverable: bulletin, user: freya, email: 'freya@example.com')
       create(:bulletin_delivery, deliverable: bulletin, user: bran, email: 'bran@example.com')

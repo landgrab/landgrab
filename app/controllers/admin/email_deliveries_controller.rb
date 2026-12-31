@@ -12,7 +12,7 @@ module Admin
       deliveries = deliveries.where(type: params[:type]) if TYPES.include?(params[:type])
       deliveries = filter_by_status(deliveries)
 
-      @email_deliveries = deliveries.includes(:user).order(id: :desc).page(params[:page])
+      @email_deliveries = deliveries.includes(:user, :deliverable).order(id: :desc).page(params[:page])
     end
 
     private

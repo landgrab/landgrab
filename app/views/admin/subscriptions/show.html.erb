@@ -128,7 +128,7 @@
     Every email sent for this invite, including those to previous addresses.
   </p>
   <% if invite.deliveries.any? %>
-    <%= render 'admin/email_deliveries/table', email_deliveries: invite.deliveries.includes(:user).order(:created_at) %>
+    <%= render 'admin/email_deliveries/table', email_deliveries: invite.deliveries.includes(:user, :deliverable).order(:created_at) %>
   <% else %>
     <p>No emails have been sent for this invite.</p>
   <% end %>
