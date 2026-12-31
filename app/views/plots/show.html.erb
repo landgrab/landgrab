@@ -16,7 +16,7 @@
   <div class="col-md-6 mb-3">
     <% if random_tile.present? && ready_to_choose && !current_sub %>
       <%= bootstrap_alert safe_join([
-        "Next, you need to choose a tile! Click a blue square on the map or ",
+        "Next, you need to choose a tile! Click a green square on the map or ",
         link_to('pick a random tile', tile_path(random_tile), class: 'alert-link'),
         '.'
       ], ''), :success %>
@@ -28,7 +28,7 @@
       <%= render 'tiles/already_subscribed_alert', subscribed_tile: current_sub.tile, plot: @plot %>
     <% elsif user_signed_in? %>
       <p>
-        Click an available tile (small blue square) on the map to subscribe or view details.
+        Click an available tile (small green square) on the map to subscribe or view details.
       </p>
 
       <% if random_tile.present? %>
