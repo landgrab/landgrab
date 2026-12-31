@@ -1,10 +1,12 @@
-<%- headers = ['Post View ID', 'Created At', 'User ID', 'Post ID'] -%>
+<%- headers = ['Post View ID', 'Created At', 'User ID', 'User Name', 'Post ID', 'Post Title'] -%>
 <%= csv_line headers -%>
 <%- @post_views.find_each do |post_view| -%>
 <%= csv_line([
     post_view.hashid,
     post_view.created_at,
-    User.encode_id(post_view.user_id),
-    Post.encode_id(post_view.post_id)
+    post_view.user.hashid,
+    post_view.user.full_name,
+    post_view.post.hashid,
+    post_view.post.title
   ]) -%>
 <%- end -%>

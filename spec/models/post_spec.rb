@@ -159,6 +159,12 @@ RSpec.describe Post do
 
     before { post.body = body }
 
+    it 'matches a mention written with capitals' do
+      post.body = "///#{tile.w3w.capitalize}"
+
+      expect(post.mentioned_tiles).to contain_exactly(tile)
+    end
+
     it 'extracts tiles from w3w strings in body' do
       expect(post.mentioned_tiles.map(&:id)).to contain_exactly(tile.id)
     end

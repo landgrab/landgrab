@@ -69,6 +69,30 @@ RSpec.describe PostsController do
       end
     end
 
+    context 'when there is no tile left to subscribe to' do
+      before do
+        taken = create(:tile)
+        create(:subscription, tile: taken)
+        create(:post_association, post:, postable: taken)
+      end
+
+      it "doesn't suggest subscribing to read the post" do
+        do_get
+
+        expect(response.body).not_to include('to a related tile')
+      end
+    end
+
+    context 'when a related tile is available' do
+      before { create(:post_association, post:, postable: tile) }
+
+      it 'suggests subscribing to read the post' do
+        do_get
+
+        expect(response.body).to include('to a related tile')
+      end
+    end
+
     context 'with no associated places' do
       it 'shows that nothing is associated' do
         do_get
@@ -199,6 +223,24 @@ RSpec.describe PostsController do
       do_get
 
       expect(response.body).to include('Add Comment')
+    end
+  end
+
+  describe 'GET posts#show without access to the post' do
+    render_views
+
+    let(:tile) { create(:tile) }
+    let(:post) { create(:post, published_at: 1.day.ago) }
+
+    before do
+      create(:post_association, post:, postable: tile)
+      sign_in(create(:user))
+    end
+
+    it 'names and links to the tile it offers' do
+      get :show, params: { id: post.hashid }
+
+      expect(response.parsed_body.at_css("a[href='#{tile_path(tile)}'] code")&.text).to eq("///#{tile.w3w}")
     end
   end
 end

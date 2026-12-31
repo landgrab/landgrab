@@ -3,6 +3,7 @@
 class Plot < ApplicationRecord
   include StoredImage
   include MediaLibrary
+  include PlotArea
   include TileViewable
 
   MAP_TILE_LIMIT = 200
@@ -52,26 +53,6 @@ class Plot < ApplicationRecord
     RGeo::Cartesian::BoundingBox.create_from_points(southwest, northeast)
   end
 
-  def area
-    wkt = polygon.as_json
-    @area_memo = nil unless @area_memo&.first == wkt
-    @area_memo ||= [wkt, calculate_area(wkt)]
-    @area_memo.last
-  end
-
-  def area_formatted_metric
-    square_metres = area
-    if square_metres <= 100_000
-      "#{format('%.1f', square_metres)} m²"
-    else
-      "#{format('%.2g', square_metres / 1_000_000)} km²"
-    end
-  end
-
-  def area_formatted_acres
-    "#{format('%.3f', area / 4046.86)} acres"
-  end
-
   # A polygon's ring ends on the point it starts from, which isn't another corner
   def corner_count
     polygon.coordinates.first.length - 1
@@ -86,10 +67,8 @@ class Plot < ApplicationRecord
 
     Plot
       .select('plots.id, plots.title, plots.polygon')
-      .joins('INNER JOIN plots p2 ON plots.id != p2.id')
       .where('ST_Intersects(plots.polygon, ST_GeomFromText(?, 0))', polygon.as_json)
       .where.not(id:)
-      .distinct
   end
 
   delegate :viewable_by, to: :tiles, prefix: true
@@ -107,12 +86,6 @@ class Plot < ApplicationRecord
   end
 
   private
-
-  # See https://gis.stackexchange.com/questions/153192
-  def calculate_area(wkt)
-    bind = ActiveRecord::Relation::QueryAttribute.new('polygon', wkt, ActiveModel::Type::String.new)
-    Float(self.class.connection.select_value('SELECT ST_Area(geography(ST_GeomFromText($1::text, 4326)))', 'Plot Area', [bind]))
-  end
 
   def validate_bounding_box_dimensions
     return if polygon.nil?

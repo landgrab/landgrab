@@ -14,8 +14,8 @@
     project.title,
     project.public,
     project.website,
-    project.logo_url,
-    project.hero_image_url,
+    csv_image_url(project.logo_source),
+    csv_image_url(project.hero_image_source),
     project.created_at
   ]) -%>
 <%- end -%>

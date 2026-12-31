@@ -1,6 +1,8 @@
 <div class="row justify-content-center">
   <div class="col-md-8">
-    <h1><%= title "#{@team.title} on #{LandgrabService.site_title}" %></h1>
+    <%# The layout adds the site name to the tab title %>
+    <% title @team.title %>
+    <h1><%= "#{@team.title} on #{LandgrabService.site_title}" %></h1>
   </div>
 </div>
 <div class="row justify-content-center">

@@ -31,7 +31,8 @@
     <%= render 'details', tile: @tile %>
   </div>
   <div class="col-md-6">
-    <% if current_sub.present? && current_sub.tile != @tile %>
+    <%# A user can hold several tiles in a plot, so check this one is not theirs before pointing to another %>
+    <% if current_sub.present? && !@tile.latest_subscription&.viewable_by?(current_user) %>
       <%= render 'tiles/already_subscribed_alert', subscribed_tile: current_sub.tile, plot: @tile.plot %>
 
       Your tile - <%= current_sub.tile.w3w %> - is

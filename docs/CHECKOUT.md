@@ -27,9 +27,10 @@ Stripe webhook (`checkout.session.completed` / `customer.subscription.created`)
 creates the subscription in the background regardless, so it will appear
 even if they never return to the success page.
 
-The user is redirected to the tile or project page, as appropriate.
-They will subsequently be prompted to claim the chosen tile,
-or any other within the project.
+If the subscription is already redeemed (the user chose to redeem it
+themselves, or it's a free trial), the user is redirected to its tile page, or
+to the project page if it has no tile. Otherwise they are redirected to the
+subscription page, where they can redeem it themselves or gift it.
 
 Payment failure simply results in returning the user to checkout to retry.
 
@@ -56,8 +57,9 @@ Once checkout completes, `StripeSubscriptionCreateOrRefreshJob` links the tile
 to the subscription, unless the tile has been linked to another subscription
 in the meantime (in which case the subscription is created without a tile).
 
-Users who aren't signed in are redirected to registration first; the query
-string is not currently preserved across that redirect.
+Users who aren't signed in are redirected to registration first. The checkout
+link, query string included, is remembered and they are returned to it once they
+have registered or signed in.
 
 ## Free trials without a card
 

@@ -182,6 +182,18 @@ RSpec.describe Admin::UsersController do
     end
   end
 
+  describe 'GET index as CSV' do
+    before { sign_in(create(:user, admin: true), scope: :user) }
+
+    it 'includes usernames' do
+      create(:user, username: 'hedgelayer')
+
+      get :index, format: :csv
+
+      expect(CSV.parse(response.body, headers: true).pluck('Username')).to include('hedgelayer')
+    end
+  end
+
   describe 'GET index search filters' do
     let(:admin) { create(:user, admin: true) }
     let!(:literal) { create(:user, first_name: 'An_na', last_name: 'Per%cent', email: 'a_b%c@example.com') }

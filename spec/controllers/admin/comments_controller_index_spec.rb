@@ -20,6 +20,15 @@ RSpec.describe Admin::CommentsController do
       expect(response.body).to include(match.text, other_post.text, other_author.text)
     end
 
+    it 'says whether each comment is public or private' do
+      Comment.update_all(public: false) # rubocop:disable Rails/SkipsModelValidations
+      match.update!(public: true)
+
+      get :index
+
+      expect(response.parsed_body.css('tbody td:nth-child(5)').map(&:text)).to contain_exactly('Public', 'Private', 'Private')
+    end
+
     it 'keeps line breaks and escapes markup in comment text' do
       Comment.create!(author:, post: post_record, text: "First line\n<b>Second</b> line")
 
@@ -39,6 +48,16 @@ RSpec.describe Admin::CommentsController do
       get :index, params: { author: 'UNKNOWN' }
 
       expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe 'GET show' do
+    it 'says when a comment is private' do
+      match.update!(public: false)
+
+      get :show, params: { id: match.hashid }
+
+      expect(response.body).to include('Visibility', 'Private')
     end
   end
 

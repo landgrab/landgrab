@@ -43,7 +43,7 @@
         </h2>
         <p>
           Share a personal link to let anyone read this;
-          <button type="button" class="btn btn-link p-0 align-baseline" data-bs-toggle="collapse" data-bs-target="#shared-access-link-long" aria-expanded="false" aria-controls="shared-access-link-long">?</button>
+          <button type="button" class="btn btn-link p-0 align-baseline" data-bs-toggle="collapse" data-bs-target="#shared-access-link-long" aria-expanded="false" aria-controls="shared-access-link-long" aria-label="How share links work">?</button>
         </p>
         <p id="shared-access-link-long" class="collapse">
           Your link provides access to the post without
@@ -63,7 +63,7 @@
       <% if @can_comment %>
         <%= render 'comment_form', comment: @post.comments.new %>
       <% end %>
-    <% else %>
+    <% elsif @post.random_available_associated_tile %>
       <p>
         <% if user_signed_in? %>
           Once you subscribe

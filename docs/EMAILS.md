@@ -1,6 +1,6 @@
 # Emails
 
-Landgrab sends emails to customers: password resets, gift invitations, reminders to choose a tile, and project update bulletins. This explains how to set up who they come from and what business details they show.
+Landgrab sends emails to customers: password resets, subscription confirmations, gift invitations, reminders to redeem a subscription or choose a tile, and project update bulletins. This explains how to set up who they come from and what business details they show.
 
 The email templates are in [app/views](../app/views) (look in the folders ending in `mailer`).
 
@@ -48,4 +48,4 @@ Links in emails point at your site's domain. Set `APP_DOMAIN` to your site's dom
 
 ## Seeing what was sent
 
-Every email is recorded against the customer it was sent to. Admins can look back at these records. See "Email delivery" in the [glossary](../GLOSSARY.md).
+Emails are recorded so that admins can look back at them, except password reset emails and test sends of a bulletin. See "Email delivery" in the [glossary](../GLOSSARY.md).

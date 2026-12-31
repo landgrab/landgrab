@@ -38,10 +38,10 @@ class Post < ApplicationRecord
   auto_strip_attributes :title, squish: true
   auto_strip_attributes :body, :preview
 
-  W3W_REGEX = %r{/{3}([a-z]+\.[a-z]+\.[a-z]+)}
+  W3W_REGEX = %r{/{3}([a-z]+\.[a-z]+\.[a-z]+)}i
 
   def mentioned_w3w
-    body.scan(W3W_REGEX).uniq.map(&:first)
+    body.scan(W3W_REGEX).map { |(address)| address.downcase }.uniq
   end
 
   # A random available tile for subscribing to see this post: from its associated tiles if any of

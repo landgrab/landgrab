@@ -157,6 +157,12 @@ RSpec.describe User do
       expect(user.full_name.strip).to eq ''
     end
 
+    it 'capitalizes each word and hyphenated part' do
+      user = create(:user, first_name: 'MARY ANN', last_name: 'smith-jones')
+
+      expect(user).to have_attributes(first_name: 'Mary Ann', last_name: 'Smith-Jones')
+    end
+
     it 'does not modify any already-capitalized first and last names' do
       gertrude = create(:user, first_name: 'gerTrüde', last_name: 'van Dyk')
 

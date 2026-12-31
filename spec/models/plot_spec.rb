@@ -35,6 +35,14 @@ RSpec.describe Plot do
       expect(plot.errors[:polygon]).to include('is too high')
     end
 
+    it 'is invalid when a new plot overlaps the only other plot' do
+      neighbour = create(:plot, title: 'Neighbour')
+      other = build(:plot, polygon: neighbour.polygon.as_text)
+
+      expect(other).not_to be_valid
+      expect(other.errors[:polygon].first).to include('intersects with other plot(s) - Neighbour')
+    end
+
     it 'is invalid when the polygon overlaps another plot' do
       neighbour = create(:plot, title: 'Neighbour')
       other = create(:plot, polygon: 'POLYGON ((10 10, 10.001 10, 10.001 10.001, 10 10.001, 10 10))')

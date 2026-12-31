@@ -28,6 +28,20 @@ RSpec.describe Tile do
     end
   end
 
+  describe 'a second tile for the same what3words address' do
+    before { create(:tile, w3w: 'filled.count.soap') }
+
+    it 'cannot be created' do
+      expect(build(:tile, w3w: 'filled.count.soap')).not_to be_valid
+    end
+
+    it 'can still be saved if it was stored before this was checked' do
+      duplicate = build(:tile, w3w: 'filled.count.soap').tap { |tile| tile.save!(validate: false) }
+
+      expect(duplicate.reload).to be_valid
+    end
+  end
+
   describe '#to_geojson' do
     it 'includes the plot the tile belongs to, so maps can group tiles by plot' do
       plot = create(:plot)

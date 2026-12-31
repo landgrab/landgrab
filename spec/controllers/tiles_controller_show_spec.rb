@@ -50,6 +50,15 @@ RSpec.describe TilesController do
         expect(response.body).not_to include('Choose Tile: done')
       end
 
+      it 'offers to find another tile when this one is taken' do
+        tile.update!(plot: create(:plot, project:))
+        create(:subscription, tile:, project:)
+
+        do_get
+
+        expect(response.body).to include(find_tile_project_path(project))
+      end
+
       it 'returns a 200 status code' do
         do_get
 
@@ -126,6 +135,23 @@ RSpec.describe TilesController do
         do_get
 
         expect(response.body).to include('already subscribed to a tile in this project')
+      end
+    end
+
+    context 'when the user holds two tiles in the same plot' do
+      let(:plot) { create(:plot, project:) }
+      let(:tile) { create(:tile, plot:) }
+
+      before do
+        create(:subscription, subscriber: user, tile:, project:)
+        create(:subscription, subscriber: user, tile: create(:tile, plot:), project:)
+      end
+
+      it 'shows the older tile as theirs' do
+        do_get
+
+        expect(response.body).to include('Your subscription to this tile')
+        expect(response.body).not_to include('already subscribed to a tile')
       end
     end
 

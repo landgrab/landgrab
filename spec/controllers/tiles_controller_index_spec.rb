@@ -32,7 +32,7 @@ RSpec.describe TilesController do
     end
 
     it 'draws no table of headings for a plot without tiles' do
-      get :index, params: { plot: create(:plot).hashid }
+      get :index, params: { plot: create(:plot, :elsewhere).hashid }
 
       expect(response.parsed_body.at_css('table')).to be_nil
     end

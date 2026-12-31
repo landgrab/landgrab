@@ -8,6 +8,9 @@
         <%= render_subscription_status(tile.latest_subscription) %>
       <% else %>
         Someone has already subscribed to this tile.
+        <% if tile.project %>
+          <%= link_to 'Find another tile', find_tile_project_path(tile.project) %>
+        <% end %>
       <% end %>
     </p>
     <% if tile.latest_subscription.subscribed_by?(current_user) %>

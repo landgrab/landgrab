@@ -1,6 +1,7 @@
 <% available_tile = post.random_available_associated_tile %>
 <% if available_tile %>
   <%= bootstrap_alert 'You need to be subscribed to an associated tile before you can view and interact with the full post.' %>
+  <p>Tile: <%= link_to render_w3w_code(available_tile), tile_path(available_tile) %></p>
   <%= render 'tiles/subscription_info', tile: available_tile %>
 <% else %>
   <%= bootstrap_alert "There are no available tiles associated with this post so you can't subscribe right now! Preview the post below." %>

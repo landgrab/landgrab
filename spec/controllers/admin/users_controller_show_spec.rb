@@ -23,6 +23,14 @@ RSpec.describe Admin::UsersController do
       expect(response.body).to match(%r{Auth Identities:</strong>\s*-\s*</p>})
     end
 
+    it 'says when the user has unsubscribed from project update emails' do
+      user.update!(bulletin_emails: false)
+
+      get(:show, params: { id: user.hashid })
+
+      expect(response.body).to match(%r{Project update emails:</strong>\s*Unsubscribed})
+    end
+
     describe 'trial referral link' do
       let(:price) { create(:price, project: create(:project, public: true)) }
       let(:promo_code) { create(:promo_code, :free_trial, code: 'FREETRIAL') }

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class RedemptionInviteMailer < ApplicationMailer
+  helper :email
   helper :posts
 
   def invite(redemption_invite)

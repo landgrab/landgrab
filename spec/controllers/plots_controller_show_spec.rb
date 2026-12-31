@@ -27,6 +27,17 @@ RSpec.describe PlotsController do
       end
     end
 
+    context 'when the user has yet to subscribe' do
+      before { tile }
+
+      it 'names the colour the map draws available tiles in' do
+        do_get
+
+        expect(TileMap::FILLS.fetch(:available)).to eq(TileMap::GREEN)
+        expect(response.body.squish).to include('Click an available tile (small green square)')
+      end
+    end
+
     context 'when logged out' do
       before do
         sign_out(user)

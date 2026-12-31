@@ -16,11 +16,11 @@ module Admin
 
       respond_to do |format|
         format.html do
-          @subscriptions = @subscriptions.includes(:subscriber, :redeemer, :tile).order(id: :desc).page(params[:page])
+          @subscriptions = @subscriptions.includes(:subscriber, :redeemer, :tile, :project).order(id: :desc).page(params[:page])
           render :index
         end
         format.csv do
-          @subscriptions = @subscriptions.includes(:subscriber, :redeemer, :tile).order(id: :desc)
+          @subscriptions = @subscriptions.includes(:subscriber, :redeemer, :tile, :project).order(id: :desc)
           render_csv('subscriptions')
         end
       end

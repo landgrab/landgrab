@@ -39,4 +39,22 @@ RSpec.describe 'subscription rake tasks' do # rubocop:disable RSpec/DescribeClas
     expect { run('subscription:validate_stripe_customer_ownership') }
       .to output(/Subscription #{subscription.hashid} .* mismatched customer_id: cus_other/).to_stdout
   end
+
+  context 'when a subscription is missing from Stripe' do
+    let(:subscriber) { create(:user, stripe_customer_id: 'cus_local') }
+    let!(:missing) { create(:subscription, subscriber:) }
+    let!(:other) { create(:subscription, subscriber:) }
+
+    before do
+      error = Stripe::InvalidRequestError.new('No such subscription', 'id', code: 'resource_missing')
+      allow(Stripe::Subscription).to receive(:retrieve).with(missing.stripe_id).and_raise(error)
+      allow(Stripe::Subscription).to receive(:retrieve).with(other.stripe_id)
+                                                       .and_return(Stripe::Subscription.construct_from(customer: 'cus_other'))
+    end
+
+    it 'reports it and carries on to the next' do
+      expect { run('subscription:validate_stripe_customer_ownership') }
+        .to output(/#{missing.hashid} .* NOT FOUND in Stripe.*#{other.hashid} .* mismatched customer_id/m).to_stdout
+    end
+  end
 end

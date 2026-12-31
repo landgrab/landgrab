@@ -2,7 +2,7 @@
 <% viewed_post_ids = current_user&.viewed_post_ids || [] %>
 <% view_all_link ||= nil %>
 <% show_preview ||= false %>
-<% posts = posts.includes(:hero_image_attachment) if LandgrabService.attachments_enabled? %>
+<% posts = posts.with_attached_hero_image if LandgrabService.attachments_enabled? %>
 <%# Callers pass published posts newest first, so the database can apply the limit %>
 <% shown_posts = limit.present? ? posts.limit(limit) : posts %>
 

@@ -25,6 +25,30 @@ RSpec.describe Admin::SubscriptionsController do
     end
   end
 
+  describe 'GET subscriptions#index project' do
+    let(:subscriber) { create(:user) }
+    let(:redeemer) { nil }
+
+    before do
+      sign_in(create(:user, admin: true), scope: :user)
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with('STRIPE_DASHBOARD_URL').and_return('https://dashboard.stripe.com/test')
+      subscription.project.update!(title: 'Meadow Project')
+    end
+
+    it 'shows the project in the list' do
+      get :index
+
+      expect(response.body).to have_link('Meadow Project', href: admin_project_path(subscription.project))
+    end
+
+    it 'includes the project in the CSV' do
+      get :index, format: :csv
+
+      expect(CSV.parse(response.body, headers: true).first['Project']).to eq('Meadow Project')
+    end
+  end
+
   describe 'GET subscriptions#show invite' do
     subject(:do_get) { get :show, params: { id: subscription.hashid } }
 
@@ -35,6 +59,15 @@ RSpec.describe Admin::SubscriptionsController do
       sign_in(create(:user, admin: true), scope: :user)
       allow(ENV).to receive(:fetch).and_call_original
       allow(ENV).to receive(:fetch).with('STRIPE_DASHBOARD_URL').and_return('https://dashboard.stripe.com/test')
+    end
+
+    it 'lists the reminder and confirmation emails for the subscription' do
+      create(:tile_reminder_delivery, deliverable: subscription, email: 'tile@example.com')
+      create(:subscription_confirmation_delivery, deliverable: subscription, email: 'confirmed@example.com')
+
+      do_get
+
+      expect(response.body).to include('tile@example.com', 'confirmed@example.com')
     end
 
     it 'offers to create an invite when there is none' do

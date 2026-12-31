@@ -4,9 +4,6 @@
 # person the map is about (the subject, who is the viewer unless a profile says
 # otherwise). Only tiles whose latest subscription is usable are highlighted.
 class TileHighlightService
-  # Highest priority first: a tile fitting several categories takes the first.
-  CATEGORIES = %i[mine redeemed gifted referred].freeze
-
   attr_reader :viewer, :subject
 
   def initialize(viewer:, subject: viewer)
