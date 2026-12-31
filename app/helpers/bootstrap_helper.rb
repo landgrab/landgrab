@@ -9,6 +9,14 @@ module BootstrapHelper
     end
   end
 
+  # The Settings link covers every settings tab, not only the one it points to
+  def settings_navlink
+    tabs = [edit_profile_path, custom_edit_password_path, edit_notification_settings_path]
+    return active_navlink('Settings', edit_profile_path) if current_page?(edit_profile_path) || tabs.none? { |path| current_page?(path) }
+
+    link_to 'Settings', edit_profile_path, class: 'nav-link active', aria: { current: 'true' }
+  end
+
   def bootstrap_alert(text, type = 'danger')
     capture do
       tag.div(class: "alert alert-#{type}", role: 'alert') do
