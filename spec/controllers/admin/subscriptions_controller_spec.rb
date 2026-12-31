@@ -61,6 +61,15 @@ RSpec.describe Admin::SubscriptionsController do
       allow(ENV).to receive(:fetch).with('STRIPE_DASHBOARD_URL').and_return('https://dashboard.stripe.com/test')
     end
 
+    it 'lists the reminder and confirmation emails for the subscription' do
+      create(:tile_reminder_delivery, deliverable: subscription, email: 'tile@example.com')
+      create(:subscription_confirmation_delivery, deliverable: subscription, email: 'confirmed@example.com')
+
+      do_get
+
+      expect(response.body).to include('tile@example.com', 'confirmed@example.com')
+    end
+
     it 'offers to create an invite when there is none' do
       do_get
 
