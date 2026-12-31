@@ -63,7 +63,7 @@
       <% if @can_comment %>
         <%= render 'comment_form', comment: @post.comments.new %>
       <% end %>
-    <% else %>
+    <% elsif @post.random_available_associated_tile %>
       <p>
         <% if user_signed_in? %>
           Once you subscribe
