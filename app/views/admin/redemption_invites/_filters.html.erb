@@ -1,0 +1,10 @@
+<%= form_tag(admin_redemption_invites_path, method: :get, class: 'row g-3 mb-3', data: { squish_inputs: true }) do %>
+  <div class="col-sm-4">
+    <%= label_tag :redeemed, 'Redeemed?', class: 'visually-hidden' %>
+    <%= select_tag :redeemed,
+                   options_for_select({ 'Redeemed' => 'true', 'Not Redeemed Yet' => 'false' }, params[:redeemed]),
+                   { include_blank: '[ Redeemed? ]', class: 'form-select' } %>
+  </div>
+
+  <%= render_filter_submit %>
+<% end %>

@@ -13,6 +13,7 @@ RSpec.describe YoutubeVideo do
       https://www.youtube.com/embed/abc-123_XY
       https://www.youtube.com/v/abc-123_XY
       https://youtube.com/shorts/abc-123_XY
+      https://www.youtube.com/live/abc-123_XY?si=Ab_12-cd
       https://youtu.be/abc-123_XY
       https://youtu.be/abc-123_XY?t=42
       http://youtu.be/abc-123_XY

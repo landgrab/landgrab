@@ -13,7 +13,7 @@ class PostAssociationSyncService
     end
 
     def w3w_addresses(w3w_list)
-      w3w_list.to_s.split(',').map(&:squish).compact_blank.map { |w3w| w3w.delete_prefix('///') }.uniq
+      w3w_list.to_s.split(',').map { |w3w| TileService.normalize_w3w(w3w) }.compact_blank.uniq
     end
 
     def unknown_w3w_addresses(w3w_list)

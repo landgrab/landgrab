@@ -76,9 +76,37 @@ RSpec.describe PlotsController do
       end
 
       it 'shows option to subscribe to the plot' do
+        tile
         do_get
 
         expect(response.body).to match(/Click an available tile .+ to subscribe/)
+      end
+    end
+
+    context 'when every tile in the plot is taken' do
+      before { create(:subscription, tile:, subscriber: create(:user)) }
+
+      it 'does not ask for a tile to be chosen' do
+        do_get
+
+        expect(response.body.squish).to include('There are 0 tiles still available')
+        expect(response.body).not_to include('Click an available tile')
+      end
+
+      it 'links to the project when it has other plots' do
+        create(:plot, :elsewhere, project: plot.project)
+
+        do_get
+
+        expect(response.body).to include("See the other plots in #{plot.project.title}")
+      end
+
+      it 'does not ask a visitor to log in to subscribe' do
+        sign_out(user)
+
+        do_get
+
+        expect(response.body).not_to include('to subscribe to a tile in this plot')
       end
     end
 
@@ -109,8 +137,44 @@ RSpec.describe PlotsController do
     end
   end
 
+  describe 'the image used when a plot page is shared' do
+    let(:og_image) { response.parsed_body.at_css('meta[property="og:image"]')&.[]('content') }
+
+    before { sign_in(user) }
+
+    it 'is the image of the plot' do
+      plot.update!(hero_image_url: 'https://images.example.com/plot.jpg')
+
+      get :show, params: { id: plot.hashid }
+
+      expect(og_image).to eq('https://images.example.com/plot.jpg')
+    end
+
+    it 'falls back to the image of its project' do
+      plot.project.update!(hero_image_url: 'https://images.example.com/project.jpg')
+
+      get :show, params: { id: plot.hashid }
+
+      expect(og_image).to eq('https://images.example.com/project.jpg')
+    end
+
+    it 'is not a placeholder' do
+      get :show, params: { id: plot.hashid }
+
+      expect(og_image).to be_nil
+    end
+  end
+
   describe 'GET plots#embed' do
     before { tile }
+
+    it 'does not become the page to return to after logging in' do
+      sign_out(user)
+
+      get :embed, params: { id: plot.hashid }
+
+      expect(session[:user_return_to]).to be_nil
+    end
 
     it 'hides the legend by default' do
       get :embed, params: { id: plot.hashid }
@@ -129,6 +193,14 @@ RSpec.describe PlotsController do
       get :embed, params: { id: plot.hashid, legend: '0' }
 
       expect(response.body).not_to include('tile-legend')
+    end
+
+    # Following a tile inside the frame shows nothing, as the tile page refuses to be framed on another site
+    it 'opens a popup linking out of the frame when a tile is clicked' do
+      get :embed, params: { id: plot.hashid }
+
+      tiles = JSON.parse(response.parsed_body.at_css('[data-tiles]')['data-tiles'])
+      expect(tiles.sole.dig('properties', 'popupContent')).to include(tile_path(tile), 'target="_top"')
     end
   end
 end

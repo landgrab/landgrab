@@ -56,6 +56,15 @@ RSpec.describe RedemptionReminderJob do
     expect { described_class.perform_now }.not_to change(RedemptionReminderDelivery, :count)
   end
 
+  it 'still reminds others after a reminded subscription has been deleted' do
+    deleted = unredeemed_subscription(days_ago: 3)
+    create(:redemption_reminder_delivery, deliverable: deleted, user: subscriber, metadata: { reminder_days: 3 })
+    deleted.destroy!
+    unredeemed_subscription(days_ago: 3)
+
+    expect { described_class.perform_now }.to have_enqueued_job(EmailDeliveryJob).once
+  end
+
   it 'queues a later reminder after an earlier one' do
     subscription = unredeemed_subscription(days_ago: 10)
     create(:redemption_reminder_delivery, deliverable: subscription, user: subscriber, metadata: { reminder_days: 3 })
@@ -73,6 +82,18 @@ RSpec.describe RedemptionReminderJob do
     unredeemed_subscription(days_ago: 3).update!(redeemer: create(:user))
 
     expect(perform).to be_empty
+  end
+
+  it 'does not remind a subscriber who has given a gift recipient an email address' do
+    create(:redemption_invite, subscription: unredeemed_subscription(days_ago: 3), recipient_email: 'gift@example.com')
+
+    expect(perform).to be_empty
+  end
+
+  it 'still reminds while a gift invite has no email address' do
+    create(:redemption_invite, subscription: unredeemed_subscription(days_ago: 3), recipient_email: '')
+
+    expect(perform.map(&:reminder_days)).to eq [3]
   end
 
   it 'does not remind when the subscription is no longer usable' do

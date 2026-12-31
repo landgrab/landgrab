@@ -46,6 +46,7 @@ class Subscription < ApplicationRecord
     where(stripe_status: Array(statuses).compact_blank.map { |status| status == 'BLANK' ? nil : stripe_statuses.fetch(status) })
   }
   scope :with_stripe_id, ->(value) { where('stripe_id LIKE ?', contains_pattern(value)) }
+  scope :with_project, ->(project_hashid) { where(project_id: Project.decode_id(project_hashid)) }
   scope :with_subscriber, ->(user_hashid) { joins(:subscriber).where(users: { id: User.decode_id(user_hashid) }) }
   scope :with_redeemer, ->(user_hashid) { joins(:redeemer).where(users: { id: User.decode_id(user_hashid) }) }
 
@@ -94,6 +95,11 @@ class Subscription < ApplicationRecord
 
   def redeemed_by?(user)
     redeemed? && redeemer == user
+  end
+
+  # Whether the subscriber has given an email address to send it to as a gift
+  def gift_invite_addressed?
+    redemption_invite&.recipient_email.present?
   end
 
   def subscribed?

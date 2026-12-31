@@ -31,6 +31,14 @@ module PostsHelper
     sanitize(html, tags: EXCERPT_ALLOWED_TAGS, attributes: EXCERPT_ALLOWED_ATTRIBUTES)
   end
 
+  # The words of some markdown without its syntax or images, for places which can only show plain text
+  def markdown_plain_text(text)
+    return if text.blank?
+
+    # strip_tags leaves entities behind, which whatever shows this would not decode
+    CGI.unescapeHTML(strip_tags(MarkdownUnlinkedRenderer.render_unlinked(text))).squish
+  end
+
   # Turns each ///what3words address of a known tile into a markdown link to that tile
   def linkify_tiles(string)
     tiles_by_w3w = Post.new(body: string).mentioned_tiles.index_by(&:w3w)
@@ -46,6 +54,14 @@ module PostsHelper
   # Otherwise fall back to the hero image of the post's only project, then the site default.
   def post_og_image_url(post, viewable:)
     post_hero_image_url(post, viewable) || project_hero_image_url(post) || ENV.fetch('SITE_HERO_IMAGE_URL', nil)
+  end
+
+  # Where a link preview can fetch a project's or plot's hero image; nil when it only has a placeholder
+  def hero_image_share_url(record)
+    return if record.hero_image_placeholder?
+
+    image = record.hero_image_for_display(:web)
+    image.respond_to?(:variation) ? polymorphic_url(image) : image
   end
 
   def render_post_published_state(post)
@@ -75,12 +91,6 @@ module PostsHelper
 
   def project_hero_image_url(post)
     projects = post.associated_projects.limit(2).to_a
-    return unless projects.one?
-
-    project = projects.first
-    return if project.hero_image_placeholder?
-
-    image = project.hero_image_for_display(:web)
-    image.respond_to?(:variation) ? polymorphic_url(image) : image
+    hero_image_share_url(projects.first) if projects.one?
   end
 end

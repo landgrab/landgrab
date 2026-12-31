@@ -170,9 +170,7 @@ const survey = L.tileLayer('https://<bucket-or-cdn>/<site>/<yyyy-mm>/{z}/{x}/{y}
 });
 ```
 
-Adding it to the app means putting it in the shared layer list in `app/views/layouts/_leaflet_helpers.html.erb`, alongside the layers described in [MAPS.md](MAPS.md). Things still to decide when doing that:
-
-Decided so far:
+Adding it to the app means putting it in the shared layer list in `app/views/layouts/_leaflet_helpers.html.erb`, alongside the layers described in [MAPS.md](MAPS.md). Decided so far:
 
 - A drone survey belongs to a **plot**, because a project's plots can be far apart. A plot can have many, dated, so history is kept.
 - It is a map layer that is the default wherever a drone survey covers the view, falling back to the existing layers elsewhere. The existing Google layer is left alone.

@@ -9,7 +9,7 @@ module Admin
     before_action :reject_if_redeemed, only: %i[edit update]
 
     def index
-      @redemption_invites = RedemptionInvite.includes(subscription: %i[subscriber redeemer])
+      @redemption_invites = filter_by_redeemed(RedemptionInvite.includes(subscription: %i[subscriber redeemer]))
 
       respond_to do |format|
         format.html do
@@ -45,6 +45,17 @@ module Admin
     end
 
     private
+
+    def filter_by_redeemed(invites)
+      case params[:redeemed]
+      when 'true'
+        invites.where(subscription: Subscription.where.not(redeemer_id: nil))
+      when 'false'
+        invites.where(subscription: Subscription.where(redeemer_id: nil))
+      else
+        invites
+      end
+    end
 
     def set_redemption_invite
       @redemption_invite = RedemptionInvite.find_by_hashid!(params[:id])
