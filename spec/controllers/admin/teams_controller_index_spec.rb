@@ -31,6 +31,24 @@ RSpec.describe Admin::TeamsController do
     end
   end
 
+  describe 'GET index with team members' do
+    let!(:team) { create(:team) }
+
+    before { create_list(:user, 2, team:) }
+
+    it "links each team's user count to its users" do
+      get(:index)
+
+      expect(response.body).to have_link('2', href: admin_users_path(team: team.hashid))
+    end
+
+    it 'includes the count in the CSV export' do
+      get(:index, format: :csv)
+
+      expect(CSV.parse(response.body, headers: true).first['Users Count']).to eq('2')
+    end
+  end
+
   describe 'GET index with a team' do
     it 'labels the actions column for screen readers' do
       create(:team)
