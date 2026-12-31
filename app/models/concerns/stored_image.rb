@@ -36,6 +36,11 @@ module StoredImage
         image_for_display(name, url_attribute, variant) || instance_exec(&placeholder)
       end
 
+      # The stored attachment or external URL, without any placeholder
+      define_method(:"#{name}_source") do
+        image_for_display(name, url_attribute)
+      end
+
       define_method(:"#{name}_placeholder?") do
         image_for_display(name, url_attribute).nil?
       end

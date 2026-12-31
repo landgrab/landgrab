@@ -12,7 +12,10 @@ module Admin
           @teams = @teams.order(id: :desc).page(params[:page])
           render :index
         end
-        format.csv { render_csv('teams') }
+        format.csv do
+          @teams = @teams.with_attached_logo
+          render_csv('teams')
+        end
       end
     end
 

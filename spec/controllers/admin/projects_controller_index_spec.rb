@@ -71,4 +71,16 @@ RSpec.describe Admin::ProjectsController do
       expect(plot_counts).to eq %w[0 1]
     end
   end
+
+  describe 'GET index as CSV with an uploaded image' do
+    before { allow(LandgrabService).to receive(:attachments_enabled?).and_return(true) }
+
+    it 'links to the stored image' do
+      create(:project, hero_image: Rack::Test::UploadedFile.new(file_fixture('images/pixel.png'), 'image/png'))
+
+      get :index, format: :csv
+
+      expect(CSV.parse(response.body, headers: true).first['Hero Image URL']).to end_with('/pixel.png')
+    end
+  end
 end
