@@ -52,8 +52,7 @@ RSpec.describe SubscriptionsController do
 
     context 'with a non-linked subscription' do
       before do
-        subscription
-        project
+        create(:tile, plot: create(:plot, project: subscription.project))
       end
 
       it 'displays an option to choose a project tile' do
@@ -61,6 +60,31 @@ RSpec.describe SubscriptionsController do
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include('find any tile')
+      end
+    end
+
+    context 'with a non-linked subscription in a project whose newest plots are full' do
+      let!(:open_plot) { create(:plot, project: subscription.project, title: 'Open Meadow') }
+      let(:full_plot) { create(:plot, :elsewhere, project: subscription.project, title: 'Full Field') }
+
+      before do
+        create(:tile, plot: open_plot)
+        create(:subscription, tile: create(:tile, plot: full_plot), project: subscription.project)
+      end
+
+      it 'features only plots with a tile to choose' do
+        do_get
+
+        expect(response.body).to include('Open Meadow')
+        expect(response.body).not_to include('Full Field')
+      end
+    end
+
+    context 'with a non-linked subscription and no tiles left' do
+      it 'says there are none to choose' do
+        do_get
+
+        expect(response.body).to include('There are no tiles available to choose at the moment.')
       end
     end
 
