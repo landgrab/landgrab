@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Tile < ApplicationRecord
+class Tile < ApplicationRecord # rubocop:disable Metrics/ClassLength
   W3W_REGEX = /\A[a-z]+\.[a-z]+\.[a-z]+\z/
 
   after_initialize :sanitize_w3w
@@ -29,6 +29,8 @@ class Tile < ApplicationRecord
   validates :southwest, :northeast, presence: true
 
   validates :w3w, presence: true, format: { with: W3W_REGEX, message: 'format should be a.b.c' }
+  # One square of land must not be sold twice. Only checked on create, so that any duplicates already stored still save.
+  validates :w3w, uniqueness: { message: 'already has a tile' }, on: :create # rubocop:disable Rails/UniqueValidationWithoutIndex
 
   auto_strip_attributes :w3w, squish: true
 
