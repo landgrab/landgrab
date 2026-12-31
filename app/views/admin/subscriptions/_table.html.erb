@@ -21,7 +21,7 @@
           <td><%= link_to subscription.hashid, admin_subscription_path(subscription) %></td>
           <td>
             <% if subscription.subscribed? %>
-              <%= link_to subscription.subscriber.full_name, admin_user_path(subscription.subscriber) %>
+              <%= link_to admin_user_name(subscription.subscriber), admin_user_path(subscription.subscriber) %>
               <br>
               <%= mail_to subscription.subscriber.email %>
             <% else %>
@@ -30,7 +30,7 @@
           </td>
           <td>
             <% if subscription.redeemed? %>
-              <%= link_to subscription.redeemer.full_name, admin_user_path(subscription.redeemer) %>
+              <%= link_to admin_user_name(subscription.redeemer), admin_user_path(subscription.redeemer) %>
               <br>
               <%= mail_to subscription.redeemer.email %>
             <% else %>
