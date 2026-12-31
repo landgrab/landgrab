@@ -49,15 +49,27 @@ RSpec.describe ProjectMap do
     end
   end
 
-  context 'when a plot has more available tiles than its map sample would hold' do
+  context 'when a plot has more available tiles than are counted out' do
     before do
-      stub_const('Plot::MAP_TILE_LIMIT', 2)
+      stub_const('ProjectMap::AVAILABLE_COUNT_LIMIT', 2)
       create_list(:tile, 4, plot: meadow)
+      create_list(:tile, 2, plot: woodland)
     end
 
-    it 'still counts them all' do
-      expect([project_map.plot_overview.label(meadow), project_map.plot_overview.total_text])
-        .to eq(['Meadow: 4 available tiles', '4'])
+    it 'labels it "2+", and the others exactly' do
+      labels = JSON.parse(project_map.plot_overview.to_geojson).map { |feature| feature['properties']['label'] }
+
+      expect(labels).to eq(['Meadow: 2+ available tiles', 'Woodland: 2 available tiles'])
+    end
+
+    it 'totals the available tiles as "4+"' do
+      expect(project_map.plot_overview.total_text).to eq('4+')
+    end
+
+    it 'does not tell the page the exact count' do
+      counts = JSON.parse(project_map.plot_overview.to_geojson).map { |feature| feature['properties']['tile_count'] }
+
+      expect(counts).to eq([2, 2])
     end
   end
 

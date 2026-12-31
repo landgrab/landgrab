@@ -26,6 +26,10 @@ RSpec.describe PlotOverview do
   end
 
   describe '#total_text' do
+    it 'counts a plot over the count limit at the limit, and says there are more' do
+      expect(described_class.new(plots: [woodland, meadow], tile_counts:, count_limit: 1).total_text).to eq('2+')
+    end
+
     it 'totals the tiles across every plot' do
       expect(overview.total_text).to eq('3')
     end
