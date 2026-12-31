@@ -37,7 +37,7 @@ module PostsHelper
 
     # Each address is matched whole, so one that merely starts with a tile's address is left alone
     string.gsub(Post::W3W_REGEX) do |address|
-      tile = tiles_by_w3w[Regexp.last_match(1)]
+      tile = tiles_by_w3w[Regexp.last_match(1).downcase]
       tile ? "[#{address}](#{Rails.application.routes.url_helpers.tile_url(tile)})" : address
     end
   end
