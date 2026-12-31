@@ -69,6 +69,12 @@ RSpec.describe Admin::PostsController do
       expect(response).to redirect_to(admin_post_path(post_record))
     end
 
+    it 'removes every tile when the list is blank' do
+      post :bulk_association_update, params: { id: post_record.hashid, w3w_list: '' }
+
+      expect(post_record.reload.associated_tiles).to be_empty
+    end
+
     context 'with an unknown address' do
       let(:params) { { id: post_record.hashid, plot: 'abc', w3w_list: "#{unassociated_tile.w3w},\nno.such.place" } }
 

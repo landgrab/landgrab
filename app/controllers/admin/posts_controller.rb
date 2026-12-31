@@ -55,7 +55,8 @@ module Admin
     end
 
     def bulk_association_update
-      w3w_list = params.expect(:w3w_list)
+      # Blank when every tile has been removed, which `expect` would reject
+      w3w_list = params.fetch(:w3w_list)
       unknown = PostAssociationSyncService.unknown_w3w_addresses(w3w_list)
       if unknown.any?
         return redirect_to bulk_association_edit_admin_post_path(@post, plot: params[:plot].presence),
