@@ -78,7 +78,7 @@ RSpec.describe Admin::ProjectsController do
       end
 
       it 'shows the redeem nudge with when it appears' do
-        expect(field).to include('if the subscription has no redeemer yet The next step is to redeem')
+        expect(field).to include('if the subscription has no redeemer or gift invite yet The next step is to redeem')
       end
 
       it 'shows the choose a tile nudge with when it appears' do

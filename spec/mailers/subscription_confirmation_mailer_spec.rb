@@ -53,6 +53,16 @@ RSpec.describe SubscriptionConfirmationMailer do
     end
   end
 
+  context 'when a gift invite has already been created' do
+    let(:redeemer) { nil }
+
+    it 'does not ask the subscriber to redeem or gift it' do
+      create(:redemption_invite, subscription:)
+
+      expect(html).not_to include('redeem your subscription yourself')
+    end
+  end
+
   context 'when the subscriber redeemed it but has no tile' do
     it 'nudges them to choose a tile, linking to the project find-a-tile page' do
       expect(html).to include('choose your tile', %(href="#{find_tile_project_url(project)}"))
