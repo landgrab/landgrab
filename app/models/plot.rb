@@ -7,7 +7,7 @@ class Plot < ApplicationRecord
   include TileViewable
 
   MAP_TILE_LIMIT = 200
-  MAP_UNAVAILABLE_TILE_LIMIT = 99 # leaves room for 101 available tiles, so maps can say "over 100"
+  MAP_UNAVAILABLE_TILE_LIMIT = 99 # leaves room for available tiles in the sample
   MAX_BOUNDING_BOX_DIMENSION = 0.005
   DEFAULT_COORDS = [51.4778, -0.0014].freeze # Greenwich Observatory
 

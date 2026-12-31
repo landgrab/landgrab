@@ -36,6 +36,15 @@ class TileMap
     @tiles ||= all_tiles.each { |tile| style(tile) }.sort_by { |tile| tile.map_border.present? ? 1 : 0 }
   end
 
+  def to_geojson(map_action: nil)
+    features = tiles.map do |tile|
+      tile.map_action = map_action
+      tile.to_geojson
+    end
+
+    "[#{features.join(', ')}]"
+  end
+
   def legend
     counts = tiles.map { |tile| category(tile) }.tally
     counts[:focus] = tiles.count { |tile| focus?(tile) }

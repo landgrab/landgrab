@@ -18,6 +18,6 @@ class TeamMap
   end
 
   def plot_overview
-    @plot_overview ||= PlotOverview.new(plots: team_plots, tiles: team_tiles, tile_name: 'team tile')
+    @plot_overview ||= PlotOverview.new(plots: team_plots, tile_counts: team_tiles.map(&:plot_id).tally, tile_name: 'team tile')
   end
 end

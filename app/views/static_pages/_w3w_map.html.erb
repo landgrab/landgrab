@@ -1,5 +1,6 @@
 <%
 tiles ||= []
+legend_tiles ||= nil # when the legend must cover more than the tiles sent with the page
 plot ||= nil
 subject ||= current_user
 focus_tiles ||= []
@@ -21,9 +22,9 @@ tile_map = TileMap.new(tiles:, plot:, highlighter:, focus_tiles:, focus_title:)
   <%= render 'layouts/leaflet_helpers' %>
 <% end %>
 
-<% tiles_geojson = "[#{tile_map.tiles.map { |tile| tile.tap { tile.map_action = tile_action }.to_geojson }.join(', ')}]" %>
-<% map_data = { tiles: tiles_geojson, plots: plot_overview&.to_geojson } %>
-<% legend = hide_legend ? [] : tile_map.legend %>
+<% map_data = { tiles: tile_map.to_geojson(map_action: tile_action), plots: plot_overview&.to_geojson } %>
+<% legend_map = legend_tiles ? TileMap.new(tiles: legend_tiles, highlighter:, focus_title:) : tile_map %>
+<% legend = hide_legend ? [] : legend_map.legend %>
 <% if legend_style == :banner %>
   <%# The map fills whatever height the banner (if any) leaves %>
   <%= tag.div style: "display: flex; flex-direction: column; height: #{map_height}" do %>
@@ -74,7 +75,8 @@ tile_map = TileMap.new(tiles:, plot:, highlighter:, focus_tiles:, focus_title:)
     <% if plot_overview %>
       // Plot overview: open on plot outlines. Zoomed in deep enough, each plot in view
       // swaps its outline for its tiles, and back again on zooming out. Clicking a plot
-      // zooms to it.
+      // zooms to it. A plot with a tiles_url has its tiles fetched when first needed,
+      // and keeps its outline until they arrive.
       var tilesByPlot = {};
       allTilesGeoJson.forEach((tile) => {
         const plotId = tile.properties.plot_id;
@@ -82,6 +84,7 @@ tile_map = TileMap.new(tiles:, plot:, highlighter:, focus_tiles:, focus_title:)
       });
 
       var plotTiles = {}; // Each plot's tiles layer, built the first time it's shown
+      var fetchingTiles = {}; // Plots whose tiles are on their way
 
       var plotsGeoJson = JSON.parse(mapElement.dataset.plots);
       var outlines = L.geoJSON(plotsGeoJson, {
@@ -106,31 +109,54 @@ tile_map = TileMap.new(tiles:, plot:, highlighter:, focus_tiles:, focus_title:)
         map.getMaxZoom()
       );
 
-      function tilesFor(outline) {
-        const plotId = outline.feature.properties.id;
-        return plotTiles[plotId] = plotTiles[plotId] ||
-          L.geoJSON(tilesByPlot[plotId] || [], { onEachFeature: onEachFeature, style: tileStyle });
+      function buildTiles(plotId, features) {
+        plotTiles[plotId] = L.geoJSON(features, { onEachFeature: onEachFeature, style: tileStyle });
+      }
+
+      // A failed fetch leaves the outline in place, and is retried the next time the map moves
+      function fetchTiles(plotId, url) {
+        if (fetchingTiles[plotId]) { return; }
+        fetchingTiles[plotId] = true;
+
+        fetch(url, { headers: { Accept: 'application/json' } })
+          .then((response) => {
+            if (!response.ok) { throw new Error('Could not load tiles: ' + response.status); }
+            return response.json();
+          })
+          .then((features) => {
+            buildTiles(plotId, features);
+            showPlotsForView(); // The map may have moved on while waiting
+          })
+          .catch(console.error)
+          .finally(() => { delete fetchingTiles[plotId]; });
       }
 
       function showTiles(outline) {
         if (!outlines.hasLayer(outline)) { return; }
 
+        const plotId = outline.feature.properties.id;
+        const url = outline.feature.properties.tiles_url;
+        if (!plotTiles[plotId] && url) { return fetchTiles(plotId, url); }
+        if (!plotTiles[plotId]) { buildTiles(plotId, tilesByPlot[plotId] || []); }
+
         outlines.removeLayer(outline);
-        tilesFor(outline).addTo(map);
+        plotTiles[plotId].addTo(map);
       }
 
       function showOutline(outline) {
         if (outlines.hasLayer(outline)) { return; }
 
-        map.removeLayer(tilesFor(outline));
+        map.removeLayer(plotTiles[outline.feature.properties.id]);
         outlines.addLayer(outline);
       }
 
       function showPlotsForView() {
-        const showingTiles = map.getZoom() >= tilesZoom;
+        // A lone plot shows its tiles at every zoom
+        const onlyPlot = allOutlines.length === 1;
+        const zoomedIn = map.getZoom() >= tilesZoom;
         const view = map.getBounds();
         allOutlines.forEach((outline) => {
-          if (showingTiles && view.intersects(outline.getBounds())) {
+          if (onlyPlot || (zoomedIn && view.intersects(outline.getBounds()))) {
             showTiles(outline);
           } else {
             showOutline(outline);
@@ -146,11 +172,11 @@ tile_map = TileMap.new(tiles:, plot:, highlighter:, focus_tiles:, focus_title:)
       if (plotZooms.length > 1) {
         // Padded at the sides so the labels, centred on each outline, stay on narrow maps
         map.fitBounds(overviewBounds, { maxZoom: tilesZoom - 1, padding: [80, 20] });
-        map.on('moveend', showPlotsForView);
       } else {
-        showTiles(allOutlines[0]);
         zoomToPlot(allOutlines[0]);
+        showPlotsForView();
       }
+      map.on('moveend', showPlotsForView);
     <% elsif plot.present? %>
       tiles.addTo(map);
       // Fit map to plot bounds

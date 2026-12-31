@@ -39,6 +39,7 @@ Rails.application.routes.draw do
 
   resources :plots, only: %i[show] do
     get :embed, on: :member
+    get :map_tiles, on: :member
     get :posts, on: :member
   end
 

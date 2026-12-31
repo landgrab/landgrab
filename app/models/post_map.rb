@@ -23,6 +23,6 @@ class PostMap
     plot_ids = tiles.map(&:plot_id).uniq
     return if plot_ids.size < 2 || plot_ids.include?(nil)
 
-    PlotOverview.new(plots: Plot.where(id: plot_ids), tiles:)
+    PlotOverview.new(plots: Plot.where(id: plot_ids), tile_counts: tiles.map(&:plot_id).tally)
   end
 end

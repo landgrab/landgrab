@@ -10,9 +10,10 @@
     <% end %>
   </div>
 
+  <% highlighter = TileHighlightService.new(viewer: current_user) %>
   <%= render 'static_pages/w3w_map',
-      tiles: project_map.tiles,
-      tile_action: :view_details,
+      highlighter:,
+      legend_tiles: project_map.legend_tiles(highlighter),
       plot_overview: project_map.plot_overview %>
 
   <p>
