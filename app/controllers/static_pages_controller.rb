@@ -16,6 +16,9 @@ class StaticPagesController < ApplicationController
     log_event_mixpanel('Home Page', { authed: user_signed_in? })
     projects = Project.publicly_listed.order(:id).limit(2).to_a
 
+    # People often arrive with a message, such as "Signed in successfully.", which the onward redirect would drop
+    flash.keep if projects.any?
+
     return redirect_to project_path(projects.first) if projects.one?
 
     redirect_to projects_path if projects.many?
