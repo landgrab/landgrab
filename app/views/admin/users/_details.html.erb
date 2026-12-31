@@ -70,20 +70,13 @@
 
 <p>
   <strong>Referral Code:</strong>
-  <% if user.referral_token.present? %>
-    <%= user.referral_token %>
-  <% else %>
-    -
-  <% end %>
+  <%= user.referral_token %>
 </p>
 
 <p>
   <strong>Referral URL:</strong>
-  <% if user.referral_token.present? %>
-    <%= link_to referral_url(referral_token: user.referral_token), referral_url(referral_token: user.referral_token) %>
-  <% else %>
-    -
-  <% end %>
+  <% url = referral_url(referral_token: user.referral_token) %>
+  <%= link_to url, url %>
 </p>
 
 <p>

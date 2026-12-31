@@ -1,21 +1,23 @@
 <% if post_views.any? %>
-  <table class="table">
-    <thead>
-      <tr>
-        <th>Post</th>
-        <th>User</th>
-        <th>Viewed</th>
-      </tr>
-    </thead>
-
-    <tbody style="font-variant-numeric: tabular-nums;">
-      <% post_views.each do |post_view| %>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
         <tr>
-          <td><%= link_to post_view.post.title, admin_post_path(post_view.post) %></td>
-          <td><%= link_to post_view.user.display_name, admin_user_path(post_view.user) %></td>
-          <td><%= post_view.created_at.to_fs(:short) %></td>
+          <th>Post</th>
+          <th>User</th>
+          <th>Viewed</th>
         </tr>
-      <% end %>
-    </tbody>
-  </table>
+      </thead>
+
+      <tbody style="font-variant-numeric: tabular-nums;">
+        <% post_views.each do |post_view| %>
+          <tr>
+            <td><%= link_to post_view.post.title, admin_post_path(post_view.post) %></td>
+            <td><%= link_to post_view.user.display_name, admin_user_path(post_view.user) %></td>
+            <td><%= post_view.created_at.to_fs(:short) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
 <% end %>

@@ -15,7 +15,7 @@ module UserAdminFilterable
     scope :redeemed_subscription_to_plot, lambda { |plot_hashids|
       plot_ids = Array(plot_hashids).map { |hashid| Plot.decode_id(hashid) }
       joins(subscriptions_redeemed: { tile: :plot })
-        .where(subscriptions_redeemed: { stripe_status: %i[active trialing] })
+        .where(subscriptions_redeemed: { stripe_status: Subscription::USABLE_STRIPE_STATUSES })
         .where(plots: { id: plot_ids })
         .distinct
     }

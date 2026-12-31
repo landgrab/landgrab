@@ -1,27 +1,29 @@
-<table class="table">
-  <thead>
-    <tr>
-      <th>Title</th>
-      <th>Description</th>
-      <th>Public?</th>
-      <th>Logo</th>
-      <th>Created</th>
-      <th>Plots</th>
-      <th><span class="visually-hidden">Actions</span></th>
-    </tr>
-  </thead>
-
-  <tbody style="font-variant-numeric: tabular-nums;">
-    <% @projects.each do |project| %>
+<div class="table-responsive">
+  <table class="table">
+    <thead>
       <tr>
-        <td><%= link_to project.title, admin_project_path(project) %></td>
-        <td><%= truncate(project.description, length: 80) %></td>
-        <td><%= project.public? ? 'PUBLIC' : 'PRIVATE' %></td>
-        <td><%= image_tag project.logo_for_display(:thumb), alt: "#{project.title} logo", height: '50' %></td>
-        <td><%= project.created_at.to_fs(:short) %></td>
-        <td><%= project.plots.size %></td>
-        <td><%= render 'admin/posts/new_post_link', postable: project %></td>
+        <th>Title</th>
+        <th>Description</th>
+        <th>Public?</th>
+        <th>Logo</th>
+        <th>Created</th>
+        <th>Plots</th>
+        <th><span class="visually-hidden">Actions</span></th>
       </tr>
-    <% end %>
-  </tbody>
-</table>
+    </thead>
+
+    <tbody style="font-variant-numeric: tabular-nums;">
+      <% @projects.each do |project| %>
+        <tr>
+          <td><%= link_to project.title, admin_project_path(project) %></td>
+          <td><%= truncate(project.description, length: 80) %></td>
+          <td><%= project.public? ? 'PUBLIC' : 'PRIVATE' %></td>
+          <td><%= image_tag project.logo_for_display(:thumb), alt: "#{project.title} logo", height: '50' %></td>
+          <td><%= project.created_at.to_fs(:short) %></td>
+          <td><%= project.plots.size %></td>
+          <td><%= render 'admin/posts/new_post_link', postable: project %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

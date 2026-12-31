@@ -2,94 +2,96 @@
   <%= admin_edit_button(@subscription) %>
 <% end %>
 
-<table class="table">
-  <tbody>
-    <tr>
-      <th>Subscriber</th>
-      <td>
-        <% if @subscription.subscribed? %>
-          <%= link_to @subscription.subscriber.full_name, admin_user_path(@subscription.subscriber) %>
-          <%= " (that's you!)" if @subscription.subscribed_by?(current_user) %>
-        <% else %>
-          There is no subscriber (user) linked to this subscription.
-        <% end %>
-      </td>
-    </tr>
-    <tr>
-      <th>Redeemer</th>
-      <td>
-        <% if @subscription.redeemed? %>
-          <%= link_to @subscription.redeemer.full_name, admin_user_path(@subscription.redeemer) %>
-          <%= " (that's you!)" if @subscription.redeemed_by?(current_user) %>
-        <% else %>
-          Subscription not yet redeemed.
-        <% end %>
-      </td>
-    </tr>
-    <tr>
-      <th>Trial referrer</th>
-      <td>
-        <% if @subscription.trial_referrer.present? %>
-          <%= link_to @subscription.trial_referrer.full_name, admin_user_path(@subscription.trial_referrer) %>
-        <% else %>
-          <%= @subscription.free_trial? ? 'Free trial, not from a trial referral' : '-' %>
-        <% end %>
-      </td>
-    </tr>
-    <tr>
-      <th>Tile</th>
-      <td>
-        <% if @subscription.tile.present? %>
-          <%= link_to @subscription.tile.hashid, admin_tile_path(@subscription.tile) %>
-          - <%= render_w3w_code(@subscription.tile) %>
-        <% else %>
-          No tile; subscription not yet assigned
-        <% end %>
-      </td>
-    </tr>
-    <tr>
-      <th>Plot</th>
-      <td>
-        <% if @subscription.tile&.plot.present? %>
-          <%= link_to @subscription.tile.plot.title, admin_plot_path(@subscription.tile.plot) %>
-        <% else %>
-          NOT PRESENT
-        <% end %>
-      </td>
-    </tr>
-    <tr>
-      <th>Project</th>
-      <td><%= link_to @subscription.project.title, admin_project_path(@subscription.project) %></td>
-    </tr>
-    <tr>
-      <th>Stripe ID</th>
-      <td>
-        <%= stripe_dashboard_link 'subscriptions', @subscription.stripe_id %>
-      </td>
-    </tr>
-    <tr>
-      <th>Status</th>
-      <td>
-        <%= render_subscription_status(@subscription) || 'NOT SET' %>
-        -
-        <%= button_to 'refresh', refresh_admin_subscription_path(@subscription),
-                      class: 'btn btn-link p-0 align-baseline', form_class: 'd-inline' %>
-      </td>
-    </tr>
-    <tr>
-      <th>Price</th>
-      <td>
-        <%= render_subscription_price(@subscription) || 'NOT SET' %>
-      </td>
-    </tr>
-    <tr>
-      <th>Created</th>
-      <td>
-        <%= @subscription.created_at.to_fs(:admin_timestamp) %>
-      </td>
-    </tr>
-  </tbody>
-</table>
+<div class="table-responsive">
+  <table class="table">
+    <tbody>
+      <tr>
+        <th>Subscriber</th>
+        <td>
+          <% if @subscription.subscribed? %>
+            <%= link_to @subscription.subscriber.full_name, admin_user_path(@subscription.subscriber) %>
+            <%= " (that's you!)" if @subscription.subscribed_by?(current_user) %>
+          <% else %>
+            There is no subscriber (user) linked to this subscription.
+          <% end %>
+        </td>
+      </tr>
+      <tr>
+        <th>Redeemer</th>
+        <td>
+          <% if @subscription.redeemed? %>
+            <%= link_to @subscription.redeemer.full_name, admin_user_path(@subscription.redeemer) %>
+            <%= " (that's you!)" if @subscription.redeemed_by?(current_user) %>
+          <% else %>
+            Subscription not yet redeemed.
+          <% end %>
+        </td>
+      </tr>
+      <tr>
+        <th>Trial referrer</th>
+        <td>
+          <% if @subscription.trial_referrer.present? %>
+            <%= link_to @subscription.trial_referrer.full_name, admin_user_path(@subscription.trial_referrer) %>
+          <% else %>
+            <%= @subscription.free_trial? ? 'Free trial, not from a trial referral' : '-' %>
+          <% end %>
+        </td>
+      </tr>
+      <tr>
+        <th>Tile</th>
+        <td>
+          <% if @subscription.tile.present? %>
+            <%= link_to @subscription.tile.hashid, admin_tile_path(@subscription.tile) %>
+            - <%= render_w3w_code(@subscription.tile) %>
+          <% else %>
+            No tile; subscription not yet assigned
+          <% end %>
+        </td>
+      </tr>
+      <tr>
+        <th>Plot</th>
+        <td>
+          <% if @subscription.tile&.plot.present? %>
+            <%= link_to @subscription.tile.plot.title, admin_plot_path(@subscription.tile.plot) %>
+          <% else %>
+            NOT PRESENT
+          <% end %>
+        </td>
+      </tr>
+      <tr>
+        <th>Project</th>
+        <td><%= link_to @subscription.project.title, admin_project_path(@subscription.project) %></td>
+      </tr>
+      <tr>
+        <th>Stripe ID</th>
+        <td>
+          <%= stripe_dashboard_link 'subscriptions', @subscription.stripe_id %>
+        </td>
+      </tr>
+      <tr>
+        <th>Status</th>
+        <td>
+          <%= render_subscription_status(@subscription) || 'NOT SET' %>
+          -
+          <%= button_to 'refresh', refresh_admin_subscription_path(@subscription),
+                        class: 'btn btn-link p-0 align-baseline', form_class: 'd-inline' %>
+        </td>
+      </tr>
+      <tr>
+        <th>Price</th>
+        <td>
+          <%= render_subscription_price(@subscription) || 'NOT SET' %>
+        </td>
+      </tr>
+      <tr>
+        <th>Created</th>
+        <td>
+          <%= @subscription.created_at.to_fs(:admin_timestamp) %>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
 <h3>Redemption Invite</h3>
 <p>

@@ -1,55 +1,57 @@
-<table class="table">
-  <thead>
-    <tr>
-      <th>Subscription ID</th>
-      <th>Subscriber</th>
-      <th>Redeemer</th>
-      <th>Tile</th>
-      <th>Stripe ID</th>
-      <th>Price</th>
-      <th>Stripe<br>Status</th>
-      <th>Created</th>
-      <th>Updated</th>
-    </tr>
-  </thead>
-
-  <tbody>
-    <% subscriptions.each do |subscription| %>
+<div class="table-responsive">
+  <table class="table">
+    <thead>
       <tr>
-        <td><%= link_to subscription.hashid, admin_subscription_path(subscription) %></td>
-        <td>
-          <% if subscription.subscribed? %>
-            <%= link_to subscription.subscriber.full_name, admin_user_path(subscription.subscriber) %>
-            <br>
-            <%= mail_to subscription.subscriber.email %>
-          <% else %>
-            Unregistered
-          <% end %>
-        </td>
-        <td>
-          <% if subscription.redeemed? %>
-            <%= link_to subscription.redeemer.full_name, admin_user_path(subscription.redeemer) %>
-            <br>
-            <%= mail_to subscription.redeemer.email %>
-          <% else %>
-            Not redeemed yet
-          <% end %>
-        </td>
-        <td>
-          <% if subscription.tile.present? %>
-            <%= link_to subscription.tile.w3w, admin_tile_path(subscription.tile) %>
-          <% else %>
-            No tile assigned
-          <% end %>
-        </td>
-        <td>
-          <%= stripe_dashboard_link 'subscriptions', subscription.stripe_id %>
-        </td>
-        <td><%= render_subscription_price(subscription) || 'Not set' %></td>
-        <td><%= render_subscription_status(subscription) || 'NOT SET' %></td>
-        <td><%= subscription.created_at.to_fs(:admin_timestamp) %></td>
-        <td><%= subscription.updated_at.to_fs(:admin_timestamp) %></td>
+        <th>Subscription ID</th>
+        <th>Subscriber</th>
+        <th>Redeemer</th>
+        <th>Tile</th>
+        <th>Stripe ID</th>
+        <th>Price</th>
+        <th>Stripe<br>Status</th>
+        <th>Created</th>
+        <th>Updated</th>
       </tr>
-    <% end %>
-  </tbody>
-</table>
+    </thead>
+
+    <tbody>
+      <% subscriptions.each do |subscription| %>
+        <tr>
+          <td><%= link_to subscription.hashid, admin_subscription_path(subscription) %></td>
+          <td>
+            <% if subscription.subscribed? %>
+              <%= link_to subscription.subscriber.full_name, admin_user_path(subscription.subscriber) %>
+              <br>
+              <%= mail_to subscription.subscriber.email %>
+            <% else %>
+              Unregistered
+            <% end %>
+          </td>
+          <td>
+            <% if subscription.redeemed? %>
+              <%= link_to subscription.redeemer.full_name, admin_user_path(subscription.redeemer) %>
+              <br>
+              <%= mail_to subscription.redeemer.email %>
+            <% else %>
+              Not redeemed yet
+            <% end %>
+          </td>
+          <td>
+            <% if subscription.tile.present? %>
+              <%= link_to subscription.tile.w3w, admin_tile_path(subscription.tile) %>
+            <% else %>
+              No tile assigned
+            <% end %>
+          </td>
+          <td>
+            <%= stripe_dashboard_link 'subscriptions', subscription.stripe_id %>
+          </td>
+          <td><%= render_subscription_price(subscription) || 'Not set' %></td>
+          <td><%= render_subscription_status(subscription) || 'NOT SET' %></td>
+          <td><%= subscription.created_at.to_fs(:admin_timestamp) %></td>
+          <td><%= subscription.updated_at.to_fs(:admin_timestamp) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

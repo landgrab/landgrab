@@ -4,48 +4,50 @@
   <% end %>
 <% end %>
 
-<table class="table">
-  <tbody>
-    <tr>
-      <th>Subject</th>
-      <td><%= @bulletin.subject %></td>
-    </tr>
-    <tr>
-      <th>Intro</th>
-      <td><%= markdown(@bulletin.intro) || 'None' %></td>
-    </tr>
-    <tr>
-      <th>Posts</th>
-      <td>
-        <ul class="list-unstyled mb-0">
-          <% @bulletin.posts.each do |post| %>
-            <li>
-              <%= link_to post.title, admin_post_path(post) %>
-              <%= render_post_published_state(post) %>
-            </li>
+<div class="table-responsive">
+  <table class="table">
+    <tbody>
+      <tr>
+        <th>Subject</th>
+        <td><%= @bulletin.subject %></td>
+      </tr>
+      <tr>
+        <th>Intro</th>
+        <td><%= markdown(@bulletin.intro) || 'None' %></td>
+      </tr>
+      <tr>
+        <th>Posts</th>
+        <td>
+          <ul class="list-unstyled mb-0">
+            <% @bulletin.posts.each do |post| %>
+              <li>
+                <%= link_to post.title, admin_post_path(post) %>
+                <%= render_post_published_state(post) %>
+              </li>
+            <% end %>
+          </ul>
+        </td>
+      </tr>
+      <tr>
+        <th>Author</th>
+        <td><%= link_to @bulletin.author.full_name, admin_user_path(@bulletin.author) %></td>
+      </tr>
+      <tr>
+        <th>Created</th>
+        <td><%= @bulletin.created_at.to_fs(:admin_timestamp) %></td>
+      </tr>
+      <tr>
+        <th>Status</th>
+        <td>
+          <%= render_bulletin_status(@bulletin) %>
+          <% if @bulletin.confirmed? %>
+            confirmed <%= @bulletin.confirmed_at.to_fs(:admin_timestamp) %>
           <% end %>
-        </ul>
-      </td>
-    </tr>
-    <tr>
-      <th>Author</th>
-      <td><%= link_to @bulletin.author.full_name, admin_user_path(@bulletin.author) %></td>
-    </tr>
-    <tr>
-      <th>Created</th>
-      <td><%= @bulletin.created_at.to_fs(:admin_timestamp) %></td>
-    </tr>
-    <tr>
-      <th>Status</th>
-      <td>
-        <%= render_bulletin_status(@bulletin) %>
-        <% if @bulletin.confirmed? %>
-          confirmed <%= @bulletin.confirmed_at.to_fs(:admin_timestamp) %>
-        <% end %>
-      </td>
-    </tr>
-  </tbody>
-</table>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
 <% if @bulletin.confirmed? %>
   <h2 class="mt-3">Deliveries</h2>
@@ -56,34 +58,36 @@
     <%= @bulletin.deliveries.pending.count %> pending.
   </p>
 
-  <table class="table">
-    <thead>
-      <tr>
-        <th>User</th>
-        <th>Email</th>
-        <th>Status</th>
-        <th>When</th>
-        <th>Error</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @deliveries.each do |delivery| %>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
         <tr>
-          <td>
-            <% if delivery.user %>
-              <%= link_to delivery.user.full_name.presence || delivery.user.display_name, admin_user_path(delivery.user) %>
-            <% else %>
-              <em>Deleted user</em>
-            <% end %>
-          </td>
-          <td><%= delivery.email || '-' %></td>
-          <td><%= render_delivery_status(delivery) %></td>
-          <td><%= (delivery.sent_at || delivery.failed_at)&.to_fs(:short) || '-' %></td>
-          <td><%= delivery.error %></td>
+          <th>User</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th>When</th>
+          <th>Error</th>
         </tr>
-      <% end %>
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        <% @deliveries.each do |delivery| %>
+          <tr>
+            <td>
+              <% if delivery.user %>
+                <%= link_to delivery.user.full_name.presence || delivery.user.display_name, admin_user_path(delivery.user) %>
+              <% else %>
+                <em>Deleted user</em>
+              <% end %>
+            </td>
+            <td><%= delivery.email || '-' %></td>
+            <td><%= render_delivery_status(delivery) %></td>
+            <td><%= (delivery.sent_at || delivery.failed_at)&.to_fs(:short) || '-' %></td>
+            <td><%= delivery.error %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
 
   <%= paginate @deliveries, theme: 'bootstrap-5' %>
 <% else %>

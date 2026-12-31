@@ -1,25 +1,25 @@
 <p>
-  <% if @tile.latest_subscription.present? %>
+  <% if tile.latest_subscription.present? %>
     This tile is already
     <%= link_to 'subscribed',
-                admin_subscription_path(@tile.latest_subscription) %>
+                admin_subscription_path(tile.latest_subscription) %>
 
-    <% if @tile.latest_subscription.subscribed? %>
+    <% if tile.latest_subscription.subscribed? %>
       by
-      <%= link_to @tile.latest_subscription.subscriber.display_name,
-                  admin_user_path(@tile.latest_subscription.subscriber) %>
+      <%= link_to tile.latest_subscription.subscriber.display_name,
+                  admin_user_path(tile.latest_subscription.subscriber) %>
     <% else %>
       (but has no subscriber yet)
     <% end %>
-    (since <%= @tile.latest_subscription.created_at.to_fs(:admin_timestamp) %>).
+    (since <%= tile.latest_subscription.created_at.to_fs(:admin_timestamp) %>).
   <% else %>
     This tile is not currently subscribed.
   <% end %>
-  <% @tile.previous_subscriptions.each do |previous_sub| %>
-    <p>
-      Previous subscription:
-      <%= link_to previous_sub.hashid, admin_subscription_path(previous_sub) %>
-      (since <%= previous_sub.created_at.to_fs(:admin_timestamp) %>)
-    </p>
-  <% end %>
 </p>
+<% tile.previous_subscriptions.each do |previous_sub| %>
+  <p>
+    Previous subscription:
+    <%= link_to previous_sub.hashid, admin_subscription_path(previous_sub) %>
+    (since <%= previous_sub.created_at.to_fs(:admin_timestamp) %>)
+  </p>
+<% end %>

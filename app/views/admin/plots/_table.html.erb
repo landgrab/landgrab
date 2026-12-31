@@ -6,33 +6,35 @@
     No plots found
   </p>
 <% else %>
-  <table class="table">
-    <thead>
-      <tr>
-        <th>Title</th>
-        <th>Project</th>
-        <th>Created</th>
-        <th>Polygon</th>
-        <th>Tiles</th>
-        <th>Area</th>
-        <th><span class="visually-hidden">Actions</span></th>
-      </tr>
-    </thead>
-
-    <tbody style="font-variant-numeric: tabular-nums;">
-      <% plots.each do |plot| %>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
         <tr>
-          <td><%= link_to plot.title, admin_plot_path(plot) %></td>
-          <td><%= link_to plot.project.title, admin_project_path(plot.project) %></td>
-          <td><%= plot.created_at.to_fs(:short) %></td>
-          <td><%= pluralize(plot.corner_count, 'point') %></td>
-          <td><%= tile_counts.fetch(plot.id, 0) %></td>
-          <td>~ <%= plot.area_formatted_metric %></td>
-          <td><%= render 'admin/posts/new_post_link', postable: plot %></td>
+          <th>Title</th>
+          <th>Project</th>
+          <th>Created</th>
+          <th>Polygon</th>
+          <th>Tiles</th>
+          <th>Area</th>
+          <th><span class="visually-hidden">Actions</span></th>
         </tr>
-      <% end %>
-    </tbody>
-  </table>
+      </thead>
+
+      <tbody style="font-variant-numeric: tabular-nums;">
+        <% plots.each do |plot| %>
+          <tr>
+            <td><%= link_to plot.title, admin_plot_path(plot) %></td>
+            <td><%= link_to plot.project.title, admin_project_path(plot.project) %></td>
+            <td><%= plot.created_at.to_fs(:short) %></td>
+            <td><%= pluralize(plot.corner_count, 'point') %></td>
+            <td><%= tile_counts.fetch(plot.id, 0) %></td>
+            <td>~ <%= plot.area_formatted_metric %></td>
+            <td><%= render 'admin/posts/new_post_link', postable: plot %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
 <% end %>
 <% if project.present? %>
 <%= admin_new_button(Plot, label: 'Create New Plot for the Project', params: { project_id: project.hashid }) %>

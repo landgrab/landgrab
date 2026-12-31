@@ -29,7 +29,7 @@ class StripeSubscriptionCreateOrRefreshJob < ApplicationJob
 
     @subscription.with_lock do
       @subscription.subscriber = subscriber_user
-      @subscription.redeemer ||= subscriber_user if redeem_by_subscriber?(newly_created: @newly_created)
+      @subscription.redeemer ||= subscriber_user if redeem_by_subscriber?
 
       @subscription.project ||= metadata_project
       @subscription.tile ||= metadata_tile
@@ -51,8 +51,8 @@ class StripeSubscriptionCreateOrRefreshJob < ApplicationJob
   end
 
   # A free trial can't be gifted (see "Free trial" in GLOSSARY.md), so its subscriber redeems it when it is first created
-  def redeem_by_subscriber?(newly_created: @newly_created)
-    metadata_redemption_mode_self? || (newly_created && extract_trial_started_at.present?)
+  def redeem_by_subscriber?
+    metadata_redemption_mode_self? || (@newly_created && extract_trial_started_at.present?)
   end
 
   def concurrent_create?(error)
@@ -60,13 +60,16 @@ class StripeSubscriptionCreateOrRefreshJob < ApplicationJob
   end
 
   def extract_price_pence
-    unit_price = stripe_subscription.fetch(:items).fetch(:data).fetch(0).fetch(:price).fetch(:unit_amount)
-    quantity = stripe_subscription.fetch(:items).fetch(:data).fetch(0).fetch(:quantity)
-    unit_price * quantity
+    subscription_item.fetch(:price).fetch(:unit_amount) * subscription_item.fetch(:quantity)
   end
 
   def extract_recurring_interval
-    stripe_subscription.fetch(:items).fetch(:data).fetch(0).fetch(:price).fetch(:recurring).fetch(:interval)
+    subscription_item.fetch(:price).fetch(:recurring).fetch(:interval)
+  end
+
+  # Checkout subscribes to a single price, so the first item is the only one
+  def subscription_item
+    stripe_subscription.fetch(:items).fetch(:data).fetch(0)
   end
 
   def extract_trial_started_at

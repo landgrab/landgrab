@@ -1,59 +1,61 @@
-<table class="table">
-  <tbody>
-    <tr>
-      <th>Share Link</th>
-      <td>
-      <%= render 'layouts/copy_to_clipboard', copytext: team_url(@team.slug), copycta: 'Copy Team URL' %>
-      </td>
-    </tr>
+<div class="table-responsive">
+  <table class="table">
+    <tbody>
+      <tr>
+        <th>Share Link</th>
+        <td>
+        <%= render 'layouts/copy_to_clipboard', copytext: team_url(@team.slug), copycta: 'Copy Team URL' %>
+        </td>
+      </tr>
 
-    <tr>
-      <th>Title</th>
-      <td><%= team.title %></td>
-    </tr>
+      <tr>
+        <th>Title</th>
+        <td><%= team.title %></td>
+      </tr>
 
-    <tr>
-      <th>Description</th>
-      <td><%= markdown(team.description) %></td>
-    </tr>
+      <tr>
+        <th>Description</th>
+        <td><%= markdown(team.description) %></td>
+      </tr>
 
-    <tr>
-      <th>Website</th>
-      <td>
-        <% if team.website.present? %>
-          <%= link_to team.website, team.website %>
-        <% else %>
+      <tr>
+        <th>Website</th>
+        <td>
+          <% if team.website.present? %>
+            <%= link_to team.website, team.website %>
+          <% else %>
+            -
+          <% end %>
+        </td>
+      </tr>
+
+      <tr>
+        <th>Logo</th>
+        <td><%= render 'admin/shared/image_preview', record: team, name: :logo, height: '100px' %></td>
+      </tr>
+
+      <tr>
+        <th>Created</th>
+        <td>
+          <%= team.created_at.to_fs(:admin_timestamp) %>
+        </td>
+      </tr>
+
+      <tr>
+        <th>Users</th>
+        <td>
+          <%= team.users.size %>
           -
-        <% end %>
-      </td>
-    </tr>
+          <%= link_to 'view users in the team', admin_users_path(team: team.hashid) %>
+        </td>
+      </tr>
 
-    <tr>
-      <th>Logo</th>
-      <td><%= render 'admin/shared/image_preview', record: team, name: :logo, height: '100px' %></td>
-    </tr>
-
-    <tr>
-      <th>Created</th>
-      <td>
-        <%= team.created_at.to_fs(:admin_timestamp) %>
-      </td>
-    </tr>
-
-    <tr>
-      <th>Users</th>
-      <td>
-        <%= team.users.size %>
-        -
-        <%= link_to 'view users in the team', admin_users_path(team: team.hashid) %>
-      </td>
-    </tr>
-
-    <tr>
-      <th>Embed Code</th>
-      <td>
-        <%= render 'admin/shared/embed_code', url: embed_team_url(team, legend: 1) %>
-      </td>
-    </tr>
-  </tbody>
-</table>
+      <tr>
+        <th>Embed Code</th>
+        <td>
+          <%= render 'admin/shared/embed_code', url: embed_team_url(team, legend: 1) %>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

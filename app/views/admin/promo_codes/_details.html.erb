@@ -1,31 +1,33 @@
-<table class="table">
-  <tbody>
-    <tr>
-      <th>Code</th>
-      <td><%= content_tag(:code, promo_code.code) %></td>
-    </tr>
+<div class="table-responsive">
+  <table class="table">
+    <tbody>
+      <tr>
+        <th>Code</th>
+        <td><%= content_tag(:code, promo_code.code) %></td>
+      </tr>
 
-    <tr>
-      <th>Type</th>
-      <td><%= promo_code.free_trial? ? "Free trial (#{pluralize(promo_code.free_trial_days, 'day')})" : 'Stripe discount' %></td>
-    </tr>
+      <tr>
+        <th>Type</th>
+        <td><%= promo_code.free_trial? ? "Free trial (#{pluralize(promo_code.free_trial_days, 'day')})" : 'Stripe discount' %></td>
+      </tr>
 
-    <tr>
-      <th>Stripe ID</th>
-      <td>
-        <% if promo_code.stripe_id.present? %>
-          <%= stripe_dashboard_link 'promotion_codes', promo_code.stripe_id %>
-        <% else %>
-          —
-        <% end %>
-      </td>
-    </tr>
+      <tr>
+        <th>Stripe ID</th>
+        <td>
+          <% if promo_code.stripe_id.present? %>
+            <%= stripe_dashboard_link 'promotion_codes', promo_code.stripe_id %>
+          <% else %>
+            —
+          <% end %>
+        </td>
+      </tr>
 
-    <tr>
-      <th>Created</th>
-      <td>
-        <%= admin_created_and_updated(promo_code) %>
-      </td>
-    </tr>
-  </tbody>
-</table>
+      <tr>
+        <th>Created</th>
+        <td>
+          <%= admin_created_and_updated(promo_code) %>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
