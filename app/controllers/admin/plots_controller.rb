@@ -23,7 +23,10 @@ module Admin
     def show; end
 
     def flight_area
-      send_data PlotFlightAreaKmlService.call(@plot),
+      kml = PlotFlightAreaKmlService.call(@plot)
+      return redirect_to admin_plot_path(@plot), alert: 'This plot is too narrow for a flight area.' if kml.nil?
+
+      send_data kml,
                 type: 'application/vnd.google-earth.kml+xml',
                 filename: "#{@plot.title.parameterize}-flight-area.kml"
     end
