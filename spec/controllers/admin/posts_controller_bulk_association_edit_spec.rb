@@ -38,6 +38,18 @@ RSpec.describe Admin::PostsController do
       expect(link['href']).to eq admin_post_path(post_record)
     end
 
+    it 'does not let the list be typed into, as tile clicks would overwrite it' do
+      do_get
+
+      expect(response.body).to have_css('textarea#w3w_list[readonly]')
+    end
+
+    it 'links to choosing another plot' do
+      do_get
+
+      expect(response.body).to have_link('Choose another plot', href: bulk_association_edit_admin_post_path(post_record))
+    end
+
     it 'marks the associated tiles as selected on the map' do
       do_get
 
