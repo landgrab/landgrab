@@ -112,6 +112,11 @@
 </p>
 
 <p>
+  <strong>Project update emails:</strong>
+  <%= user.bulletin_emails? ? 'Subscribed' : 'Unsubscribed' %>
+</p>
+
+<p>
   <strong>Emails:</strong>
   <%= pluralize user.email_deliveries.count, 'delivery' %>
   -
