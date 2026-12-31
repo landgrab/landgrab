@@ -155,4 +155,16 @@ RSpec.describe Admin::PostsController do
       expect(response).to be_successful
     end
   end
+
+  describe 'POST create which fails after choosing to leave as draft' do
+    render_views
+
+    before { sign_in(admin, scope: :user) }
+
+    it 'keeps that choice on the form' do
+      post :create, params: { post: { title: 'T', body: 'B', tile_w3w_list: 'no.such.place', publish_immediately: 'false' } }
+
+      expect(response.parsed_body.at_css('select#post_publish_immediately option[selected]')['value']).to eq('false')
+    end
+  end
 end

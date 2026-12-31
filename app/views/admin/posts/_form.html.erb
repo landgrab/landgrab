@@ -78,7 +78,7 @@
       </div>
       <div class="col-sm-5">
         <%= form.select :publish_immediately,
-                        options_for_select({ 'Yes (publish now)' => 'true', 'No (leave as draft)' => 'false' }, 'true'),
+                        options_for_select({ 'Yes (publish now)' => 'true', 'No (leave as draft)' => 'false' }, post.publish_immediately || 'true'),
                         {},
                         { class: 'form-select', aria: { describedby: 'publishedImmediatelyHelp' } } %>
       </div>
