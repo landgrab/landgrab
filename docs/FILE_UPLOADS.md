@@ -1,12 +1,12 @@
 # File Uploads / Image Attachments
 
-Landgrab supports uploading images for attaching to posts, including a media library (below) for inserting images into a post's text. This feature uses [ActiveSupport](https://guides.rubyonrails.org/active_storage_overview.html) (bundled with Ruby on Rails) for managing file uploads.
+Landgrab supports uploading images for attaching to posts, including a media library (below) for inserting images into a post's text. This feature uses [Active Storage](https://guides.rubyonrails.org/active_storage_overview.html) (bundled with Ruby on Rails) for managing file uploads.
 
 Files are stored in a cloud storage service which means this needs configuring within landgrab before anything can be uploaded.
 
 ## Set up Cloudinary
 
-We'll use [Cloudinary](https://cloudinary.com/) for hosting our files, although the implementation can generically support swapping this out for an alternative (such as [Cloudflare R2](https://www.cloudflare.com/en-gb/developer-platform/products/r2/) with a small amount of configuration required.
+We'll use [Cloudinary](https://cloudinary.com/) for hosting our files, although the implementation can generically support swapping this out for an alternative (such as [Cloudflare R2](https://www.cloudflare.com/en-gb/developer-platform/products/r2/) with a small amount of configuration required).
 
 Note: We do not use Cloudinary's native image processing capabilities; we only use the service for storage. Image manipulation (for example, to create "thumbnail" variants of images) is done within landgrab.
 
