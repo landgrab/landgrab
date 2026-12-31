@@ -201,4 +201,22 @@ RSpec.describe PostsController do
       expect(response.body).to include('Add Comment')
     end
   end
+
+  describe 'GET posts#show without access to the post' do
+    render_views
+
+    let(:tile) { create(:tile) }
+    let(:post) { create(:post, published_at: 1.day.ago) }
+
+    before do
+      create(:post_association, post:, postable: tile)
+      sign_in(create(:user))
+    end
+
+    it 'names and links to the tile it offers' do
+      get :show, params: { id: post.hashid }
+
+      expect(response.parsed_body.at_css("a[href='#{tile_path(tile)}'] code")&.text).to eq("///#{tile.w3w}")
+    end
+  end
 end
