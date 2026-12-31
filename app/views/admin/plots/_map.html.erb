@@ -22,6 +22,8 @@
     var polygon_field = document.getElementById('plot_polygon');
     // Define polygon (including first point as final point to close the shape)
     polygon_field.value = "POLYGON ((" + latlngs.join(', ') + ", " + latlngs[0] + "))";
+    // Setting a value from script fires no events; this lets the unsaved changes warning notice it
+    polygon_field.dispatchEvent(new Event('input', { bubbles: true }));
   };
 
   const updatePolygonArea = (latlngs) => {
