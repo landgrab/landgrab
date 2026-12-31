@@ -8,6 +8,11 @@ namespace :validate do
       checked_stripe_ids << user.stripe_customer_id
       # puts "Checking User##{user.id} (#{user.stripe_customer_id})..."
       customer = Stripe::Customer.retrieve(user.stripe_customer_id)
+      if customer.respond_to?(:deleted) && customer.deleted
+        puts "User##{user.hashid} DELETED in Stripe (#{user.stripe_customer_id})"
+        next
+      end
+
       puts "User##{user.hashid} name mismatch: local '#{user.full_name}' vs stripe '#{customer.name || 'NOT PROVIDED'}'" unless user.full_name.downcase == customer.name&.downcase&.squish
       puts "User##{user.hashid} email mismatch: local '#{user.email}' vs stripe '#{customer.email}'" unless user.email == customer.email.to_s.downcase
     rescue Stripe::InvalidRequestError
