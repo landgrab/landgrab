@@ -260,4 +260,18 @@ RSpec.describe User do
       expect(user).not_to be_used_free_trial
     end
   end
+
+  describe '.find_from_param' do
+    it 'finds a username whatever case it is typed in' do
+      user = create(:user, username: 'SamW')
+
+      expect(described_class.find_from_param('samw')).to eq user
+    end
+
+    it 'finds nobody for a blank username' do
+      create(:user, username: nil)
+
+      expect(described_class.find_from_param('')).to be_nil
+    end
+  end
 end
