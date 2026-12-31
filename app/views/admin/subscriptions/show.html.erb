@@ -22,6 +22,9 @@
           <% if @subscription.redeemed? %>
             <%= link_to admin_user_name(@subscription.redeemer), admin_user_path(@subscription.redeemer) %>
             <%= " (that's you!)" if @subscription.redeemed_by?(current_user) %>
+            <% if @subscription.redeemed_at.present? %>
+              - redeemed <%= @subscription.redeemed_at.to_fs(:admin_timestamp) %>
+            <% end %>
           <% else %>
             Subscription not yet redeemed.
           <% end %>
