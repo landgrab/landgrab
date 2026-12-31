@@ -131,6 +131,10 @@ RSpec.describe PostsHelper do
       expect(helper.linkify_tiles('At ///filled.count.soap and ///filled.count.soap.')).to eq("At #{link} and #{link}.")
     end
 
+    it 'links a mention written with capitals, keeping its text' do
+      expect(helper.linkify_tiles('///Filled.Count.Soap')).to eq(link.sub('filled.count.soap', 'Filled.Count.Soap'))
+    end
+
     it 'leaves unknown addresses alone, including longer ones starting with a known address' do
       create(:tile, w3w: 'filled.count.soaps')
 
