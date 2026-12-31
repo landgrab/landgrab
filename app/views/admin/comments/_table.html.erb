@@ -6,6 +6,7 @@
         <th>Author</th>
         <th>Post</th>
         <th>Created</th>
+        <th>Visibility</th>
         <th>Text</th>
       </tr>
     </thead>
@@ -17,6 +18,7 @@
           <td><%= link_to comment.author.full_name, admin_user_path(comment.author) %></td>
           <td><%= link_to comment.post.title, admin_post_path(comment.post) %></td>
           <td><%= comment.created_at.to_fs(:admin_timestamp) %></td>
+          <td><%= comment.public? ? 'Public' : 'Private' %></td>
           <td><%= render_comment_text(comment) %></td>
         </tr>
       <% end %>
