@@ -6,6 +6,11 @@ module AdminHelper
     Tile.where(plot_id: plots.map(&:id)).reorder(nil).group(:plot_id).count
   end
 
+  # User counts for the given teams in a single query, keyed by team id (teams without users are absent)
+  def team_user_counts(teams)
+    User.where(team_id: teams.map(&:id)).group(:team_id).count
+  end
+
   # A line for the CSV exports. Marked safe because ERB would otherwise HTML-escape quotes and ampersands.
   def csv_line(values)
     CSV.generate_line(values).html_safe # rubocop:disable Rails/OutputSafety

@@ -4,9 +4,11 @@
   'Slug',
   'Website',
   'Logo URL',
-  'Created At'
+  'Created At',
+  'Users Count'
 ] -%>
 <%= csv_line headers -%>
+<%- user_counts = team_user_counts(@teams) -%>
 <%- @teams.each do |team| -%>
 <%= csv_line([
     team.hashid,
@@ -14,6 +16,7 @@
     team.slug,
     team.website,
     csv_image_url(team.logo_source),
-    team.created_at
+    team.created_at,
+    user_counts.fetch(team.id, 0)
   ]) -%>
 <%- end -%>
