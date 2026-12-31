@@ -7,6 +7,11 @@
       </tr>
 
       <tr>
+        <th>Visibility</th>
+        <td><%= comment.public? ? 'Public' : 'Private' %></td>
+      </tr>
+
+      <tr>
         <th>Post</th>
         <td><%= link_to comment.post.title, admin_post_path(comment.post) %></td>
       </tr>
