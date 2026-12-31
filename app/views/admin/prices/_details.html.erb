@@ -7,6 +7,11 @@
       </tr>
 
       <tr>
+        <th>Project</th>
+        <td><%= link_to price.project.title, admin_project_path(price.project) %></td>
+      </tr>
+
+      <tr>
         <th>Amount & Frequency Display</th>
         <td><%= price.amount_display %></td>
       </tr>
