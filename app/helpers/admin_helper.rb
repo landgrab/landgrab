@@ -71,8 +71,10 @@ module AdminHelper
   end
 
   # Button-styled link to the edit form for a record, e.g. admin_edit_button(@post) => "Edit Post".
-  def admin_edit_button(record, small: false)
-    link_to "Edit #{record.model_name.human.titleize}", edit_polymorphic_path([:admin, record]),
+  # Give `context` in lists, so screen readers can tell each row's button apart.
+  def admin_edit_button(record, small: false, context: nil)
+    text = ["Edit #{record.model_name.human.titleize}", (tag.span(context, class: 'visually-hidden') if context)]
+    link_to safe_join(text.compact, ' '), edit_polymorphic_path([:admin, record]),
             class: admin_button_classes('btn-secondary', small:)
   end
 

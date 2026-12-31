@@ -25,8 +25,16 @@
             </td>
           <% end %>
           <td><%= tile.available? ? 'Available' : 'Unavailable' %></td>
-          <td><%= link_to 'View on What3Words', tile.w3w_url %></td>
-          <td><%= link_to 'Details', tile %></td>
+          <td>
+            <%= link_to tile.w3w_url do %>
+              View on What3Words <span class="visually-hidden">(<%= tile.w3w %>)</span>
+            <% end %>
+          </td>
+          <td>
+            <%= link_to tile do %>
+              Details <span class="visually-hidden">of <%= tile.w3w %></span>
+            <% end %>
+          </td>
         </tr>
       <% end %>
     </tbody>
