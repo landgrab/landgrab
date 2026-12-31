@@ -204,6 +204,7 @@
       const field = document.getElementById(`project_${button.dataset.useDefault}`);
       if (field.value.trim() !== '' && !confirm('Replace the current text with the default?')) return;
       field.value = field.dataset.default;
+      field.dispatchEvent(new Event('input', { bubbles: true })); // as typing would, so the form counts as unsaved
       field._editor?.setMarkdown(field.value); // the editor, if there is one, shows the field's text
     });
   });
