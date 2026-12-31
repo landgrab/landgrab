@@ -44,7 +44,11 @@
             <% end %>
           </td>
           <td>
-            <%= stripe_dashboard_link 'subscriptions', subscription.stripe_id %>
+            <% if subscription.externally_paid? %>
+              <%= subscription.stripe_id %>
+            <% else %>
+              <%= stripe_dashboard_link 'subscriptions', subscription.stripe_id %>
+            <% end %>
           </td>
           <td><%= render_subscription_price(subscription) || 'Not set' %></td>
           <td><%= render_subscription_status(subscription) || 'NOT SET' %></td>

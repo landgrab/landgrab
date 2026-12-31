@@ -65,16 +65,22 @@
       <tr>
         <th>Stripe ID</th>
         <td>
-          <%= stripe_dashboard_link 'subscriptions', @subscription.stripe_id %>
+          <% if @subscription.externally_paid? %>
+            <%= @subscription.stripe_id %> (paid outside Stripe)
+          <% else %>
+            <%= stripe_dashboard_link 'subscriptions', @subscription.stripe_id %>
+          <% end %>
         </td>
       </tr>
       <tr>
         <th>Status</th>
         <td>
           <%= render_subscription_status(@subscription) || 'NOT SET' %>
-          -
-          <%= button_to 'refresh', refresh_admin_subscription_path(@subscription),
-                        class: 'btn btn-link p-0 align-baseline', form_class: 'd-inline' %>
+          <% unless @subscription.externally_paid? %>
+            -
+            <%= button_to 'refresh', refresh_admin_subscription_path(@subscription),
+                          class: 'btn btn-link p-0 align-baseline', form_class: 'd-inline' %>
+          <% end %>
         </td>
       </tr>
       <tr>
