@@ -75,6 +75,18 @@ RSpec.describe RedemptionReminderJob do
     expect(perform).to be_empty
   end
 
+  it 'does not remind a subscriber who has given a gift recipient an email address' do
+    create(:redemption_invite, subscription: unredeemed_subscription(days_ago: 3), recipient_email: 'gift@example.com')
+
+    expect(perform).to be_empty
+  end
+
+  it 'still reminds while a gift invite has no email address' do
+    create(:redemption_invite, subscription: unredeemed_subscription(days_ago: 3), recipient_email: '')
+
+    expect(perform.map(&:reminder_days)).to eq [3]
+  end
+
   it 'does not remind when the subscription is no longer usable' do
     unredeemed_subscription(days_ago: 3, stripe_status: 'canceled')
 

@@ -144,7 +144,7 @@
   <h2 class="h5 mt-4">Redemption reminder email</h2>
   <p class="text-muted mb-1">
     An email sent to subscribers whose subscription has not yet been redeemed by anyone: <%= reminder_days(RedemptionReminderJob::REMINDER_DAYS) %> after they
-    subscribe.
+    subscribe. Not sent once they've given a gift recipient's email address.
   </p>
   <%= render layout: 'admin/projects/email_copy_modal', locals: {
         form:, project:, modal_id: 'redemptionReminderModal', title: 'Redemption reminder email',

@@ -96,6 +96,11 @@ class Subscription < ApplicationRecord
     redeemed? && redeemer == user
   end
 
+  # Whether the subscriber has given an email address to send it to as a gift
+  def gift_invite_addressed?
+    redemption_invite&.recipient_email.present?
+  end
+
   def subscribed?
     subscriber_id.present?
   end

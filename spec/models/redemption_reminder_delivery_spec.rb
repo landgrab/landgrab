@@ -21,6 +21,12 @@ RSpec.describe RedemptionReminderDelivery do
       expect(delivery.skip_reason).to eq 'The subscription has already been redeemed'
     end
 
+    it 'notes the subscription has since been sent as a gift' do
+      create(:redemption_invite, subscription:, recipient_email: 'gift@example.com')
+
+      expect(delivery.skip_reason).to eq 'The subscription has been sent as a gift'
+    end
+
     it 'notes the subscription is no longer usable' do
       subscription.update!(stripe_status: 'canceled')
 
