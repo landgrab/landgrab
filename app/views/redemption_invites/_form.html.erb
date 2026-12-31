@@ -4,13 +4,13 @@
   <%= render 'layouts/form_errors', errors: redemption_invite.errors %>
 
   <div class="row mb-3 g-3 align-items-center">
-    <div class="col-sm-2">
+    <div class="col-md-2">
       <%= form.label :recipient_name, class: 'col-form-label' %>
     </div>
-    <div class="col-sm-3">
+    <div class="col-md-3">
       <%= form.text_field :recipient_name, required: true, autocomplete: 'off', class: 'form-control', aria: { describedby: 'recipientNameHelp' } %>
     </div>
-    <div class="col-sm-7">
+    <div class="col-md-7">
       <span id="recipientNameHelp" class="form-text">
         Enter the name of the gift recipient.
       </span>
@@ -18,13 +18,13 @@
   </div>
 
   <div class="row mb-3 g-3 align-items-center">
-    <div class="col-sm-2">
+    <div class="col-md-2">
       <%= form.label :recipient_email, class: 'col-form-label' %>
     </div>
-    <div class="col-sm-3">
+    <div class="col-md-3">
       <%= form.email_field :recipient_email, autocomplete: 'off', class: 'form-control', aria: { describedby: 'recipientEmailHelp' } %>
     </div>
-    <div class="col-sm-7">
+    <div class="col-md-7">
       <span id="recipientEmailHelp" class="form-text">
         <% if form.object.recipient_email.present? %>
           The invite has been sent; changing email will invalidate the link and re-send the invite.
