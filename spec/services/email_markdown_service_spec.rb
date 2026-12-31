@@ -21,6 +21,10 @@ RSpec.describe EmailMarkdownService do
       expect(html).to include('href="http://example.com/projects"', 'src="http://example.com/tree.jpg"')
     end
 
+    it 'leaves images unlinked by default' do
+      expect(described_class.render('![A tree](https://example.org/tree.jpg)')).not_to include('<a ')
+    end
+
     it 'removes scripts and other unsafe markup' do
       html = described_class.render("<script>alert(1)</script>\n\n<a href=\"javascript:alert(1)\" onclick=\"x()\">hi</a>")
 
@@ -29,6 +33,58 @@ RSpec.describe EmailMarkdownService do
 
     it 'is empty for blank text' do
       expect(described_class.render(nil)).to eq ''
+    end
+  end
+
+  describe '.render with link_images_to' do
+    subject(:links) { Nokogiri::HTML5.fragment(html).css('a').map { |link| [link['href'], link.css('img').size] } }
+
+    let(:html) { described_class.render(markdown, link_images_to: 'https://example.org/post') }
+
+    context 'with an unlinked image' do
+      let(:markdown) { 'Look: ![A tree](/tree.jpg) here' }
+
+      it { is_expected.to eq [['https://example.org/post', 1]] }
+
+      it 'keeps the image and the text around it in place' do
+        expect(html).to match(%r{Look: <a href="[^"]+"><img [^>]+></a> here})
+      end
+    end
+
+    context 'with an image linked to itself' do
+      let(:markdown) { '[![A tree](/tree.jpg)](/tree.jpg)' }
+
+      it { is_expected.to eq [['https://example.org/post', 1]] }
+    end
+
+    context 'with a stored image linked to its full-size file' do
+      let(:markdown) do
+        '[![A tree](/rails/active_storage/representations/redirect/abc--123/size/tree.jpg)]' \
+          '(/rails/active_storage/blobs/redirect/abc--123/tree.jpg)'
+      end
+
+      it { is_expected.to eq [['https://example.org/post', 1]] }
+    end
+
+    context 'with a stored image linked to a different file' do
+      let(:markdown) do
+        '[![A tree](/rails/active_storage/representations/redirect/abc--123/size/tree.jpg)]' \
+          '(/rails/active_storage/blobs/redirect/def--456/map.jpg)'
+      end
+
+      it { is_expected.to eq [['http://example.com/rails/active_storage/blobs/redirect/def--456/map.jpg', 1]] }
+    end
+
+    context 'with an image linked elsewhere' do
+      let(:markdown) { '[![A tree](/tree.jpg)](https://example.org/elsewhere)' }
+
+      it { is_expected.to eq [['https://example.org/elsewhere', 1]] }
+    end
+
+    context 'with a text link' do
+      let(:markdown) { '[Map](https://example.org/map)' }
+
+      it { is_expected.to eq [['https://example.org/map', 0]] }
     end
   end
 
