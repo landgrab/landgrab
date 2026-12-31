@@ -17,6 +17,15 @@ RSpec.describe Admin::TeamsController do
       expect(response.body).to include('No tiles yet.')
     end
 
+    it 'lists the posts about the team' do
+      post = create(:post, title: 'Hedgerow update')
+      create(:post_association, post:, postable: team)
+
+      do_get
+
+      expect(response.parsed_body.css('table a').map(&:text)).to include('Hedgerow update')
+    end
+
     it 'links to a new post about the team' do
       do_get
 
