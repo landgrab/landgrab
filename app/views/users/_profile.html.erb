@@ -8,7 +8,7 @@
              copytext: referral_url(profile_user.referral_token),
              copycta: 'Copy referral link',
              cta_width: '200px' %>
-<% else %>
+<% elsif !user_signed_in? %>
   <p><%= link_to "Join #{LandgrabService.site_title} with #{profile_user.first_name}", referral_url(profile_user.referral_token) %></p>
 <% end %>
 
