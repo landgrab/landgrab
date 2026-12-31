@@ -20,9 +20,9 @@ class SubscriptionConfirmationMailer < ApplicationMailer
 
   private
 
-  # What is left for the subscriber to get going: nothing once a redeemer has a tile
+  # What is left for the subscriber to get going: nothing once a redeemer has a tile, or a gift invite awaits redemption
   def next_step
-    if @redeemer.nil? then :redeem
+    if @redeemer.nil? then (:redeem if @subscription.redemption_invite.blank?)
     elsif @tile.present? then nil
     elsif @redeemer == @subscriber then :choose_tile
     else :redeemer_to_choose_tile
