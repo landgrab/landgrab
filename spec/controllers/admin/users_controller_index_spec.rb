@@ -127,6 +127,14 @@ RSpec.describe Admin::UsersController do
         expect(response.body).to include(user.hashid)
       end
 
+      it 'matches nobody for an ID which is not valid' do
+        unreferred = create(:user)
+
+        get(:index, params: { referrer: 'not-an-id' })
+
+        expect(response.body).not_to include(unreferred.hashid)
+      end
+
       it 'excludes user without matching referrer' do
         get(:index, params: { referrer: create(:user).hashid })
         expect(response.body).not_to include(user.hashid)
