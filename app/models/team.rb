@@ -24,7 +24,9 @@ class Team < ApplicationRecord
 
   before_validation :normalize_slug
 
-  auto_strip_attributes :title, :slug, :logo_url, :website, :description, squish: true
+  auto_strip_attributes :title, :slug, :logo_url, :website, squish: true
+  # Markdown, so its line breaks matter
+  auto_strip_attributes :description
 
   def normalize_slug
     self.slug = slug.present? ? slug&.parameterize : title&.parameterize

@@ -33,6 +33,12 @@ RSpec.describe Team do
     end
   end
 
+  it 'keeps the paragraphs and lists of its Markdown description' do
+    team = create(:team, description: "  About us.\n\n- Planting\n- Surveys  ")
+
+    expect(team.description).to eq "About us.\n\n- Planting\n- Surveys"
+  end
+
   describe '#logo_for_display' do
     it 'returns the logo URL when set' do
       team = build(:team, logo_url: 'https://example.com/team-logo.png')
