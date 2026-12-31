@@ -47,7 +47,9 @@
           </td>
           <td>
             <% unless ri.subscription.redeemed? %>
-              <%= link_to 'Edit', edit_admin_redemption_invite_path(ri) %>
+              <%= link_to edit_admin_redemption_invite_path(ri) do %>
+                Edit <span class="visually-hidden">invite for subscription <%= ri.subscription.hashid %></span>
+              <% end %>
             <% end %>
           </td>
         </tr>

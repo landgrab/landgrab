@@ -22,6 +22,16 @@ RSpec.describe Admin::PromoCodesController do
       expect(response.body).to include('STRIPEONE', 'TRIALONE')
     end
 
+    it 'names each row\'s links after its promo code' do
+      promo_code = create(:promo_code, code: 'STRIPEONE')
+
+      get(:index)
+
+      link_texts = response.parsed_body.css('tbody a').map { |link| link.text.squish }
+      expect(link_texts).to include('View STRIPEONE', 'Edit Promo Code STRIPEONE')
+      expect(response.body).to include(admin_promo_code_path(promo_code))
+    end
+
     it 'shows the empty message instead of an empty table when there are none' do
       get(:index)
 
