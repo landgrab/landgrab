@@ -31,6 +31,14 @@ module PostsHelper
     sanitize(html, tags: EXCERPT_ALLOWED_TAGS, attributes: EXCERPT_ALLOWED_ATTRIBUTES)
   end
 
+  # The words of some markdown without its syntax or images, for places which can only show plain text
+  def markdown_plain_text(text)
+    return if text.blank?
+
+    # strip_tags leaves entities behind, which whatever shows this would not decode
+    CGI.unescapeHTML(strip_tags(MarkdownUnlinkedRenderer.render_unlinked(text))).squish
+  end
+
   # Turns each ///what3words address of a known tile into a markdown link to that tile
   def linkify_tiles(string)
     tiles_by_w3w = Post.new(body: string).mentioned_tiles.index_by(&:w3w)

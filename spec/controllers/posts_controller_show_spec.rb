@@ -56,6 +56,15 @@ RSpec.describe PostsController do
         expect(response.body).to include(new_user_session_path)
       end
 
+      it 'describes a Markdown preview in plain text when the page is shared' do
+        post.update!(preview: '**Big news:** we planted a _hedge_.')
+
+        do_get
+
+        description = response.parsed_body.at_css('meta[property="og:description"]')['content']
+        expect(description).to eq 'Big news: we planted a hedge.'
+      end
+
       it 'shows the post preview anyway' do
         do_get
 

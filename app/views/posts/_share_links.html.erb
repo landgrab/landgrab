@@ -1,4 +1,4 @@
-<% share_body_raw = post.preview.present? ? post.preview.truncate(75) : post.title %>
+<% share_body_raw = markdown_plain_text(post.preview).presence&.truncate(75) || post.title %>
 <% share_url = access_post_url(post, access_key: shared_access_key) %>
 <% share_body = "#{share_body_raw} - #{share_url}" %>
 <% image_size = 50 %>
