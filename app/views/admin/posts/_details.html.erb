@@ -42,7 +42,7 @@
         <td>
           <% if LandgrabService.attachments_enabled? %>
             <% if post.images.each do |image| %>
-              <%= link_to image do %>
+              <%= link_to polymorphic_url(image) do %>
                 <%= image_tag image.variant(:thumb), alt: image.filename.to_s, size: 100, class: 'rounded' %>
               <% end %>
             <% end.empty? %>

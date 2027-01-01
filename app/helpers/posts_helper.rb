@@ -12,13 +12,14 @@ module PostsHelper
   def markdown(text)
     return if text.blank?
 
-    MarkdownRenderer.render(text).html_safe # rubocop:disable Rails/OutputSafety
+    DirectFileUrlService.link_directly(MarkdownRenderer.render(text)).html_safe # rubocop:disable Rails/OutputSafety
   end
 
   def markdown_unlinked(text)
     return if text.blank?
 
-    MarkdownUnlinkedRenderer.render_unlinked(text).html_safe # rubocop:disable Rails/OutputSafety
+    html = MarkdownUnlinkedRenderer.render_unlinked(text)
+    DirectFileUrlService.link_directly(html).html_safe # rubocop:disable Rails/OutputSafety
   end
 
   # A short preview of markdown for list cards. The markdown source is truncated (as a plain,
@@ -28,7 +29,7 @@ module PostsHelper
     return if text.blank?
 
     html = MarkdownUnlinkedRenderer.render_unlinked(text.to_s.truncate(length))
-    sanitize(html, tags: EXCERPT_ALLOWED_TAGS, attributes: EXCERPT_ALLOWED_ATTRIBUTES)
+    sanitize(DirectFileUrlService.link_directly(html), tags: EXCERPT_ALLOWED_TAGS, attributes: EXCERPT_ALLOWED_ATTRIBUTES)
   end
 
   # The words of some markdown without its syntax or images, for places which can only show plain text
