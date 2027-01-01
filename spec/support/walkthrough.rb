@@ -16,7 +16,7 @@ module Walkthrough
 
   # Hosts the app loads assets from; their requests are answered locally so runs are fast, deterministic and offline.
   MAP_TILE_HOSTS = %r{tile\.openstreetmap\.org|google\.cn/maps/vt}
-  WHAT3WORDS_SDK_HOST = /assets\.what3words\.com/
+  WHAT3WORDS_GRID_ENDPOINT = %r{api\.what3words\.com/v3/grid-section}
   STRIPE_JS_HOST = %r{js\.stripe\.com/v3}
 
   # Analytics and error reporting never need to hear about walkthrough traffic
@@ -43,8 +43,8 @@ module Walkthrough
     };
   JS
 
-  # Stands in for the what3words SDK, whose grid overlay is optional decoration on the maps
-  WHAT3WORDS_SDK_STUB = 'window.what3words = { api: { gridSectionGeoJson: function () { return new Promise(function () {}); } } };'
+  # Stands in for the what3words grid, which is optional decoration on the maps
+  EMPTY_GRID = '{"type":"FeatureCollection","features":[]}'
 
   # Served in place of every map tile (as SVG, since text bodies are all the Playwright client can fulfil reliably)
   BLANK_TILE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#e4efe0" stroke="#d3e2cd"/></svg>'
@@ -70,8 +70,9 @@ module Walkthrough
       page.route(STRIPE_JS_HOST, lambda { |route, _|
         route.fulfill(status: 200, contentType: 'application/javascript', body: STRIPE_JS_STUB)
       })
-      page.route(WHAT3WORDS_SDK_HOST, lambda { |route, _|
-        route.fulfill(status: 200, contentType: 'application/javascript', body: WHAT3WORDS_SDK_STUB)
+      page.route(WHAT3WORDS_GRID_ENDPOINT, lambda { |route, _|
+        route.fulfill(status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin' => '*' },
+                      body: EMPTY_GRID)
       })
     end
   end
