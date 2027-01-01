@@ -2,7 +2,8 @@
   <%= form.label :username, class: 'form-label' %>
   <div class="input-group">
     <span class="input-group-text">@</span>
-    <%= form.text_field :username, autocomplete: 'username', class: 'form-control', placeholder: 'your_username' %>
+    <%= form.text_field :username, autocomplete: 'username', class: 'form-control', placeholder: 'your_username',
+                        minlength: 3, maxlength: 30, pattern: '\\s*[a-zA-Z0-9_]+\\s*', title: 'Letters, numbers and underscores only' %>
   </div>
   <div class="form-text">Optional. Sets your public profile URL: /users/your_username. Letters, numbers, and underscores only (3–30 characters).</div>
 </div>
