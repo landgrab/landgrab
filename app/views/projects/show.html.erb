@@ -1,6 +1,7 @@
 <% ready_to_choose = user_signed_in? && current_user.subscriptions_without_tile_in(@project).any? %>
 <% current_sub = current_user.presence && current_user.subscription_for_project(@project) %>
 
+<% content_for(:og_description, share_description(@project.description)) %>
 <% content_for(:og_image, hero_image_share_url(@project) || ENV.fetch('SITE_HERO_IMAGE_URL', nil)) %>
 
 <h1><%= title "Project: #{@project.title}" %></h1>

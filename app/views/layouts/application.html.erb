@@ -8,6 +8,7 @@
 
     <meta property='og:title' content='<%= if content_for?(:title) then yield(:title) + ' | ' end %><%= LandgrabService.site_title %>'/>
     <% if content_for?(:og_description) %>
+      <meta name='description' content='<%= yield(:og_description) %>'/>
       <meta property='og:description' content='<%= yield(:og_description) %>'/>
     <% end %>
     <% if content_for?(:og_image) %>
