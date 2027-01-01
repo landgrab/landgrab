@@ -90,7 +90,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   def subscribed_to_project?(project)
-    associated_subscriptions.where(project:).any?(&:usable_stripe_status?)
+    associated_subscriptions.usable.exists?(project:)
   end
 
   def subscriptions_without_tile
