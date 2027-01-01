@@ -196,8 +196,11 @@
 
 <script>
   // Only the first, as Bootstrap modals don't stack: opening several leaves focus and scroll locking broken once one closes
-  const modalWithErrors = document.querySelector('[data-show-on-load]');
-  if (modalWithErrors) bootstrap.Modal.getOrCreateInstance(modalWithErrors).show();
+  // Bootstrap is deferred, so has only run by DOMContentLoaded
+  document.addEventListener('DOMContentLoaded', () => {
+    const modalWithErrors = document.querySelector('[data-show-on-load]');
+    if (modalWithErrors) bootstrap.Modal.getOrCreateInstance(modalWithErrors).show();
+  });
 
   document.querySelectorAll('[data-use-default]').forEach((button) => {
     button.addEventListener('click', () => {
