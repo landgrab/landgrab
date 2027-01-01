@@ -46,6 +46,16 @@ RSpec.describe Users::OmniauthCallbacksController do
       end
     end
 
+    context 'when the email belongs to a user who signed up with a password' do
+      before { create(:user, email: 'freya@example.com') }
+
+      it 'says the old password no longer works' do
+        get :google_oauth2
+
+        expect(flash[:notice]).to start_with('Signed in with Google. For your security, your old password no longer works.')
+      end
+    end
+
     context 'when Google does not give a verified email' do
       let(:email_verified) { false }
 

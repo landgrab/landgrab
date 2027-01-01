@@ -7,6 +7,10 @@ module Users
       provider_conflict: 'Your account is already connected to a different %<provider>s account. Please contact us.'
     }.freeze
 
+    # Shown when linking replaced the password of an existing account
+    PASSWORD_REPLACED_MESSAGE = 'For your security, your old password no longer works. ' \
+                                'If you want a new one, log out and use \'Forgot your password?\'.'
+
     # The callback URL is not a page to come back to after signing in
     skip_before_action :store_location
 
@@ -32,12 +36,17 @@ module Users
       name = provider_name(auth.provider)
 
       if result.success?
-        flash[:notice] = "Signed in with #{name}."
+        flash[:notice] = signed_in_message(result.outcome, name)
         sign_in_and_redirect result.user, event: :authentication
       else
         redirect_to new_user_session_path,
                     flash: { danger: format(FAILURE_MESSAGES.fetch(result.outcome), provider: name) }
       end
+    end
+
+    def signed_in_message(outcome, name)
+      message = "Signed in with #{name}."
+      outcome == :linked ? "#{message} #{PASSWORD_REPLACED_MESSAGE}" : message
     end
 
     def provider_name(provider)
