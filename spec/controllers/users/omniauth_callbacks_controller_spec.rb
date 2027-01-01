@@ -24,7 +24,7 @@ RSpec.describe Users::OmniauthCallbacksController do
 
         expect(controller.current_user.email).to eq 'freya@example.com'
         expect(response).to redirect_to(root_path)
-        expect(flash[:notice]).to eq 'Signed in with Google.'
+        expect(flash[:notice]).to eq 'Logged in with Google.'
       end
 
       it 'sends them back to where they were headed' do
@@ -52,7 +52,7 @@ RSpec.describe Users::OmniauthCallbacksController do
       it 'says the old password no longer works' do
         get :google_oauth2
 
-        expect(flash[:notice]).to start_with('Signed in with Google. For your security, your old password no longer works.')
+        expect(flash[:notice]).to start_with('Logged in with Google. For your security, your old password no longer works.')
       end
     end
 
@@ -97,7 +97,7 @@ RSpec.describe Users::OmniauthCallbacksController do
       get :linkedin
 
       expect(controller.current_user.email).to eq 'freya@example.com'
-      expect(flash[:notice]).to eq 'Signed in with LinkedIn.'
+      expect(flash[:notice]).to eq 'Logged in with LinkedIn.'
     end
 
     context 'when LinkedIn does not give a verified email' do

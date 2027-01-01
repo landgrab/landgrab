@@ -57,9 +57,9 @@ Once checkout completes, `StripeSubscriptionCreateOrRefreshJob` links the tile
 to the subscription, unless the tile has been linked to another subscription
 in the meantime (in which case the subscription is created without a tile).
 
-Users who aren't signed in are redirected to registration first. The checkout
+Users who aren't logged in are redirected to registration first. The checkout
 link, query string included, is remembered and they are returned to it once they
-have registered or signed in.
+have registered or logged in.
 
 ## Free trials without a card
 
