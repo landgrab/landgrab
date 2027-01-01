@@ -14,7 +14,8 @@ covers <%= plot.area_formatted_acres %>
 
 <%= image_tag plot.hero_image_for_display(:web),
               class: 'rounded mb-3 img-fluid',
-              alt: "Hero image for #{plot.title} plot" %>
+              alt: "Hero image for #{plot.title} plot",
+              **plot.hero_image_dimensions(:web) %>
 
 <% available_tile_count = plot.tiles.available.size %>
 <p>

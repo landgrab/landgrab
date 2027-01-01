@@ -174,6 +174,43 @@ RSpec.describe StoredImage do
     end
   end
 
+  describe 'image dimensions' do
+    let(:attachments_enabled) { true }
+    let(:png) { Vips::Image.black(2000, 1200).write_to_buffer('.png') }
+    let(:project) do
+      create(:project).tap do |project|
+        project.hero_image.attach(io: StringIO.new(png), filename: 'field.png', content_type: 'image/png')
+      end
+    end
+
+    it 'gives the size of the resized image' do
+      project.hero_image.analyze
+
+      expect(project.hero_image_dimensions(:web)).to eq(width: 1333, height: 800)
+    end
+
+    it 'does not claim a small image is enlarged' do
+      project.logo.attach(io: file_fixture('images/pixel.png').open, filename: 'logo.png', content_type: 'image/png')
+      project.logo.analyze
+
+      expect(project.logo_dimensions(:thumb)).to eq(width: 1, height: 1)
+    end
+
+    it 'has none before the image is analysed' do
+      expect(project.hero_image_dimensions(:web)).to eq({})
+    end
+
+    it 'has none for an external URL' do
+      project = create_project_with_legacy_url
+
+      expect(project.hero_image_dimensions(:web)).to eq({})
+    end
+
+    it 'has none for a placeholder' do
+      expect(create(:project, hero_image_url: nil).hero_image_dimensions(:web)).to eq({})
+    end
+  end
+
   describe 'hero image variants' do
     let(:attachments_enabled) { true }
     # A half transparent PNG, wider than any variant

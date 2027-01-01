@@ -33,5 +33,6 @@
 <% if project %>
   <%= image_tag project.hero_image_for_display(:web),
                 class: 'img-fluid rounded',
-                alt: project.title %>
+                alt: project.title,
+                **project.hero_image_dimensions(:web) %>
 <% end %>

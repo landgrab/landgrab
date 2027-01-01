@@ -24,6 +24,11 @@ class Post < ApplicationRecord
     validates :hero_image, image_attachment: true
   end
 
+  # Empty until the image has been analysed. Like hero_image, only for use where uploads are configured.
+  def hero_image_dimensions
+    hero_image.attached? ? ImageDimensions.of(hero_image) : {}
+  end
+
   validates :title, presence: true
   validates :body, presence: true
   validates :preview, :body, internal_links: true

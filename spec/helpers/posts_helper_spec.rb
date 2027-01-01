@@ -81,6 +81,20 @@ RSpec.describe PostsHelper do
     end
   end
 
+  describe '#markdown_unlinked' do
+    it 'holds each image in a 16:9 box, so that it has room before it loads' do
+      html = Nokogiri::HTML5.fragment(helper.markdown_unlinked('![my_alt_text](/my_img.png "my_title")'))
+
+      expect(html.at_css('p > span.ratio.ratio-16x9.d-block > img.object-fit-scale')['src']).to eq '/my_img.png'
+    end
+
+    it 'escapes the alt text' do
+      html = Nokogiri::HTML5.fragment(helper.markdown_unlinked('![a "quoted" <name>](/my_img.png)'))
+
+      expect(html.at_css('img')['alt']).to eq 'a "quoted" <name>'
+    end
+  end
+
   describe '#markdown_plain_text' do
     it 'has no words for a YouTube video' do
       expect(helper.markdown_plain_text("https://youtu.be/abc-123\n\nHello")).to eq 'Hello'

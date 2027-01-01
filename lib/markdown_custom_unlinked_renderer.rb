@@ -13,6 +13,14 @@ class MarkdownCustomUnlinkedRenderer < MarkdownCustomRenderer
     ERB::Util.html_escape(link)
   end
 
+  # These images are previews of unknown size, so each gets a 16:9 box to stop the page jumping as it
+  # loads. It is shown whole, and not enlarged. A span, as Markdown images sit inside paragraphs.
+  def image(link, title, alt_text)
+    img = %(<img src="#{escape(link)}" title="#{escape(title)}" alt="#{escape(alt_text)}" class="rounded object-fit-scale" />)
+
+    %(<span class="ratio ratio-16x9 d-block">#{img}</span>)
+  end
+
   # Unlinked output sits inside links such as preview cards, where a video can't be played,
   # so only its thumbnail is shown
   def youtube_embed(slug)
