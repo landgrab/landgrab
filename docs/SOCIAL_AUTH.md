@@ -32,7 +32,9 @@ Social sign-up behaves like email sign-up in other respects: the referral token 
 
 A person with an existing email-and-password user links a provider by signing out and choosing "Continue with" that provider with the same email address. There is no way to link while signed in.
 
-Password sign-up doesn't check that someone owns the email they register with, so an existing password can't be trusted. When a provider links to an existing user, that user's password is replaced with a random one and their remember-me sessions are ended. The person who owns the provider account is the only one who can get in, and they can set a new password with "Forgot password". Anyone who knew the old password is locked out.
+Password sign-up doesn't check that someone owns the email they register with, so an existing password can't be trusted. When a provider links to an existing user, that user's password is replaced with a random one and their remember-me sessions are ended. The person who owns the provider account is the only one who can get in, and they can set a new password with "Forgot password". Anyone who knew the old password is locked out. The sign-in that links says so.
+
+A failed password login suggests the social buttons and "Forgot your password?". Everyone sees the same message, so it never reveals whether an email has an account or a linked provider.
 
 Someone who signs in with Google and later with LinkedIn, using the same verified email, ends up as one user with two auth identities. A provider account whose email differs from every user's email creates a separate user; accounts are never merged automatically. Someone with two emails can therefore end up with two users, and needs to contact support.
 
