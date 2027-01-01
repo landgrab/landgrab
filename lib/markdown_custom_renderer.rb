@@ -28,15 +28,17 @@ class MarkdownCustomRenderer < Redcarpet::Render::HTML
     normal_link(link)
   end
 
+  # A thumbnail standing in for the player, so that nothing of the player loads until it is asked for.
+  # It links to YouTube (for emails, and without JavaScript); layouts/_youtube_facade_script plays it in place.
   def youtube_embed(slug)
+    video = YoutubeVideo.new(slug)
+
     <<~HTML.squish
       <div class="ratio ratio-16x9">
-        <iframe width="560" height="315"
-                src="https://www.youtube.com/embed/#{slug}"
-                title="Video"
-                frameborder="0"
-                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowfullscreen></iframe>
+        <a href="#{video.watch_url}" class="youtube-facade" data-youtube-id="#{video.id}">
+          <img src="#{video.thumbnail_url}" alt="" class="w-100 h-100 rounded object-fit-cover" />
+          <span class="position-absolute top-50 start-50 translate-middle btn btn-dark btn-lg text-nowrap">&#9654; Play video</span>
+        </a>
       </div>
     HTML
   end

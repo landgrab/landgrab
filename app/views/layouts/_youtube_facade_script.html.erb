@@ -1,0 +1,29 @@
+<%# Plays a video in place of its thumbnail link (see MarkdownCustomRenderer#youtube_embed), which is only
+    then that the YouTube player loads. A modified click still opens the video's YouTube page in a new tab. %>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.youtube-facade').forEach(function(facade) {
+      facade.setAttribute('role', 'button');
+
+      // Enter already clicks a link, but a button must answer to Space too
+      facade.addEventListener('keydown', function(event) {
+        if (event.key !== ' ') return;
+        event.preventDefault();
+        facade.click();
+      });
+
+      facade.addEventListener('click', function(event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+
+        const player = document.createElement('iframe');
+        player.src = 'https://www.youtube.com/embed/' + facade.dataset.youtubeId + '?autoplay=1';
+        player.title = 'Video';
+        player.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        player.allowFullscreen = true;
+        facade.replaceWith(player);
+        player.focus();
+      });
+    });
+  });
+</script>

@@ -16,11 +16,19 @@ RSpec.describe PostsHelper do
       https://youtube.com/shorts/abc-123
       https://youtu.be/abc-123
     ].each do |yt_link|
-      it "renders iframe for YouTube URL #{yt_link}" do
-        html = helper.markdown(yt_link)
+      it "renders a link to the video, and no player, for YouTube URL #{yt_link}" do
+        html = Nokogiri::HTML5.fragment(helper.markdown(yt_link))
+        facade = html.at_css('div.ratio.ratio-16x9 > a.youtube-facade[data-youtube-id="abc-123"]')
 
-        expect(html).to include %(<div class="ratio ratio-16x9">)
-        expect(html).to include 'src="https://www.youtube.com/embed/abc-123"'
+        expect(facade['href']).to eq 'https://www.youtube.com/watch?v=abc-123'
+        expect(html.css('iframe')).to be_empty
+      end
+
+      it "shows a thumbnail and a play button for YouTube URL #{yt_link}" do
+        facade = Nokogiri::HTML5.fragment(helper.markdown(yt_link)).at_css('a.youtube-facade')
+
+        expect(facade.at_css('img')['src']).to eq 'https://img.youtube.com/vi/abc-123/hqdefault.jpg'
+        expect(facade.text.strip).to end_with 'Play video'
       end
     end
   end
@@ -38,10 +46,17 @@ RSpec.describe PostsHelper do
       expect(html).not_to include('<a ')
     end
 
-    it 'keeps YouTube embeds' do
-      html = helper.markdown_excerpt('https://youtu.be/abc-123', length: 1000)
+    it 'shows only the thumbnail of a YouTube video, with nothing to click' do
+      html = Nokogiri::HTML5.fragment(helper.markdown_excerpt('https://youtu.be/abc-123', length: 1000))
 
-      expect(html).to include('src="https://www.youtube.com/embed/abc-123"')
+      expect(html.at_css('div.ratio img')['src']).to eq 'https://img.youtube.com/vi/abc-123/hqdefault.jpg'
+      expect(html.css('a, iframe')).to be_empty
+    end
+
+    it 'keeps an embed written as HTML' do
+      html = helper.markdown_excerpt('<iframe src="https://player.example.com/1"></iframe>', length: 1000)
+
+      expect(html).to include('src="https://player.example.com/1"')
     end
 
     it 'strips script tags, event handlers and javascript: URLs' do
@@ -63,6 +78,12 @@ RSpec.describe PostsHelper do
       html = helper.markdown_excerpt("Fish & chips < 5\n", length: 1000)
 
       expect(html).to include('Fish &amp; chips &lt; 5')
+    end
+  end
+
+  describe '#markdown_plain_text' do
+    it 'has no words for a YouTube video' do
+      expect(helper.markdown_plain_text("https://youtu.be/abc-123\n\nHello")).to eq 'Hello'
     end
   end
 

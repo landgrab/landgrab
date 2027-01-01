@@ -26,6 +26,16 @@ class YoutubeVideo
     @id = id
   end
 
+  # The video's page on YouTube
+  def watch_url
+    "https://www.youtube.com/watch?v=#{id}"
+  end
+
+  # The thumbnail every video has, for when it can't be checked which sizes exist
+  def thumbnail_url
+    thumbnail_urls.last
+  end
+
   # The URLs of the video's thumbnails, best first
   def thumbnail_urls
     THUMBNAIL_NAMES.map { |name| "https://img.youtube.com/vi/#{id}/#{name}.jpg" }
