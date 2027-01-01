@@ -26,74 +26,71 @@
 
 <% tiles.each { |t| t.map_action = associated_tiles.include?(t) ? :w3w : nil } %>
 <script>
-  // The map libraries are deferred, so have only run by DOMContentLoaded
-  document.addEventListener('DOMContentLoaded', () => {
-    const styleBase = { color: 'black', weight: 2 }
-    const styleAssociated = {...styleBase, ...{ opacity: 0.65, fill: true, fillOpacity: 0.5, fillColor: 'blue' }};
-    const styleUnassociated = {...styleBase, ...{ opacity: 1, fillOpacity: 0.3, fillColor: 'grey' }}
+  const styleBase = { color: 'black', weight: 2 }
+  const styleAssociated = {...styleBase, ...{ opacity: 0.65, fill: true, fillOpacity: 0.5, fillColor: 'blue' }};
+  const styleUnassociated = {...styleBase, ...{ opacity: 1, fillOpacity: 0.3, fillColor: 'grey' }}
 
-    const w3wList = new Set();
+  const w3wList = new Set();
 
-    const addW3W = (w3w) => {
-      w3wList.add(w3w);
-      updateW3WList();
-    };
-
-    const removeW3W = (w3w) => {
-      w3wList.delete(w3w)
-      updateW3WList();
-    };
-
-    const updateW3WList = () => {
-      const el = document.getElementById('w3w_list');
-      // Convert set to array to simplify printing
-      el.value = Array.from(w3wList).join(',\n');
-    };
-
-    // Seed the list with every tile already associated with the post (including any outside this plot),
-    // so saving never silently drops them.
-    <%= script_json(associated_tiles.map(&:w3w)) %>.forEach((w3w) => w3wList.add(w3w));
+  const addW3W = (w3w) => {
+    w3wList.add(w3w);
     updateW3WList();
+  };
 
-    const onEachFeature = (feature, layer) => {
-      layer.on({
-        click: () => {
-          if (feature.properties.focussed) {
-            removeW3W(feature.properties.w3w);
-            layer.setStyle(styleUnassociated);
-          } else {
-            addW3W(feature.properties.w3w);
-            layer.setStyle(styleAssociated);
-          }
-          feature.properties.focussed = !feature.properties.focussed;
-          // Setting the list from script fires no events; this lets the unsaved changes warning notice it
-          document.getElementById('w3w_list').dispatchEvent(new Event('input', { bubbles: true }));
+  const removeW3W = (w3w) => {
+    w3wList.delete(w3w)
+    updateW3WList();
+  };
+
+  const updateW3WList = () => {
+    const el = document.getElementById('w3w_list');
+    // Convert set to array to simplify printing
+    el.value = Array.from(w3wList).join(',\n');
+  };
+
+  // Seed the list with every tile already associated with the post (including any outside this plot),
+  // so saving never silently drops them.
+  <%= script_json(associated_tiles.map(&:w3w)) %>.forEach((w3w) => w3wList.add(w3w));
+  updateW3WList();
+
+  const onEachFeature = (feature, layer) => {
+    layer.on({
+      click: () => {
+        if (feature.properties.focussed) {
+          removeW3W(feature.properties.w3w);
+          layer.setStyle(styleUnassociated);
+        } else {
+          addW3W(feature.properties.w3w);
+          layer.setStyle(styleAssociated);
         }
-      });
-    }
-
-    const tileStyle = (feature) => {
-      // Style docs: https://leafletjs.com/reference.html#path-option
-      if (feature.geometry.properties.focussed) {
-        return styleAssociated
-      } else {
-        return styleUnassociated;
+        feature.properties.focussed = !feature.properties.focussed;
+        // Setting the list from script fires no events; this lets the unsaved changes warning notice it
+        document.getElementById('w3w_list').dispatchEvent(new Event('input', { bubbles: true }));
       }
-    };
+    });
+  }
 
-    var map = L.map('map', { gestureHandling: true });
+  const tileStyle = (feature) => {
+    // Style docs: https://leafletjs.com/reference.html#path-option
+    if (feature.geometry.properties.focussed) {
+      return styleAssociated
+    } else {
+      return styleUnassociated;
+    }
+  };
 
-    addFullscreenButton(map);
-    addAllLayers(map);
+  var map = L.map('map', { gestureHandling: true });
 
-    const allTilesGeoJson = [<%= tiles.map(&:to_geojson).join(', ').html_safe %>];
+  addFullscreenButton(map);
+  addAllLayers(map);
 
-    // Start with the already-associated tiles shown as selected on the map
-    allTilesGeoJson.forEach((tile) => { tile.properties.focussed = w3wList.has(tile.properties.w3w); });
+  const allTilesGeoJson = [<%= tiles.map(&:to_geojson).join(', ').html_safe %>];
 
-    var tiles = L.geoJSON(allTilesGeoJson, { onEachFeature: onEachFeature, style: tileStyle }).addTo(map);
+  // Start with the already-associated tiles shown as selected on the map
+  allTilesGeoJson.forEach((tile) => { tile.properties.focussed = w3wList.has(tile.properties.w3w); });
 
-    // Fit map to tile bounds
-    map.fitBounds(tiles.getBounds());
-  });
+  var tiles = L.geoJSON(allTilesGeoJson, { onEachFeature: onEachFeature, style: tileStyle }).addTo(map);
+
+  // Fit map to tile bounds
+  map.fitBounds(tiles.getBounds());
 </script>

@@ -20,7 +20,7 @@ tile_map = TileMap.new(tiles:, plot: (plot unless tiles_url), highlighter:, focu
 <% unless @w3w_map_scripts_loaded %>
   <% @w3w_map_scripts_loaded = true %>
   <script defer src="https://assets.what3words.com/sdk/v3/what3words.js?key=<%= ENV.fetch('WHAT3WORDS_API_KEY') %>"></script>
-  <%= render 'layouts/leaflet_imports' %>
+  <%= render 'layouts/leaflet_imports', defer: true %>
   <%= render 'layouts/leaflet_helpers' %>
 <% end %>
 
