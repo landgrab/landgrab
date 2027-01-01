@@ -9,7 +9,7 @@ RSpec.describe 'Page descriptions for link previews' do
     end
   end
 
-  let(:project) { FactoryBot.create(:project, description: "## About\n\nRestoring the [moor](https://example.com) & its 'bogs'.") }
+  let(:project) { create(:project, description: "## About\n\nRestoring the [moor](https://example.com) & its 'bogs'.") }
 
   it 'describes a project page with the words of its description' do
     get project_path(project)
@@ -18,25 +18,25 @@ RSpec.describe 'Page descriptions for link previews' do
   end
 
   it 'describes a plot page with the words of its description' do
-    get plot_path(FactoryBot.create(:plot, project:, description: 'The **north** field'))
+    get plot_path(create(:plot, project:, description: 'The **north** field'))
 
     expect(described_as).to all(eq 'The north field')
   end
 
   it 'falls back to the project description for a plot without one' do
-    get plot_path(FactoryBot.create(:plot, project:))
+    get plot_path(create(:plot, project:))
 
     expect(described_as).to all(start_with 'About Restoring the moor')
   end
 
   it 'shortens a long team description at a word' do
-    get team_path(FactoryBot.create(:team, description: 'rewilding ' * 40))
+    get team_path(create(:team, description: 'rewilding ' * 40))
 
     expect(described_as).to all(end_with('rewilding...').and(have_attributes(length: be <= 155)))
   end
 
   it 'gives no description when there is nothing to say' do
-    get team_path(FactoryBot.create(:team))
+    get team_path(create(:team))
 
     expect(described_as).to all(be_nil)
   end
