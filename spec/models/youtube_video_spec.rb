@@ -47,4 +47,16 @@ RSpec.describe YoutubeVideo do
       ]
     end
   end
+
+  describe '#watch_url' do
+    it 'is the page of the video on YouTube' do
+      expect(described_class.new('abc-123_XY').watch_url).to eq 'https://www.youtube.com/watch?v=abc-123_XY'
+    end
+  end
+
+  describe '#thumbnail_url' do
+    it 'is the size every video has' do
+      expect(described_class.new('abc-123_XY').thumbnail_url).to eq 'https://img.youtube.com/vi/abc-123_XY/hqdefault.jpg'
+    end
+  end
 end

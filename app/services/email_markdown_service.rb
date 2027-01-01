@@ -2,7 +2,7 @@
 
 # Turns markdown into HTML that is safe and simple enough for an email. Only the basics are
 # supported: paragraphs, line breaks, bold, italic, links, lists and images. Anything else
-# (tables, code, headings, quotes, raw HTML such as YouTube embeds) is reported by
+# (tables, code, headings, quotes, video embeds, other raw HTML) is reported by
 # #unsupported_elements so it can be simplified, never silently dropped.
 class EmailMarkdownService
   ALLOWED_TAGS = %w[p br strong em a ul ol li img].freeze
@@ -44,7 +44,7 @@ class EmailMarkdownService
     def unsupported_elements(markdown)
       return [] if markdown.blank?
 
-      elements = fragment_for(markdown).css('*').reject { |element| ALLOWED_TAGS.include?(element.name) }
+      elements = fragment_with_embeds(markdown).css('*').reject { |element| ALLOWED_TAGS.include?(element.name) }
       elements = elements.reject { |element| element.name == 'div' && element.at_css('iframe') }
 
       elements.map { |element| DESCRIPTIONS.fetch(element.name) { "an unsupported <#{element.name}> element" } }.uniq
@@ -71,6 +71,13 @@ class EmailMarkdownService
 
       file_id = href[STORED_FILE_PATH, 1]
       file_id.present? && file_id == src.to_s[STORED_FILE_PATH, 1]
+    end
+
+    # A video's thumbnail and link survive in an email, but it can't be played there, so treat it as the embed it is
+    def fragment_with_embeds(markdown)
+      fragment = fragment_for(markdown)
+      fragment.css('.youtube-facade').each { |facade| facade.replace(fragment.document.create_element('iframe')) }
+      fragment
     end
 
     def fragment_for(markdown)

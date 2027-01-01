@@ -25,6 +25,15 @@ RSpec.describe EmailMarkdownService do
       expect(described_class.render('![A tree](https://example.org/tree.jpg)')).not_to include('<a ')
     end
 
+    it 'turns a YouTube video into a thumbnail linking to it' do
+      html = Nokogiri::HTML5.fragment(described_class.render('https://youtu.be/dQw4w9WgXcQ'))
+      link = html.at_css('a')
+
+      expect(link['href']).to eq 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+      expect(link.at_css('img')['src']).to eq 'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg'
+      expect(link.text.strip).to end_with 'Play video'
+    end
+
     it 'removes scripts and other unsafe markup' do
       html = described_class.render("<script>alert(1)</script>\n\n<a href=\"javascript:alert(1)\" onclick=\"x()\">hi</a>")
 
