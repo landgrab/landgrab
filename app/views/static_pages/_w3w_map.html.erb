@@ -192,7 +192,7 @@ tile_map = TileMap.new(tiles:, plot: (plot unless tiles_url), highlighter:, focu
     <% elsif plot.present? %>
       tiles.addTo(map);
       // Fit map to plot bounds
-      var latlngs = <%= plot.polygon.coordinates[0][0...-1].map(&:reverse) %>;
+      var latlngs = <%= script_json(plot.polygon.coordinates[0][0...-1].map(&:reverse)) %>;
       var polygon = L.polygon(latlngs); // Note: not adding to map
       map.fitBounds(polygon.getBounds());
 

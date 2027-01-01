@@ -76,11 +76,11 @@
     });
   <% else # polygon is present %>
     // Prepare lat/lng points: x,y converted to y,x and excluding final (dupe) point
-    var latlngs = <%= plot.polygon.coordinates[0][0...-1].map(&:reverse) %>;
+    var latlngs = <%= script_json(plot.polygon.coordinates[0][0...-1].map(&:reverse)) %>;
     var polygon = renderPolygon(map, latlngs, '<%= edit_mode ? 'blue' : 'red' %>', <%= edit_mode %>);
 
     <% plot.overlapping_polygons.map do |op| %>
-      renderPolygon(map, <%= op.polygon.coordinates[0][0...-1].map(&:reverse) %>, 'black', false)
+      renderPolygon(map, <%= script_json(op.polygon.coordinates[0][0...-1].map(&:reverse)) %>, 'black', false)
     <% end %>
 
     updatePolygonArea(polygon._latlngs[0])
