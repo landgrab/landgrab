@@ -22,9 +22,8 @@ class ProjectsController < ApplicationController
 
     return redirect_to project_path(@project), flash: { danger: 'There are no available tiles to explore in this project' } if @plot.nil?
 
-    @available_limit = Plot::MAP_TILE_LIMIT
-    @available_tiles = @plot.tiles.available.random_sample(@available_limit).to_a
-    @unavailable_tiles = @plot.tiles.unavailable.random_sample(Plot::MAP_UNAVAILABLE_TILE_LIMIT).to_a
+    @available_count = @plot.tiles.available.count
+    @random_tile = @plot.random_available_tile
   end
 
   def welcome

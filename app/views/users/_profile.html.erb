@@ -51,7 +51,7 @@
 
   <h2 class="mt-4"><%= "#{owner} impact" %></h2>
   <%= render 'static_pages/w3w_map',
-      tiles: profile_map.tiles,
       highlighter: profile_map.highlighter,
+      legend_plots: profile_map.plots,
       plot_overview: profile_map.plot_overview %>
 <% end %>

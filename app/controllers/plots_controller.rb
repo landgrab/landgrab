@@ -16,12 +16,14 @@ class PlotsController < ApplicationController
   end
 
   # A plot's tiles for a map that fetches them on demand. Colours and borders depend on the
-  # viewer, so the response must not be cached.
+  # viewer, so the response must not be cached. The other params say what the map is about:
+  # team (a team's slug), subject (the user whose profile it is), focus (the tile whose page
+  # it is) and details (tiles open a popup rather than their page).
   def map_tiles
     no_store
-    tile_map = TileMap.new(tiles: @plot.tiles_for_map, plot: @plot, highlighter: TileHighlightService.new(viewer: current_user))
+    tile_map = TileMap.new(tiles: @plot.tiles_for_map, plot: @plot, highlighter: map_highlighter, focus_tiles: map_focus_tiles)
 
-    render json: tile_map.to_geojson(map_action: :view_details)
+    render json: tile_map.to_geojson(map_action: (:view_details if params[:details].present?))
   end
 
   private
@@ -29,5 +31,19 @@ class PlotsController < ApplicationController
   def set_plot
     @plot = Plot.find_by_hashid!(params[:id])
     scope_to_project(@plot.project)
+  end
+
+  def map_highlighter
+    if params[:team].present?
+      team = Team.find_from_param(params[:team]) || raise(ActiveRecord::RecordNotFound)
+      return TeamTileHighlightService.new(viewer: current_user, team:)
+    end
+
+    subject = params[:subject].present? ? User.find_by_hashid!(params[:subject]) : current_user
+    TileHighlightService.new(viewer: current_user, subject:)
+  end
+
+  def map_focus_tiles
+    params[:focus].present? ? [@plot.tiles.find_by_hashid!(params[:focus])] : []
   end
 end

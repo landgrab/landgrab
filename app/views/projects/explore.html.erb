@@ -9,28 +9,31 @@
   <%= link_to @plot.title, plot_path(@plot) %>!
 </p>
 
-<% if @available_tiles.size == 1 %>
+<% if @available_count == 1 %>
   <p>
     There is only one tile remaining in this plot -
-    <%= link_to 'view it', tile_path(@available_tiles.sample) %>.
+    <%= link_to 'view it', tile_path(@random_tile) %>.
   </p>
 <% else %>
   <p>
-    <% if @available_tiles.size < @available_limit %>
-      There are only <%= @available_tiles.size %> available tiles remaining in this plot.
+    <% if @available_count < Plot::MAP_TILE_LIMIT %>
+      There are only <%= @available_count %> available tiles remaining in this plot.
     <% else %>
       Showing a selection of remaining tiles in this plot.
     <% end %>
   </p>
   <p>
     Click a tile on the map below to see subscription options,
-    or <%= link_to 'choose one at random', tile_path(@available_tiles.sample) %>,
+    or <%= link_to 'choose one at random', tile_path(@random_tile) %>,
     or even <%= link_to 'search for a tile by name', find_tile_project_path(@project) %>.
   </p>
 <% end %>
 
-<% if @unavailable_tiles.any? %>
+<% if @plot.tiles.unavailable.exists? %>
   <p>Some unavailable (already adopted) tiles are shown in red on the map.</p>
 <% end %>
 
-<%= render 'static_pages/w3w_map', tiles: @available_tiles.concat(@unavailable_tiles) %>
+<%= render 'static_pages/w3w_map',
+    plot: @plot,
+    tiles_url: map_tiles_plot_path(@plot, format: :json),
+    legend_plots: [@plot] %>

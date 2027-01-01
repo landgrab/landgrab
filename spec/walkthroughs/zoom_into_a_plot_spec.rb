@@ -69,4 +69,21 @@ RSpec.describe 'Zoom into a plot on the project map' do
     expect(page).to have_css('path.leaflet-interactive[fill="#518c3c"][fill-opacity="0.8"]', count: 1)
     expect(page).to have_no_css('.leaflet-tooltip')
   end
+
+  it "shows a plot's outline on its page until its tiles arrive" do
+    plot = Plot.find_by!(title: 'Meadow Edge')
+    failing = true
+    page.driver.with_playwright_page do |browser|
+      browser.route(/map_tiles/, ->(route, _) { failing ? route.fulfill(status: 500, body: '') : route.fallback })
+    end
+
+    visit plot_path(plot)
+    expect(page).to have_css('path.leaflet-interactive[stroke="#00322f"]')
+    expect(page).to have_no_css('path.leaflet-interactive[fill-opacity="0.8"]')
+
+    failing = false
+    find('.leaflet-control-zoom-out').click
+    expect(page).to have_css('path.leaflet-interactive[fill="#518c3c"][fill-opacity="0.8"]', count: 1)
+    expect(page).to have_no_css('path.leaflet-interactive[stroke="#00322f"]')
+  end
 end

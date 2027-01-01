@@ -1,8 +1,8 @@
 <html>
 <%= render 'static_pages/w3w_map',
-    tiles: @plot.tiles_for_map,
     plot: @plot,
-    tile_action: :view_details,
+    tiles_url: map_tiles_plot_path(@plot, format: :json, details: 1),
+    legend_plots: [@plot],
     hide_legend: !embed_legend?,
     legend_style: :banner,
     map_height: '100%' %>

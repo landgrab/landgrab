@@ -24,21 +24,12 @@ class ProjectMap
       tile_name: 'available tile',
       count_limit: AVAILABLE_COUNT_LIMIT,
       colour: ->(count) { count.positive? ? TileMap::GREEN : TileMap::RED },
-      tiles_url: ->(plot) { Rails.application.routes.url_helpers.map_tiles_plot_path(plot, format: :json) }
+      tiles_url: ->(plot) { Rails.application.routes.url_helpers.map_tiles_plot_path(plot, format: :json, details: 1) }
     )
   end
 
   def tile_count
     @tile_count ||= plots.sum { |plot| counts.total(plot) }
-  end
-
-  # Enough of the project's tiles to build the map's legend before any are fetched: every
-  # tile highlighted for the viewer, plus one available and one other unavailable tile
-  def legend_tiles(highlighter)
-    highlighted = highlighter.highlighted_tiles(plot: plots).to_a
-    tiles = Tile.where(plot: plots)
-
-    highlighted + [tiles.available.first, tiles.unavailable.where.not(id: highlighted).first].compact
   end
 
   private

@@ -50,8 +50,9 @@
 <% end %>
 
 <%= render 'static_pages/w3w_map',
-    tiles: @tile.plot&.tiles_for_map || [],
     plot: @tile.plot,
+    tiles_url: (map_tiles_plot_path(@tile.plot, format: :json, focus: @tile.hashid) if @tile.plot),
+    legend_plots: @tile.plot && [@tile.plot],
     focus_tiles: [@tile] %>
 
 <div class="row">

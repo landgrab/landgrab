@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-# What a profile's map shows: an overview of the plots holding the profile
-# user's own, gifted and referred tiles, drilling into those tiles plus a sample
-# of each plot's other tiles for context.
+# What a profile's map shows: an overview of the outlines of the plots holding
+# the profile user's own, gifted and referred tiles. Each plot's tiles are
+# fetched by the page only when it drills into that plot.
 class ProfileMap
   attr_reader :impact_tiles, :highlighter, :plots
 
@@ -16,12 +16,11 @@ class ProfileMap
 
   delegate :empty?, to: :impact_tiles
 
-  # Highlighted tiles are fetched separately, as the sample may leave them out
-  def tiles
-    @tiles ||= highlighter.highlighted_tiles(plot: plots).to_a + plots.flat_map(&:tiles_for_map)
-  end
-
   def plot_overview
-    @plot_overview ||= PlotOverview.new(plots:, tile_counts: impact_tiles.map(&:plot_id).tally)
+    @plot_overview ||= PlotOverview.new(
+      plots:,
+      tile_counts: impact_tiles.map(&:plot_id).tally,
+      tiles_url: ->(plot) { Rails.application.routes.url_helpers.map_tiles_plot_path(plot, format: :json, subject: highlighter.subject.hashid) }
+    )
   end
 end
