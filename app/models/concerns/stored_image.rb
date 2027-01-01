@@ -45,6 +45,8 @@ module StoredImage
         image_for_display(name, url_attribute)
       end
 
+      define_method(:"#{name}_dimensions") { |variant| stored_image_dimensions(name, variants.fetch(variant)) }
+
       define_method(:"#{name}_placeholder?") do
         image_for_display(name, url_attribute).nil?
       end
@@ -65,6 +67,13 @@ module StoredImage
     else
       self[url_attribute].presence
     end
+  end
+
+  # Width and height of a stored image's resize_to_limit variant; empty for a URL or placeholder
+  def stored_image_dimensions(name, variant_options)
+    return {} unless image_stored?(name)
+
+    ImageDimensions.of(public_send(name), limit: variant_options.fetch(:resize_to_limit))
   end
 
   def new_image_url?(url_attribute)

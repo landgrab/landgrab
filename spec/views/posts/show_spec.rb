@@ -13,6 +13,7 @@ RSpec.describe 'posts/show' do # rubocop:disable RSpec/DescribeClass
     hero_image = +'https://images.example.com/hero.png'
     hero_image.define_singleton_method(:attached?) { true }
     post_record.define_singleton_method(:hero_image) { hero_image }
+    allow(post_record).to receive(:hero_image_dimensions).and_return({})
     assign(:post, post_record)
     assign(:viewable, true)
   end

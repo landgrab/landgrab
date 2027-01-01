@@ -5,7 +5,7 @@
 
 <div class="row">
   <div class="col-12">
-    <%= image_tag @project.hero_image_for_display(:web), class: 'mb-2 rounded img-fluid', alt: @project.title %>
+    <%= image_tag @project.hero_image_for_display(:web), class: 'mb-2 rounded img-fluid', alt: @project.title, **@project.hero_image_dimensions(:web) %>
   </div>
   <div class="col-12">
     <% if random_tile.present? && ready_to_choose %>
