@@ -2,7 +2,7 @@
 <%= render 'static_pages/w3w_map',
     plot: @tile.plot,
     tiles_url: (map_tiles_plot_path(@tile.plot, format: :json, focus: @tile.hashid, details: 1) if @tile.plot),
-    legend_plots: (@tile.plot && [@tile.plot]),
+    legend_plots: @tile.plot && [@tile.plot],
     focus_tiles: [@tile],
     tile_action: :view_details,
     hide_legend: !embed_legend?,
