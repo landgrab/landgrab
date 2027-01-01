@@ -21,7 +21,7 @@ class ApplicationController < ActionController::Base
     devise_parameter_sanitizer.permit(:account_update, keys:)
   end
 
-  # Store current URL for use in post-login/register redirect.
+  # Store current URL for use in post-sign-in/register redirect.
   def store_location
     return if user_signed_in?
     return if request.post?
@@ -36,7 +36,7 @@ class ApplicationController < ActionController::Base
     store_location_for(:user, request.fullpath)
   end
 
-  # Devise: Path for sending users to after they log in or register
+  # Devise: Path for sending users to after they sign in or register
   def after_sign_in_path_for(_resource)
     stored_location_for(:user) || root_path
   end

@@ -5,7 +5,7 @@ RSpec.describe Devise::SessionsController do
 
   before { request.env['devise.mapping'] = Devise.mappings[:user] }
 
-  it 'starts the cursor in the email field of the log in form' do
+  it 'starts the cursor in the email field of the sign in form' do
     get :new
 
     expect(response.parsed_body.at_css('input#user_email')['autofocus']).to be_present

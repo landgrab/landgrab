@@ -1,8 +1,8 @@
-<%# Asks a visitor to log in before they can subscribe; purpose finishes the sentence %>
+<%# Asks a visitor to sign in before they can subscribe; purpose finishes the sentence %>
 <%# locals: (purpose:) %>
 <p>
   You need to
-  <%= link_to 'log in', new_user_session_path, class: 'btn btn-primary' %>
+  <%= link_to 'sign in', new_user_session_path, class: 'btn btn-primary' %>
   or
   <%= link_to 'register', new_user_registration_path, class: 'btn btn-primary' %>
   <%= purpose %>.

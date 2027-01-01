@@ -33,7 +33,7 @@ RSpec.describe CheckoutController do
       allow(Stripe::Checkout::Session).to receive(:create).and_call_original
     end
 
-    context 'when user is logged out' do
+    context 'when user is signed out' do
       before do
         sign_out(user)
       end

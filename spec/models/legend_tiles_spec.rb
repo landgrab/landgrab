@@ -14,7 +14,7 @@ RSpec.describe LegendTiles do
     expect(legend_tiles).to contain_exactly(*own_tiles, available_tiles.first, taken_tiles.first)
   end
 
-  context 'when logged out' do
+  context 'when signed out' do
     let(:viewer) { nil }
 
     it 'holds one available and one unavailable tile' do

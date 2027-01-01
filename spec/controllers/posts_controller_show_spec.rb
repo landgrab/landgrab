@@ -39,7 +39,7 @@ RSpec.describe PostsController do
       sign_in(user)
     end
 
-    context 'when logged out' do
+    context 'when signed out' do
       before do
         sign_out(user)
       end
@@ -50,7 +50,7 @@ RSpec.describe PostsController do
         expect(response).to have_http_status(:ok)
       end
 
-      it 'shows login link' do
+      it 'shows sign-in link' do
         do_get
 
         expect(response.body).to include(new_user_session_path)

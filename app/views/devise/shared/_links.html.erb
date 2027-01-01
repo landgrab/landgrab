@@ -1,5 +1,5 @@
 <%- if controller_name != 'sessions' %>
-  <%= link_to "Log in", new_session_path(resource_name) %><br />
+  <%= link_to "Sign in", new_session_path(resource_name) %><br />
 <% end %>
 
 <%- if devise_mapping.registerable? && controller_name != 'registrations' %>
@@ -20,7 +20,7 @@
 
 <%- if devise_mapping.omniauthable? %>
   <%- enabled_login_providers.each do |provider, name| %>
-    <%= button_to "Log in with #{name}", omniauth_authorize_path(resource_name, provider),
+    <%= button_to "Sign in with #{name}", omniauth_authorize_path(resource_name, provider),
                   class: 'btn btn-link p-0', form_class: 'd-block' %>
   <% end %>
 <% end %>

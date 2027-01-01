@@ -10,10 +10,10 @@ RSpec.describe 'Browser tab titles' do # rubocop:disable RSpec/DescribeClass
   describe Devise::SessionsController do
     before { request.env['devise.mapping'] = Devise.mappings[:user] }
 
-    it 'names the site once on the log in page' do
+    it 'names the site once on the sign in page' do
       get :new
 
-      expect(tab_title).to eq("Log in | #{LandgrabService.site_title}")
+      expect(tab_title).to eq("Sign in | #{LandgrabService.site_title}")
     end
   end
 

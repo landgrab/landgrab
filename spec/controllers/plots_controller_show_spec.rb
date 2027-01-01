@@ -38,7 +38,7 @@ RSpec.describe PlotsController do
       end
     end
 
-    context 'when logged out' do
+    context 'when signed out' do
       before do
         sign_out(user)
       end
@@ -49,7 +49,7 @@ RSpec.describe PlotsController do
         expect(response).to have_http_status(:ok)
       end
 
-      it 'shows login link' do
+      it 'shows sign-in link' do
         do_get
 
         expect(response.body).to include(new_user_session_path)
@@ -101,7 +101,7 @@ RSpec.describe PlotsController do
         expect(response.body).to include("See the other plots in #{plot.project.title}")
       end
 
-      it 'does not ask a visitor to log in to subscribe' do
+      it 'does not ask a visitor to sign in to subscribe' do
         sign_out(user)
 
         do_get
@@ -168,7 +168,7 @@ RSpec.describe PlotsController do
   describe 'GET plots#embed' do
     before { tile }
 
-    it 'does not become the page to return to after logging in' do
+    it 'does not become the page to return to after signing in' do
       sign_out(user)
 
       get :embed, params: { id: plot.hashid }

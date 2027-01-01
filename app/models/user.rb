@@ -24,7 +24,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :email_deliveries, dependent: :nullify
   has_many :comments_authored, class_name: 'Comment', inverse_of: :author, dependent: :restrict_with_exception
 
-  # Signed token for the one-click bulletin unsubscribe link, valid without logging in
+  # Signed token for the one-click bulletin unsubscribe link, valid without signing in
   generates_token_for :bulletin_unsubscribe
 
   validates :first_name, :last_name, length: { maximum: 255 }

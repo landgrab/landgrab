@@ -22,12 +22,12 @@ RSpec.describe 'Subscribe to a tile' do
                                                                   metadata: { project: project.hashid, tile: tile.hashid, redemption_mode: 'self' }))
   end
 
-  it 'takes a logged-in user from a tile through checkout to their subscription' do
+  it 'takes a signed-in user from a tile through checkout to their subscription' do
     visit new_user_session_path
     fill_in 'Email', with: user.email
     fill_in 'Password', with: 'a-long-password'
-    click_on 'Log in'
-    expect(page).to have_content('Log Out')
+    click_on 'Sign in'
+    expect(page).to have_content('Sign Out')
 
     visit tile_path(tile)
     expect(page).to have_content('apple.mango.plum')

@@ -24,7 +24,7 @@ RSpec.describe BulletinUnsubscribesController do
   end
 
   describe 'POST bulletin_unsubscribes#create' do
-    it 'turns bulletin emails off without needing a login' do
+    it 'turns bulletin emails off without needing a sign-in' do
       post :create, params: { token: }
 
       expect(response).to have_http_status(:ok)

@@ -19,10 +19,10 @@ RSpec.describe SubscriptionsController do
       allow(Stripe::Subscription).to receive(:resume).and_call_original
     end
 
-    context 'when logged out' do
+    context 'when signed out' do
       before { sign_out(user) }
 
-      it 'redirects to login' do
+      it 'redirects to sign-in' do
         do_post
 
         expect(response).to redirect_to(new_user_session_path)
