@@ -1,6 +1,7 @@
 <%
 tiles ||= []
-legend_tiles ||= nil # when the legend must cover more than the tiles sent with the page
+tiles_url ||= nil # where to fetch the plot's tiles from, when they aren't sent with the page
+legend_plots ||= nil # the plots whose tiles the map fetches later, for the legend to cover
 plot ||= nil
 subject ||= current_user
 focus_tiles ||= []
@@ -12,7 +13,8 @@ legend_style ||= :list # or :banner, to show the legend in a thin strip along th
 map_height ||= '500px'
 map_id = "map-#{SecureRandom.hex(4)}"
 highlighter ||= TileHighlightService.new(viewer: current_user, subject:)
-tile_map = TileMap.new(tiles:, plot:, highlighter:, focus_tiles:, focus_title:)
+# Fetched tiles include the highlighted ones, so the page needn't send them
+tile_map = TileMap.new(tiles:, plot: (plot unless tiles_url), highlighter:, focus_tiles:, focus_title:)
 %>
 
 <% unless @w3w_map_scripts_loaded %>
@@ -23,8 +25,15 @@ tile_map = TileMap.new(tiles:, plot:, highlighter:, focus_tiles:, focus_title:)
 <% end %>
 
 <% map_data = { tiles: tile_map.to_geojson(map_action: tile_action), plots: plot_overview&.to_geojson } %>
-<% legend_map = legend_tiles ? TileMap.new(tiles: legend_tiles, highlighter:, focus_title:) : tile_map %>
-<% legend = hide_legend ? [] : legend_map.legend %>
+<% legend = [] %>
+<% unless hide_legend %>
+  <% legend_map = tile_map %>
+  <% if legend_plots %>
+    <% legend_tiles = tiles.to_a + LegendTiles.new(plots: legend_plots, highlighter:).to_a %>
+    <% legend_map = TileMap.new(tiles: legend_tiles, highlighter:, focus_tiles:, focus_title:) %>
+  <% end %>
+  <% legend = legend_map.legend %>
+<% end %>
 <% if legend_style == :banner %>
   <%# The map fills whatever height the banner (if any) leaves %>
   <%= tag.div style: "display: flex; flex-direction: column; height: #{map_height}" do %>
@@ -71,6 +80,22 @@ tile_map = TileMap.new(tiles:, plot:, highlighter:, focus_tiles:, focus_title:)
     var mapElement = document.getElementById('<%= map_id %>');
     var allTilesGeoJson = JSON.parse(mapElement.dataset.tiles);
     var tiles = L.geoJSON(allTilesGeoJson, { onEachFeature: onEachFeature, style: tileStyle });
+    var fetchingTiles = {}; // URLs of tiles on their way
+
+    // A failed fetch leaves the map as it is, so that asking again retries it
+    function fetchTiles(url, onFetched) {
+      if (fetchingTiles[url]) { return; }
+      fetchingTiles[url] = true;
+
+      fetch(url, { headers: { Accept: 'application/json' } })
+        .then((response) => {
+          if (!response.ok) { throw new Error('Could not load tiles: ' + response.status); }
+          return response.json();
+        })
+        .then(onFetched)
+        .catch(console.error)
+        .finally(() => { delete fetchingTiles[url]; });
+    }
 
     <% if plot_overview %>
       // Plot overview: open on plot outlines. Zoomed in deep enough, each plot in view
@@ -84,7 +109,6 @@ tile_map = TileMap.new(tiles:, plot:, highlighter:, focus_tiles:, focus_title:)
       });
 
       var plotTiles = {}; // Each plot's tiles layer, built the first time it's shown
-      var fetchingTiles = {}; // Plots whose tiles are on their way
 
       var plotsGeoJson = JSON.parse(mapElement.dataset.plots);
       var outlines = L.geoJSON(plotsGeoJson, {
@@ -113,30 +137,18 @@ tile_map = TileMap.new(tiles:, plot:, highlighter:, focus_tiles:, focus_title:)
         plotTiles[plotId] = L.geoJSON(features, { onEachFeature: onEachFeature, style: tileStyle });
       }
 
-      // A failed fetch leaves the outline in place, and is retried the next time the map moves
-      function fetchTiles(plotId, url) {
-        if (fetchingTiles[plotId]) { return; }
-        fetchingTiles[plotId] = true;
-
-        fetch(url, { headers: { Accept: 'application/json' } })
-          .then((response) => {
-            if (!response.ok) { throw new Error('Could not load tiles: ' + response.status); }
-            return response.json();
-          })
-          .then((features) => {
-            buildTiles(plotId, features);
-            showPlotsForView(); // The map may have moved on while waiting
-          })
-          .catch(console.error)
-          .finally(() => { delete fetchingTiles[plotId]; });
-      }
-
       function showTiles(outline) {
         if (!outlines.hasLayer(outline)) { return; }
 
         const plotId = outline.feature.properties.id;
         const url = outline.feature.properties.tiles_url;
-        if (!plotTiles[plotId] && url) { return fetchTiles(plotId, url); }
+        if (!plotTiles[plotId] && url) {
+          // The map may have moved on while waiting, so look again at what it should show
+          return fetchTiles(url, (features) => {
+            buildTiles(plotId, features);
+            showPlotsForView();
+          });
+        }
         if (!plotTiles[plotId]) { buildTiles(plotId, tilesByPlot[plotId] || []); }
 
         outlines.removeLayer(outline);
@@ -183,6 +195,24 @@ tile_map = TileMap.new(tiles:, plot:, highlighter:, focus_tiles:, focus_title:)
       var latlngs = <%= plot.polygon.coordinates[0][0...-1].map(&:reverse) %>;
       var polygon = L.polygon(latlngs); // Note: not adding to map
       map.fitBounds(polygon.getBounds());
+
+      <% if tiles_url %>
+        // The plot's outline stands in until its tiles arrive
+        polygon.setStyle({ color: '#00322f', weight: 3, fill: false }).addTo(map);
+        var tilesFetched = false;
+        function loadPlotTiles() {
+          if (tilesFetched) { return; }
+
+          fetchTiles(<%= script_json(tiles_url) %>, (features) => {
+            tilesFetched = true;
+            map.removeLayer(polygon);
+            map.removeLayer(tiles); // Any tiles sent with the page are among those fetched
+            L.geoJSON(features, { onEachFeature: onEachFeature, style: tileStyle }).addTo(map);
+          });
+        }
+        loadPlotTiles();
+        map.on('click moveend', loadPlotTiles); // Retries after a failure
+      <% end %>
     <% else %>
       // Fit map to tile bounds
       tiles.addTo(map);

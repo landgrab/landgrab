@@ -38,7 +38,7 @@ RSpec.describe ProjectMap do
     it "says where to fetch each plot's tiles from" do
       urls = JSON.parse(project_map.plot_overview.to_geojson).map { |feature| feature['properties']['tiles_url'] }
 
-      expect(urls).to eq(["/plots/#{meadow.hashid}/map_tiles.json", "/plots/#{woodland.hashid}/map_tiles.json"])
+      expect(urls).to eq(["/plots/#{meadow.hashid}/map_tiles.json?details=1", "/plots/#{woodland.hashid}/map_tiles.json?details=1"])
     end
 
     it 'labels each plot outline with its available tiles, green with some and red with none' do
@@ -70,27 +70,6 @@ RSpec.describe ProjectMap do
       counts = JSON.parse(project_map.plot_overview.to_geojson).map { |feature| feature['properties']['tile_count'] }
 
       expect(counts).to eq([2, 2])
-    end
-  end
-
-  describe '#legend_tiles' do
-    subject(:legend_tiles) { project_map.legend_tiles(TileHighlightService.new(viewer:)) }
-
-    let(:viewer) { create(:user) }
-    let!(:available_tiles) { create_list(:tile, 2, plot: meadow) }
-    let!(:taken_tiles) { create_list(:tile, 2, plot: meadow).each { |tile| create(:subscription, tile:) } }
-    let!(:own_tiles) { create_list(:tile, 2, plot: woodland).each { |tile| create(:subscription, tile:, redeemer: viewer) } }
-
-    it "holds all the viewer's tiles, one available tile and one other unavailable tile" do
-      expect(legend_tiles).to contain_exactly(*own_tiles, available_tiles.first, taken_tiles.first)
-    end
-
-    context 'when logged out' do
-      let(:viewer) { nil }
-
-      it 'holds one available and one unavailable tile' do
-        expect(legend_tiles).to contain_exactly(available_tiles.first, taken_tiles.first)
-      end
     end
   end
 end
