@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 module AdminHelper
+  # Spreadsheets treat a cell starting with one of these as a formula
+  CSV_FORMULA_STARTS = ['=', '+', '-', '@', "\t", "\r"].freeze
+
   # Tile counts for the given plots in a single query, keyed by plot id (plots without tiles are absent)
   def plot_tile_counts(plots)
     Tile.where(plot_id: plots.map(&:id)).reorder(nil).group(:plot_id).count
@@ -12,8 +15,11 @@ module AdminHelper
   end
 
   # A line for the CSV exports. Marked safe because ERB would otherwise HTML-escape quotes and ampersands.
+  # Text is partly typed by users, so any which a spreadsheet would run as a formula gets a leading apostrophe.
   def csv_line(values)
-    CSV.generate_line(values).html_safe # rubocop:disable Rails/OutputSafety
+    cells = values.map { |value| value.is_a?(String) && value.start_with?(*CSV_FORMULA_STARTS) ? "'#{value}" : value }
+
+    CSV.generate_line(cells).html_safe # rubocop:disable Rails/OutputSafety
   end
 
   # An absolute link to an image for the CSV exports, from a stored attachment or an external URL

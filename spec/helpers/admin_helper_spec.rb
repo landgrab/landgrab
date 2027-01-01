@@ -7,6 +7,18 @@ RSpec.describe AdminHelper do
     end
   end
 
+  describe '#csv_line' do
+    it 'stops text being run as a spreadsheet formula' do
+      values = ['=1+1', '+1', '-1', '@SUM(A1)', "\t=1", "\r=1"]
+
+      expect(CSV.parse_line(helper.csv_line(values), row_sep: "\n")).to eq(values.map { |value| "'#{value}" })
+    end
+
+    it 'leaves other values as they are' do
+      expect(helper.csv_line(['Ann-Marie', 'a=b', -5, nil, true])).to eq("Ann-Marie,a=b,-5,,true\n")
+    end
+  end
+
   describe '#admin_created_and_updated' do
     let(:created_at) { Time.zone.local(2026, 1, 2, 9, 30) }
 
