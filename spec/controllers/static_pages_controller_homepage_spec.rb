@@ -27,27 +27,27 @@ RSpec.describe StaticPagesController do
       end
     end
 
-    context 'when logged out' do
-      it 'renders a login link' do
+    context 'when signed out' do
+      it 'renders a sign-in link' do
         get :homepage
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include('Log In')
+        expect(response.body).to include('Sign In')
       end
     end
 
-    context 'when logged in' do
+    context 'when signed in' do
       let(:user) { create(:user) }
 
       before do
         sign_in(user)
       end
 
-      it 'renders a logout link' do
+      it 'renders a sign-out link' do
         get :homepage
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include('Log Out')
+        expect(response.body).to include('Sign Out')
       end
     end
   end

@@ -15,11 +15,11 @@ RSpec.describe 'devise/shared/_links' do # rubocop:disable RSpec/DescribeClass
     end
   end
 
-  it 'renders social login as a POST form, since there is no rails-ujs to turn a link into one' do
+  it 'renders social sign-in as a POST form, since there is no rails-ujs to turn a link into one' do
     render
 
     form = Nokogiri::HTML.fragment(rendered).at_css('form[action="/users/auth/google_oauth2"]')
     expect(form['method']).to eq('post')
-    expect(form.at_css('button').text).to eq('Log in with Google')
+    expect(form.at_css('button').text).to eq('Sign in with Google')
   end
 end

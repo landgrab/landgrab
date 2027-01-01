@@ -39,7 +39,7 @@ RSpec.describe UsersController do
       end
     end
 
-    context 'when logged out' do
+    context 'when signed out' do
       it 'shows the clickable referral link' do
         do_get
 

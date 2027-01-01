@@ -11,14 +11,14 @@ RSpec.describe 'Messages passed on by the homepage' do
     follow_redirect! while response.redirect?
   end
 
-  it 'still says someone has logged in when there is a single public project' do
+  it 'still says someone has signed in when there is a single public project' do
     create(:project)
     user = create(:user, password: 'a-long-password')
 
     post user_session_path, params: { user: { email: user.email, password: 'a-long-password' } }
     follow_all_redirects
 
-    expect(response.parsed_body.css('.alert').text).to include('Logged in successfully.')
+    expect(response.parsed_body.css('.alert').text).to include('Signed in successfully.')
   end
 
   it 'still says why there is no tile to show when there are several public projects' do

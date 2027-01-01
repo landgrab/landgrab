@@ -222,12 +222,12 @@ RSpec.describe RedemptionInvitesController do
       end
     end
 
-    context 'when not logged in' do
+    context 'when not signed in' do
       before do
         sign_out(user)
       end
 
-      it 'redirects to login page' do
+      it 'redirects to sign-in page' do
         do_patch
 
         expect(response).to redirect_to(new_user_session_path)

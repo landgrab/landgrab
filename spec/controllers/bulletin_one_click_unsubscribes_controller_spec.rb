@@ -5,7 +5,7 @@ RSpec.describe BulletinOneClickUnsubscribesController do
   let(:token) { user.generate_token_for(:bulletin_unsubscribe) }
 
   describe 'POST bulletin_one_click_unsubscribes#create' do
-    it 'turns bulletin emails off for the token\'s user without a login or CSRF token' do
+    it 'turns bulletin emails off for the token\'s user without a sign-in or CSRF token' do
       post :create, params: { token:, 'List-Unsubscribe': 'One-Click' }
 
       expect(response).to have_http_status(:ok)

@@ -19,7 +19,7 @@ RSpec.describe RedemptionInvitesController do
       sign_in(user)
     end
 
-    context 'when logged out' do
+    context 'when signed out' do
       before do
         sign_out(user)
       end

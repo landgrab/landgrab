@@ -36,7 +36,7 @@ Access the Rails console (for any other changes);
 docker compose exec app bin/rails c
 ```
 
-## Optional: Google and LinkedIn login
+## Optional: Google and LinkedIn sign-in
 
 To enable "Continue with Google" or "Continue with LinkedIn", create an OAuth client or app with the provider and set its credentials; see [SOCIAL_AUTH.md](SOCIAL_AUTH.md).
 

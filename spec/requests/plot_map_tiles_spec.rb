@@ -37,7 +37,7 @@ RSpec.describe 'Map tiles fetched on demand' do
         .to eq(['My tile', 'My gifted tile', 'My referred tile', 'Available'])
     end
 
-    it 'shows logged out visitors only whether tiles are available' do
+    it 'shows signed out visitors only whether tiles are available' do
       get project_path(project)
 
       expect(response.parsed_body.css('.list-inline-item').map { |item| item.text.squish }).to eq(%w[Available Unavailable])

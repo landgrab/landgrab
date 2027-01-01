@@ -205,11 +205,11 @@ A registered person who can subscribe to tiles, redeem gifts, view posts and com
 _Avoid_: Member, account
 
 **Social auth**:
-Logging in or registering with an external provider, such as Google or LinkedIn, instead of an email and password.
-_Avoid_: Social login, SSO
+Signing in or registering with an external provider, such as Google or LinkedIn, instead of an email and password.
+_Avoid_: Social sign-in, SSO
 
 **Auth identity**:
-A user's login with an external provider, such as Google or LinkedIn, which lets them log in without a password. A user can have several, and each belongs to exactly one user.
+A user's sign-in with an external provider, such as Google or LinkedIn, which lets them sign in without a password. A user can have several, and each belongs to exactly one user.
 _Avoid_: Linked account, social account
 
 **Admin**:

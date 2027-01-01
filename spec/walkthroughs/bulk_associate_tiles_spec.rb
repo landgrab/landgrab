@@ -19,8 +19,8 @@ RSpec.describe 'Admin bulk associates a post to tiles' do
     visit new_user_session_path
     fill_in 'Email', with: admin.email
     fill_in 'Password', with: 'a-long-password'
-    click_on 'Log in'
-    expect(page).to have_content('Log Out')
+    click_on 'Sign in'
+    expect(page).to have_content('Sign Out')
   end
 
   before do

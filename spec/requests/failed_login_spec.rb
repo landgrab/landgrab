@@ -2,12 +2,12 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Failing to log in' do
+RSpec.describe 'Failing to sign in' do
   def log_in(email)
     post user_session_path, params: { user: { email:, password: 'wrong-password' } }
   end
 
-  it 'suggests social login and a password reset' do
+  it 'suggests social sign-in and a password reset' do
     create(:user, email: 'freya@example.com')
 
     log_in('freya@example.com')

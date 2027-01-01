@@ -19,13 +19,13 @@ RSpec.describe SubscriptionsController do
       sign_in(user)
     end
 
-    context 'when logged out' do
+    context 'when signed out' do
       before do
         sign_out(user)
         create(:price, project:, amount_display: '£5 / month')
       end
 
-      it 'shows the sole public project\'s prices without a login' do
+      it 'shows the sole public project\'s prices without a sign-in' do
         do_get
 
         expect(response).to have_http_status(:ok)

@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-RSpec.describe 'Sign up and log in' do
+RSpec.describe 'Sign up and sign in' do
   let!(:project) { create(:project, title: 'Hedgerow Revival', public: true) }
 
-  it 'registers a new account, logs out and logs back in' do
+  it 'registers a new account, signs out and signs back in' do
     visit new_user_registration_path
     expect(page).to have_button('Register')
     capture 'registration form'
@@ -16,19 +16,19 @@ RSpec.describe 'Sign up and log in' do
     capture 'registration form filled in'
     click_on 'Register'
 
-    expect(page).to have_content('Log Out')
+    expect(page).to have_content('Sign Out')
     capture 'welcome'
 
-    click_on 'Log Out'
-    click_on 'Log In'
-    expect(page).to have_button('Log in')
-    capture 'log in form'
+    click_on 'Sign Out'
+    click_on 'Sign In'
+    expect(page).to have_button('Sign in')
+    capture 'sign in form'
 
     fill_in 'Email', with: 'freya@example.com'
     fill_in 'Password', with: 'a-long-password'
-    click_on 'Log in'
+    click_on 'Sign in'
 
-    expect(page).to have_content('Log Out')
-    capture 'logged in'
+    expect(page).to have_content('Sign Out')
+    capture 'signed in'
   end
 end

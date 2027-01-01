@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Logging in with Google' do
+RSpec.describe 'Signing in with Google' do
   around do |example|
     OmniAuth.config.test_mode = true
     OmniAuth.config.logger = Logger.new(nil)
@@ -32,7 +32,7 @@ RSpec.describe 'Logging in with Google' do
     expect { follow_redirect! }.to change(User, :count).by(1)
     get edit_profile_path
 
-    expect(response.body).to include('Logged in with Google')
+    expect(response.body).to include('Signed in with Google')
   end
 
   it 'signs an existing user back in' do
@@ -44,14 +44,14 @@ RSpec.describe 'Logging in with Google' do
     expect(response).to redirect_to(root_path)
   end
 
-  it 'sends a failed login back to the login page with a warning' do
+  it 'sends a failed sign-in back to the sign-in page with a warning' do
     OmniAuth.config.mock_auth[:google_oauth2] = :access_denied
 
     post user_google_oauth2_omniauth_authorize_path
     follow_redirect!
 
     expect(response).to redirect_to(new_user_session_path)
-    expect(flash[:danger]).to include("couldn't log you in with Google")
+    expect(flash[:danger]).to include("couldn't sign you in with Google")
   end
 
   describe 'the Google button' do
@@ -68,7 +68,7 @@ RSpec.describe 'Logging in with Google' do
         allow(ENV).to receive(:[]).with('GOOGLE_CLIENT_SECRET').and_return('secret')
       end
 
-      it 'is shown on the login page' do
+      it 'is shown on the sign-in page' do
         get new_user_session_path
 
         expect(response.body).to include('Continue with Google')

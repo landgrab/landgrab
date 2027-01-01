@@ -10,8 +10,8 @@ RSpec.describe 'Admin publishes a post about a tile' do
     visit new_user_session_path
     fill_in 'Email', with: admin.email
     fill_in 'Password', with: 'a-long-password'
-    click_on 'Log in'
-    expect(page).to have_content('Log Out')
+    click_on 'Sign in'
+    expect(page).to have_content('Sign Out')
 
     visit admin_posts_path
     capture 'admin posts'

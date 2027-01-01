@@ -7,8 +7,8 @@ RSpec.describe 'Member copies their referral link twice in a row' do
     visit new_user_session_path
     fill_in 'Email', with: member.email
     fill_in 'Password', with: 'a-long-password'
-    click_on 'Log in'
-    expect(page).to have_content('Log Out')
+    click_on 'Sign in'
+    expect(page).to have_content('Sign Out')
 
     visit edit_profile_path
     # Headless browsers may refuse clipboard access, which isn't what's under test

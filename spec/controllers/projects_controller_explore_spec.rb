@@ -10,7 +10,7 @@ RSpec.describe ProjectsController do
     let(:plot) { create(:plot, project:, title: 'Fen Plot') }
     let!(:tile) { create(:tile, plot:) }
 
-    it 'works when logged out' do
+    it 'works when signed out' do
       do_get
 
       expect(response).to have_http_status(:ok)
