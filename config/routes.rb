@@ -1,6 +1,14 @@
 # frozen_string_literal: true
 
 Rails.application.routes.draw do
+  # Where pages link to for an uploaded file (see config.active_storage.resolve_model_to_route): straight to
+  # the storage provider when possible, and otherwise to the app URL which redirects there.
+  # Rails drops the host when a path is asked for, so use polymorphic_url (not url_for, polymorphic_path
+  # or link_to with the file itself). image_tag is fine.
+  direct :direct_file do |file, options|
+    DirectFileUrlService.url_for(file) || route_for(:rails_storage_redirect, file, options)
+  end
+
   devise_for :users,
              controllers: {
                registrations: 'registrations',

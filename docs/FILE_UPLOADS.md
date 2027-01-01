@@ -23,6 +23,17 @@ To use AWS S3 (or a compatible service such as Cloudflare R2) instead, set;
 
 Files are served by public URL (see `config/storage/production.yml`), so the bucket must allow public reads. These S3 settings are only read in production.
 
+## How files are served
+
+Pages and emails link straight to the file on the storage provider (Cloudinary, or a public S3-compatible bucket), so images don't pass through the app. A resized version is only generated the first time it's asked for, so until then the link is to an app URL which generates it and redirects there. Anyone with a file's URL can see it.
+
+Text refers to uploaded files by relative app URLs, such as `/rails/active_storage/blobs/redirect/...`, which are swapped for the direct ones when the page or email is rendered. Text saved before this was the case holds full URLs, which keep working but go through the app. To list them, and then make them relative:
+
+```sh
+bin/rails images:relativise_links
+bin/rails images:relativise_links APPLY=1
+```
+
 ## Development
 
 Uploads are switched off unless `ACTIVE_STORAGE_SERVICE_PROVIDER` is set, and there is no option to store them on local disk: to try uploads in development, use Cloudinary.

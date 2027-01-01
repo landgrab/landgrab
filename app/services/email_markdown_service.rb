@@ -26,8 +26,9 @@ class EmailMarkdownService
       return ''.html_safe if markdown.blank?
 
       fragment = fragment_for(markdown)
-      fragment.css('[href], [src]').each { |element| absolutise(element) }
+      # Images are linked first, while a file and its full-size link can still be matched by their app URLs
       link_images(fragment, link_images_to) if link_images_to
+      fragment.css('[href], [src]').each { |element| absolutise(element) }
 
       ActionController::Base.helpers.sanitize(fragment.to_html, tags: ALLOWED_TAGS, attributes: ALLOWED_ATTRIBUTES)
     end
@@ -87,7 +88,9 @@ class EmailMarkdownService
     def absolutise(element)
       %w[href src].each do |attribute|
         value = element[attribute]
-        element[attribute] = "#{base_url}#{value}" if value&.start_with?('/') && !value.start_with?('//')
+        next unless value&.start_with?('/') && !value.start_with?('//')
+
+        element[attribute] = DirectFileUrlService.url_for_path(value) || "#{base_url}#{value}"
       end
     end
 
