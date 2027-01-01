@@ -49,11 +49,11 @@
             <%= settings_navlink %>
           </li>
           <li class="nav-item">
-            <%= active_navlink 'Log Out', destroy_user_session_path %>
+            <%= active_navlink 'Sign Out', destroy_user_session_path %>
           </li>
         <% else %>
           <li class="nav-item">
-            <%= active_navlink 'Log In', new_user_session_path %>
+            <%= active_navlink 'Sign In', new_user_session_path %>
           </li>
         <% end %>
       </ul>

@@ -28,16 +28,16 @@
 
 <hr>
 
-<h2>Login methods</h2>
+<h2>Sign-in methods</h2>
 <% if current_user.auth_identities.any? %>
   <ul>
     <% current_user.auth_identities.each do |identity| %>
-      <li>Logged in with <%= identity.provider_name %> (connected <%= l identity.created_at.to_date, format: :long %>)</li>
+      <li>Signed in with <%= identity.provider_name %> (connected <%= l identity.created_at.to_date, format: :long %>)</li>
     <% end %>
   </ul>
-  <p class="text-muted">To disconnect a login method, please <%= link_to 'contact us', support_path %>.</p>
+  <p class="text-muted">To disconnect a sign-in method, please <%= link_to 'contact us', support_path %>.</p>
 <% else %>
-  <p class="text-muted">You log in with your email and password. To connect Google or LinkedIn, log out and choose "Continue with Google" or "Continue with LinkedIn" with the same email address.</p>
+  <p class="text-muted">You sign in with your email and password. To connect Google or LinkedIn, sign out and choose "Continue with Google" or "Continue with LinkedIn" with the same email address.</p>
 <% end %>
 
 <hr>

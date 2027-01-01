@@ -3,15 +3,15 @@
 module Users
   class OmniauthCallbacksController < Devise::OmniauthCallbacksController
     FAILURE_MESSAGES = {
-      unverified_email: "%<provider>s didn't give us a verified email address, so we couldn't log you in with it.",
+      unverified_email: "%<provider>s didn't give us a verified email address, so we couldn't sign you in with it.",
       provider_conflict: 'Your account is already connected to a different %<provider>s account. Please contact us.'
     }.freeze
 
     # Shown when linking replaced the password of an existing account
     PASSWORD_REPLACED_MESSAGE = 'For your security, your old password no longer works. ' \
-                                'If you want a new one, log out and use \'Forgot your password?\'.'
+                                'If you want a new one, sign out and use \'Forgot your password?\'.'
 
-    # The callback URL is not a page to come back to after logging in
+    # The callback URL is not a page to come back to after signing in
     skip_before_action :store_location
 
     def google_oauth2
@@ -24,7 +24,7 @@ module Users
 
     def failure
       redirect_to new_user_session_path,
-                  flash: { danger: "We couldn't log you in with #{provider_name(failed_strategy.name)}. " \
+                  flash: { danger: "We couldn't sign you in with #{provider_name(failed_strategy.name)}. " \
                                    'Please try again, or use your email and password.' }
     end
 
@@ -45,7 +45,7 @@ module Users
     end
 
     def signed_in_message(outcome, name)
-      message = "Logged in with #{name}."
+      message = "Signed in with #{name}."
       outcome == :linked ? "#{message} #{PASSWORD_REPLACED_MESSAGE}" : message
     end
 

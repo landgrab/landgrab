@@ -2,8 +2,8 @@
   <div class="col-md-8 col-lg-5 col-xl-4">
     <% site_title = LandgrabService.site_title %>
     <%# The layout adds the site name to the tab title %>
-    <% title 'Log in' %>
-    <h1 class="text-center mb-4">Log in to<br><%= site_title %></h1>
+    <% title 'Sign in' %>
+    <h1 class="text-center mb-4">Sign in to<br><%= site_title %></h1>
 
     <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
       <%= render 'users/form_email', form: f, autofocus: true %>
@@ -24,7 +24,7 @@
       <% end %>
 
       <div class="d-grid">
-        <%= f.submit 'Log in', class: 'btn btn-primary' %>
+        <%= f.submit 'Sign in', class: 'btn btn-primary' %>
       </div>
     <% end %>
 
