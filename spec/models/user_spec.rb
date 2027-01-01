@@ -274,4 +274,22 @@ RSpec.describe User do
       expect(described_class.find_from_param('')).to be_nil
     end
   end
+
+  describe '#subscribed_to_project?' do
+    let(:user) { create(:user) }
+    let(:project) { create(:project) }
+
+    it 'is true with a usable subscription in the project, paid for or redeemed' do
+      create(:subscription, redeemer: user, project:, stripe_status: :past_due)
+
+      expect(user.subscribed_to_project?(project)).to be true
+    end
+
+    it 'is false with only a cancelled one, or one in another project' do
+      create(:subscription, subscriber: user, project:, stripe_status: :canceled)
+      create(:subscription, subscriber: user, project: create(:project, title: 'Other'))
+
+      expect(user.subscribed_to_project?(project)).to be false
+    end
+  end
 end
