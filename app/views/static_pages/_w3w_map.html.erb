@@ -19,7 +19,6 @@ tile_map = TileMap.new(tiles:, plot: (plot unless tiles_url), highlighter:, focu
 
 <% unless @w3w_map_scripts_loaded %>
   <% @w3w_map_scripts_loaded = true %>
-  <script defer src="https://assets.what3words.com/sdk/v3/what3words.js?key=<%= ENV.fetch('WHAT3WORDS_API_KEY') %>"></script>
   <%= render 'layouts/leaflet_imports', defer: true %>
   <%= render 'layouts/leaflet_helpers' %>
 <% end %>
@@ -230,18 +229,19 @@ tile_map = TileMap.new(tiles:, plot: (plot unless tiles_url), highlighter:, focu
         var ne = map.getBounds().getNorthEast();
         var sw = map.getBounds().getSouthWest();
 
-        // Call the what3words Grid API to obtain the grid squares within the current visible bounding box
-        what3words.api
-          .gridSectionGeoJson({
-            southwest: {
-              lat: sw.lat,
-              lng: sw.lng
-            },
-            northeast: {
-              lat: ne.lat,
-              lng: ne.lng
-            }
-          }).then(function(data) {
+        // Call the what3words Grid API to obtain the grid squares within the current visible bounding box.
+        // Called directly, as their JavaScript SDK is large and this is all we'd use it for
+        const query = new URLSearchParams({
+          'bounding-box': [sw.lat, sw.lng, ne.lat, ne.lng].join(','),
+          format: 'geojson',
+          key: <%= script_json(ENV.fetch('WHAT3WORDS_API_KEY')) %>
+        });
+        fetch('https://api.what3words.com/v3/grid-section?' + query)
+          .then((response) => {
+            if (!response.ok) { throw new Error('Could not load the grid: ' + response.status); }
+            return response.json();
+          })
+          .then(function(data) {
             // If the grid layer is already present, remove it as it will need to be replaced by the new grid section
             if (typeof grid_layer !== 'undefined') {
               map.removeLayer(grid_layer);
