@@ -6,7 +6,7 @@
       <%= form.label :first_name, class: 'col-form-label' %>
     </div>
     <div class="col-sm-3">
-      <%= form.text_field :first_name, required: true, class: 'form-control', aria: { describedby: 'firstNameHelp' } %>
+      <%= form.text_field :first_name, required: true, maxlength: 255, class: 'form-control', aria: { describedby: 'firstNameHelp' } %>
     </div>
     <div class="col-sm-7">
       <span id="firstNameHelp" class="form-text">
@@ -20,7 +20,7 @@
       <%= form.label :last_name, class: 'col-form-label' %>
     </div>
     <div class="col-sm-3">
-      <%= form.text_field :last_name, required: true, class: 'form-control', aria: { describedby: 'lastNameHelp' } %>
+      <%= form.text_field :last_name, required: true, maxlength: 255, class: 'form-control', aria: { describedby: 'lastNameHelp' } %>
     </div>
     <div class="col-sm-7">
       <span id="lastNameHelp" class="form-text">
@@ -34,7 +34,8 @@
       <%= form.label :username, class: 'col-form-label' %>
     </div>
     <div class="col-sm-3">
-      <%= form.text_field :username, class: 'form-control', aria: { describedby: 'usernameHelp' } %>
+      <%= form.text_field :username, minlength: 3, maxlength: 30, pattern: '\\s*[a-zA-Z0-9_]+\\s*', title: 'Letters, numbers and underscores only',
+                                     class: 'form-control', aria: { describedby: 'usernameHelp' } %>
     </div>
     <div class="col-sm-7">
       <span id="usernameHelp" class="form-text">
@@ -62,7 +63,7 @@
       <%= form.label :website_title, class: 'col-form-label' %>
     </div>
     <div class="col-sm-3">
-      <%= form.text_field :website_title, class: 'form-control', aria: { describedby: 'websiteTitleHelp' } %>
+      <%= form.text_field :website_title, maxlength: 255, class: 'form-control', aria: { describedby: 'websiteTitleHelp' } %>
     </div>
     <div class="col-sm-7">
       <span id="websiteTitleHelp" class="form-text">

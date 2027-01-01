@@ -8,7 +8,7 @@
       <%= form.label :recipient_name, class: 'col-form-label' %>
     </div>
     <div class="col-md-3">
-      <%= form.text_field :recipient_name, required: true, autocomplete: 'off', class: 'form-control', aria: { describedby: 'recipientNameHelp' } %>
+      <%= form.text_field :recipient_name, required: true, maxlength: 255, autocomplete: 'off', class: 'form-control', aria: { describedby: 'recipientNameHelp' } %>
     </div>
     <div class="col-md-7">
       <span id="recipientNameHelp" class="form-text">
@@ -22,7 +22,7 @@
       <%= form.label :recipient_email, class: 'col-form-label' %>
     </div>
     <div class="col-md-3">
-      <%= form.email_field :recipient_email, autocomplete: 'off', class: 'form-control', aria: { describedby: 'recipientEmailHelp' } %>
+      <%= form.email_field :recipient_email, autocomplete: 'off', maxlength: 255, class: 'form-control', aria: { describedby: 'recipientEmailHelp' } %>
     </div>
     <div class="col-md-7">
       <span id="recipientEmailHelp" class="form-text">
