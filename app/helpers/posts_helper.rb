@@ -39,6 +39,11 @@ module PostsHelper
     CGI.unescapeHTML(strip_tags(MarkdownUnlinkedRenderer.render_unlinked(text))).squish
   end
 
+  # A description of a page for link previews and search results; nil when there are no words to use
+  def share_description(markdown_text)
+    markdown_plain_text(markdown_text)&.truncate(155, separator: ' ').presence
+  end
+
   # Turns each ///what3words address of a known tile into a markdown link to that tile
   def linkify_tiles(string)
     tiles_by_w3w = Post.new(body: string).mentioned_tiles.index_by(&:w3w)
